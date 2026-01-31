@@ -1,0 +1,369 @@
+import { differenceInYears, differenceInHours } from 'date-fns';
+import prisma from "@/lib/prisma";
+
+export type AgeGroup = 'GEN_Z' | 'MILLENNIAL' | 'GEN_X' | 'BOOMER' | 'UNKNOWN';
+
+export interface FeedProblem {
+  id: string;
+  title: string;
+  content: string;
+  category: { name: string; id: string };
+  author: { name: string | null; image?: string | null; id: string };
+  createdAt: Date;
+  viewCount: number;
+  _count: {
+    votes: number;
+    comments: number;
+  };
+  images?: { url: string }[];
+  wilaya?: { name: string } | null;
+}
+
+export interface FeedMarketplaceItem {
+  id: string;
+  title: string;
+  price: number;
+  images: { url: string }[];
+  category: { name: string; id: string };
+  condition: string;
+  seller: { name: string | null; image?: string | null; id: string };
+  createdAt: Date;
+  viewCount: number;
+  wilaya: { name: string };
+  _count: {
+    wishlists: number;
+  };
+}
+
+export type FeedItemType = 
+  | { type: 'PROBLEM'; data: FeedProblem; score: number }
+  | { type: 'MARKETPLACE'; data: FeedMarketplaceItem; score: number };
+
+export interface FeedFilters {
+  categories?: string[];
+  wilayas?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  contentType?: 'all' | 'problems' | 'marketplace';
+  sortBy?: 'newest' | 'popular' | 'trending';
+}
+
+export function calculateUserAgeGroup(birthDate: Date | string): AgeGroup {
+  const date = typeof birthDate === 'string' ? new Date(birthDate) : birthDate;
+  const age = differenceInYears(new Date(), date);
+
+  if (age < 27) return 'GEN_Z';
+  if (age < 43) return 'MILLENNIAL';
+  if (age < 59) return 'GEN_X';
+  return 'BOOMER';
+}
+
+/**
+ * Calculate engagement score based on views, votes/likes, comments
+ */
+function calculateEngagementScore(
+  viewCount: number,
+  interactionCount: number,
+  commentCount: number = 0
+): number {
+  // Normalize scores (views worth less than interactions)
+  const viewScore = Math.log(viewCount + 1) * 0.3;
+  const interactionScore = Math.log(interactionCount + 1) * 0.5;
+  const commentScore = Math.log(commentCount + 1) * 0.2;
+  
+  return viewScore + interactionScore + commentScore;
+}
+
+/**
+ * Calculate recency score (newer content scores higher)
+ */
+function calculateRecencyScore(createdAt: Date): number {
+  const hoursOld = differenceInHours(new Date(), createdAt);
+  // Exponential decay: content loses 50% score every 24 hours
+  return Math.exp(-hoursOld / 24);
+}
+
+/**
+ * Calculate relevance score based on user interests and category match
+ */
+function calculateRelevanceScore(
+  categoryName: string,
+  userInterests: string[]
+): number {
+  if (userInterests.length === 0) return 0.5; // Neutral score
+  
+  const isRelevant = userInterests.some(interest => 
+    categoryName.toLowerCase().includes(interest.toLowerCase()) ||
+    interest.toLowerCase().includes(categoryName.toLowerCase())
+  );
+  
+  return isRelevant ? 1.0 : 0.3;
+}
+
+/**
+ * Enhanced smart feed algorithm with multi-factor scoring
+ */
+export async function getEnhancedFeed(
+  userId: string | undefined,
+  limit: number = 20,
+  cursor?: string,
+  filters?: FeedFilters
+): Promise<{ items: FeedItemType[]; nextCursor?: string; hasMore: boolean }> {
+  
+  // 1. Get user preferences and profile
+  let interests: string[] = [];
+  let ageGroup: AgeGroup = 'UNKNOWN';
+  let preferences: any = null;
+
+  if (userId) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { 
+        interests: true, 
+        birthDate: true,
+        feedPreferences: true
+      }
+    });
+    
+    if (user) {
+      interests = user.interests || [];
+      ageGroup = user.birthDate ? calculateUserAgeGroup(user.birthDate) : 'UNKNOWN';
+      preferences = user.feedPreferences;
+    }
+  }
+
+  // 2. Build where clauses based on filters and preferences
+  const showProblems = filters?.contentType === 'all' || filters?.contentType === 'problems' || !filters?.contentType;
+  const showMarketplace = filters?.contentType === 'all' || filters?.contentType === 'marketplace' || !filters?.contentType;
+
+  const categoryFilter = filters?.categories?.length ? { categoryId: { in: filters.categories } } : {};
+  const wilayaFilter = filters?.wilayas?.length ? { wilayaId: { in: filters.wilayas.map(Number) } } : {};
+
+  // 3. Fetch Problems
+  let problems: FeedProblem[] = [];
+  if (showProblems && (preferences?.showProblems !== false)) {
+    const problemWhere: any = {
+      ...categoryFilter,
+      ...wilayaFilter,
+      deletedAt: null,
+      status: { in: ['OPEN', 'ANSWERED'] }
+    };
+
+    // Apply hidden categories from preferences
+    if (preferences?.hiddenCategories?.length) {
+      problemWhere.categoryId = { notIn: preferences.hiddenCategories };
+    }
+
+    problems = await prisma.problem.findMany({
+      where: problemWhere,
+      take: Math.ceil(limit * 0.7), // 70% problems
+      orderBy: { createdAt: 'desc' },
+      include: {
+        category: { select: { name: true, id: true } },
+        author: { select: { name: true, image: true, id: true } },
+        images: { take: 1, select: { url: true } },
+        wilaya: { select: { name: true } },
+        _count: {
+          select: {
+            votes: true,
+            comments: true
+          }
+        }
+      }
+    });
+  }
+
+  // 4. Fetch Marketplace Items
+  let items: FeedMarketplaceItem[] = [];
+  if (showMarketplace && (preferences?.showMarketplace !== false)) {
+    const itemWhere: any = {
+      ...categoryFilter,
+      ...wilayaFilter,
+      status: 'ACTIVE',
+      deletedAt: null
+    };
+
+    // Price filter
+    if (filters?.minPrice !== undefined) {
+      itemWhere.price = { ...itemWhere.price, gte: filters.minPrice };
+    }
+    if (filters?.maxPrice !== undefined) {
+      itemWhere.price = { ...itemWhere.price, lte: filters.maxPrice };
+    }
+
+    // Apply preferences
+    if (preferences?.minPrice !== undefined) {
+      itemWhere.price = { ...itemWhere.price, gte: preferences.minPrice };
+    }
+    if (preferences?.maxPrice !== undefined) {
+      itemWhere.price = { ...itemWhere.price, lte: preferences.maxPrice };
+    }
+    if (preferences?.hiddenCategories?.length) {
+      itemWhere.categoryId = { notIn: preferences.hiddenCategories };
+    }
+
+    items = await prisma.marketplaceItem.findMany({
+      where: itemWhere,
+      take: Math.ceil(limit * 0.3), // 30% marketplace
+      orderBy: { createdAt: 'desc' },
+      include: {
+        category: { select: { name: true, id: true } },
+        seller: { select: { name: true, image: true, id: true } },
+        images: { take: 1, orderBy: { order: 'asc' }, select: { url: true } },
+        wilaya: { select: { name: true } },
+        _count: {
+          select: {
+            wishlists: true
+          }
+        }
+      }
+    });
+  }
+
+  // 5. Calculate scores for each item
+  const weights = {
+    recency: preferences?.recencyWeight || 0.3,
+    popularity: preferences?.popularityWeight || 0.3,
+    relevance: preferences?.relevanceWeight || 0.4
+  };
+
+  const scoredProblems: FeedItemType[] = problems.map(p => {
+    const recencyScore = calculateRecencyScore(p.createdAt);
+    const engagementScore = calculateEngagementScore(p.viewCount, p._count.votes, p._count.comments);
+    const relevanceScore = calculateRelevanceScore(p.category.name, interests);
+    
+    const totalScore = 
+      (recencyScore * weights.recency) +
+      (engagementScore * weights.popularity) +
+      (relevanceScore * weights.relevance);
+
+    return {
+      type: 'PROBLEM' as const,
+      data: p,
+      score: totalScore
+    };
+  });
+
+  const scoredItems: FeedItemType[] = items.map(m => {
+    const recencyScore = calculateRecencyScore(m.createdAt);
+    const engagementScore = calculateEngagementScore(m.viewCount, m._count.wishlists);
+    const relevanceScore = calculateRelevanceScore(m.category.name, interests);
+    
+    const totalScore = 
+      (recencyScore * weights.recency) +
+      (engagementScore * weights.popularity) +
+      (relevanceScore * weights.relevance);
+
+    return {
+      type: 'MARKETPLACE' as const,
+      data: m,
+      score: totalScore
+    };
+  });
+
+  // 6. Combine and sort by score
+  let feed = [...scoredProblems, ...scoredItems];
+
+  // Apply sort preference
+  if (filters?.sortBy === 'newest') {
+    feed.sort((a, b) => {
+      const dateA = a.data.createdAt.getTime();
+      const dateB = b.data.createdAt.getTime();
+      return dateB - dateA;
+    });
+  } else if (filters?.sortBy === 'popular') {
+    feed.sort((a, b) => {
+      const scoreA = a.type === 'PROBLEM' 
+        ? a.data._count.votes + a.data._count.comments 
+        : a.data._count.wishlists;
+      const scoreB = b.type === 'PROBLEM' 
+        ? b.data._count.votes + b.data._count.comments 
+        : b.data._count.wishlists;
+      return scoreB - scoreA;
+    });
+  } else {
+    // Default: sort by calculated score
+    feed.sort((a, b) => b.score - a.score);
+  }
+
+  // 7. Pagination
+  const paginatedFeed = feed.slice(0, limit);
+  const hasMore = feed.length > limit;
+  const nextCursor = hasMore ? paginatedFeed[paginatedFeed.length - 1].data.id : undefined;
+
+  return {
+    items: paginatedFeed,
+    nextCursor,
+    hasMore
+  };
+}
+
+/**
+ * Get trending content (high engagement in last 24h)
+ */
+export async function getTrendingContent(limit: number = 10): Promise<FeedItemType[]> {
+  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+  // Get trending problems
+  const trendingProblems = await prisma.problem.findMany({
+    where: {
+      createdAt: { gte: oneDayAgo },
+      deletedAt: null
+    },
+    take: Math.ceil(limit * 0.7),
+    orderBy: {
+      viewCount: 'desc'
+    },
+    include: {
+      category: { select: { name: true, id: true } },
+      author: { select: { name: true, image: true, id: true } },
+      images: { take: 1, select: { url: true } },
+      wilaya: { select: { name: true } },
+      _count: {
+        select: {
+          votes: true,
+          comments: true
+        }
+      }
+    }
+  });
+
+  // Get trending marketplace items
+  const trendingItems = await prisma.marketplaceItem.findMany({
+    where: {
+      createdAt: { gte: oneDayAgo },
+      status: 'ACTIVE',
+      deletedAt: null
+    },
+    take: Math.ceil(limit * 0.3),
+    orderBy: {
+      viewCount: 'desc'
+    },
+    include: {
+      category: { select: { name: true, id: true } },
+      seller: { select: { name: true, image: true, id: true } },
+      images: { take: 1, orderBy: { order: 'asc' }, select: { url: true } },
+      wilaya: { select: { name: true } },
+      _count: {
+        select: {
+          wishlists: true
+        }
+      }
+    }
+  });
+
+  const feed: FeedItemType[] = [
+    ...trendingProblems.map(p => ({
+      type: 'PROBLEM' as const,
+      data: p,
+      score: p.viewCount + p._count.votes * 2 + p._count.comments
+    })),
+    ...trendingItems.map(m => ({
+      type: 'MARKETPLACE' as const,
+      data: m,
+      score: m.viewCount + m._count.wishlists * 2
+    }))
+  ];
+
+  return feed.sort((a, b) => b.score - a.score).slice(0, limit);
+}

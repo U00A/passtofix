@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode */
+    --background: 210 17% 98%; /* #F8F9FA */
+    --foreground: 210 14% 8%; /* #0F1419 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 14% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 14% 8%;
+
+    --primary: 0 0% 0%; /* Black */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 4.8% 95.9%; /* Zinc-100 */
+    --secondary-foreground: 0 0% 0%;
+
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 5% 26%; /* Zinc-700 approx, much darker than before */
+
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 0 0% 0%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%; /* Zinc-900 */
+
+    --radius: 0.5rem;
+    
+    /* Layout */
+    --header-height: 4.5rem;
+  }
+
+  .dark {
+    /* Dark Mode */
+    --background: 210 14% 8%; /* #0F1419 */
+    --foreground: 210 17% 98%; /* #F8F9FA */
+
+    --card: 210 14% 10%;
+    --card-foreground: 210 17% 98%;
+
+    --popover: 210 14% 10%;
+    --popover-foreground: 210 17% 98%;
+
+    --primary: 0 0% 100%; /* White */
+    --primary-foreground: 0 0% 0%; /* Black */
+
+    --secondary: 0 0% 15%; /* Dark Gray */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 60%;
+
+    --accent: 0 0% 20%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 0% 30%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 80%;
+
+
+    /* LEGACY COMPATIBILITY LAYER - Do Not Remove */
+    /* Spacing */
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    
+    /* Colors */
+    --bg-secondary: hsl(var(--card));
+    --bg-tertiary: hsl(var(--background)); 
+    
+    --text-primary: hsl(var(--foreground));
+    --text-secondary: hsl(var(--muted-foreground));
+    --text-tertiary: hsl(var(--muted-foreground));
+    --text-muted: hsl(var(--muted-foreground));
+    
+    --border-light: hsl(var(--border));
+    --border-default: hsl(var(--border));
+    --border-medium: hsl(var(--border));
+    --border-strong: hsl(var(--ring));
+    
+    --color-primary-500: hsl(var(--primary));
+    --color-primary-600: hsl(var(--primary));
+    --color-primary-700: hsl(var(--primary));
+    
+    --interactive-primary: hsl(var(--primary));
+    --interactive-primary-hover: hsl(var(--primary));
+    
+    --color-error-50: 0 84.2% 60.2%;
+    --color-error-200: 0 84.2% 60.2%;
+    --color-error-500: 0 84.2% 60.2%;
+    --color-error-700: 0 84.2% 60.2%;
+    
+    --color-success-50: 142.1 76.2% 36.3%;
+    --color-success-200: 142.1 76.2% 36.3%;
+    --color-success-500: 142.1 76.2% 36.3%;
+    --color-success-700: 142.1 76.2% 36.3%;
+
+    /* Typography */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --font-bold: 700;
+    --font-semibold: 600;
+    --font-medium: 500;
+    
+    /* Radius */
+    --radius-md: var(--radius);
+    --radius-lg: var(--radius);
+    --radius-xl: var(--radius);
+    --radius-full: 9999px;
+    
+    /* Shadows */
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    
+    --header-height: 4rem;
+    --container-xl: 1280px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+}
+
+/* Ensure CSS Modules work alongside Tailwind */
+@layer components {
+  /* Restoring Global Button Utilities for Legacy Pages */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2;
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+
+  .btn-outline {
+    @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground;
+  }
+  
+  .btn-ghost {
+    @apply hover:bg-accent hover:text-accent-foreground;
+  }
+}

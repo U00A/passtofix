@@ -1,0 +1,61 @@
+}
+
+// ==========================================
+// ANALYTICS TRACKING
+// ==========================================
+
+model StorefrontView {
+  id            String   @id @default(cuid())
+  storefrontId  String
+  sessionId     String
+  ipAddress     String?
+  userAgent     String?
+  referrer      String?
+  country       String?
+  city          String?
+  device        String?  // mobile, tablet, desktop
+  createdAt     DateTime @default(now())
+  
+  @@index([storefrontId])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model BlockInteraction {
+  id            String   @id @default(cuid())
+  storefrontId  String
+  blockType     String   // e.g., "HeroBlock", "ProductGridBlock"
+  blockId       String
+  action        String   // 'view', 'click', 'conversion'
+  sessionId     String
+  metadata      Json?    @db.JsonB // Additional data like clicked element, conversion value
+  createdAt     DateTime @default(now())
+  
+  @@index([storefrontId])
+  @@index([blockType])
+  @@index([action])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model AnalyticsSession {
+  id            String   @id @default(cuid())
+  sessionId     String   @unique
+  storefrontId  String
+  startedAt     DateTime @default(now())
+  endedAt       DateTime?
+  duration      Int?     // in seconds
+  pageViews     Int      @default(0)
+  interactions  Int      @default(0)
+  
+  @@index([storefrontId])
+  @@index([sessionId])
+}
+
+enum InstallmentStatus {
+  PENDING      // Awaiting seller approval
+  ACTIVE       // Approved and ongoing
+  COMPLETED    // All payments made
+  DEFAULTED    // Missed payments
+  CANCELLED    // Cancelled by either party
+}

@@ -1,0 +1,335 @@
+/* Framer Template Color System & Advanced Styling */
+/* Add these to your globals.css after your existing styles */
+
+/* ===== COLOR VARIABLES ===== */
+:root {
+  /* Primary backgrounds */
+  --bg-primary: #fff;
+  --bg-secondary: #f8f9fa;
+  --bg-dark: #04070d;
+  --bg-dark-secondary: #10131c;
+  
+  /* Borders */
+  --border-light: #d5dbe6;
+  --border-light-transparent: rgba(213, 219, 230, 0.7);
+  
+  /* Overlays & Glass effects */
+  --overlay-dark: rgba(8, 9, 10, 0.75);
+  --glass-light: rgba(216, 231, 242, 0.07);
+  
+  /* Text colors */
+  --text-muted-dark: rgba(184, 199, 217, 0.5);
+  
+  /* Accent colors */
+  --accent-blue: #a6daff;
+  --accent-subtle: rgba(216, 231, 242, 0.07);
+}
+
+/* ===== GLASSMORPHISM EFFECTS ===== */
+.glass-light {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-frosted {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ===== TEXT GRADIENTS ===== */
+.text-gradient {
+  background: linear-gradient(to right, var(--foreground), var(--foreground-muted, rgba(0, 0, 0, 0.7)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent, var(--primary)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-shine {
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    var(--foreground) 50%, 
+    transparent 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: shine 3s linear infinite;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* ===== SHADOW SYSTEM ===== */
+.shadow-sm-primary {
+  box-shadow: 0 1px 2px 0 rgba(var(--primary-rgb, 0 0 0) / 0.05);
+}
+
+.shadow-md-primary {
+  box-shadow: 0 4px 6px -1px rgba(var(--primary-rgb, 0 0 0) / 0.1),
+              0 2px 4px -2px rgba(var(--primary-rgb, 0 0 0) / 0.1);
+}
+
+.shadow-lg-primary {
+  box-shadow: 0 10px 15px -3px rgba(var(--primary-rgb, 0 0 0) / 0.1),
+              0 4px 6px -4px rgba(var(--primary-rgb, 0 0 0) / 0.1);
+}
+
+.shadow-xl-primary {
+  box-shadow: 0 20px 25px -5px rgba(var(--primary-rgb, 0 0 0) / 0.1),
+              0 8px 10px -6px rgba(var(--primary-rgb, 0 0 0) / 0.1);
+}
+
+.shadow-2xl-primary {
+  box-shadow: 0 25px 50px -12px rgba(var(--primary-rgb, 0 0 0) / 0.25);
+}
+
+/* Glow shadows */
+.shadow-glow-sm {
+  box-shadow: 0 0 10px rgba(var(--primary-rgb, 59 130 246) / 0.3);
+}
+
+.shadow-glow-md {
+  box-shadow: 0 0 20px rgba(var(--primary-rgb, 59 130 246) / 0.4);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0 0 40px rgba(var(--primary-rgb, 59 130 246) / 0.5);
+}
+
+/* ===== BORDER GRADIENTS ===== */
+.border-gradient {
+  position: relative;
+  background: var(--background);
+  border: 1px solid transparent;
+}
+
+.border-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--primary), var(--accent, var(--primary)));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ===== ANIMATED BACKGROUNDS ===== */
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(rgba(var(--foreground-rgb, 0 0 0) / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--foreground-rgb, 0 0 0) / 0.05) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
+
+.bg-dots-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(var(--foreground-rgb, 0 0 0) / 0.05) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+.bg-gradient-radial {
+  background: radial-gradient(
+    circle at center,
+    var(--gradient-start, var(--background)),
+    var(--gradient-end, var(--background-muted))
+  );
+}
+
+.bg-gradient-conic {
+  background: conic-gradient(
+    from 0deg,
+    var(--gradient-start, var(--primary)),
+    var(--gradient-mid, var(--accent)),
+    var(--gradient-end, var(--primary))
+  );
+}
+
+/* ===== SMOOTH SCROLLING ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Scroll padding for fixed header */
+html {
+  scroll-padding-top: var(--header-height, 4.5rem);
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom scrollbar styling */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--background);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--foreground-muted);
+}
+
+/* ===== HOVER EFFECTS ===== */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+.hover-scale {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.hover-glow {
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(var(--primary-rgb, 59 130 246) / 0.4);
+}
+
+/* ===== FOCUS STATES ===== */
+.focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s, outline-offset 0.2s;
+}
+
+.focus-ring:focus-visible {
+  outline-color: var(--primary);
+  outline-offset: 4px;
+}
+
+/* ===== LOADING STATES ===== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    var(--muted-foreground-10, rgba(0, 0, 0, 0.05)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Pulse animation */
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ===== PERFORMANCE OPTIMIZATIONS ===== */
+/* Safari/WebKit specific optimizations */
+@supports (background:-webkit-named-image(i)) and (not (grid-template-rows:subgrid)) {
+  .will-change-transform {
+    will-change: transform;
+  }
+}
+
+@supports (background:-webkit-named-image(i)) and (not (position-area:top right)) {
+  .will-change-filter {
+    will-change: filter;
+  }
+}
+
+/* ===== UTILITY CLASSES ===== */
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Fluid typography */
+.text-fluid {
+  font-size: clamp(1rem, 2vw + 0.5rem, 1.5rem);
+}
+
+.text-fluid-lg {
+  font-size: clamp(1.5rem, 3vw + 1rem, 3rem);
+}
+
+.text-fluid-xl {
+  font-size: clamp(2rem, 4vw + 1.5rem, 4.5rem);
+}
+
+/* Container queries support */
+@supports (container-type: inline-size) {
+  .container-fluid {
+    container-type: inline-size;
+  }
+}

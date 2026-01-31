@@ -1,0 +1,1505 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // Direct connection for migrations
+  directUrl = env("DIRECT_URL") // Pooled connection for app runtime
+}
+
+// ==========================================
+// USER & AUTHENTICATION
+// ==========================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  phone         String?   @unique
+  phoneVerified DateTime?
+  password      String?
+  name          String?
+  username      String?   @unique
+  image         String?
+  bio           String?
+  banner        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+
+  // User Classification (Smart Feed)
+  birthDate DateTime?
+  interests String[] // e.g. ["gaming", "repair", "tools"]
+  ageGroup  String? // "GEN_Z", "MILLENNIAL", "VETERAN"
+
+  // Location
+  wilayaId  Int?
+  communeId Int?
+  wilaya    Wilaya?  @relation(fields: [wilayaId], references: [id])
+  commune   Commune? @relation(fields: [communeId], references: [id])
+
+  // Reputation & Stats
+  reputationPoints Int @default(0)
+  level            Int @default(1)
+
+  // Role & Subscription
+  role               UserRole         @default(USER)
+  subscriptionTier   SubscriptionTier @default(FREE)
+  subscriptionEndsAt DateTime?
+
+  // Expert Status
+  isExpert         Boolean   @default(false)
+  expertVerified   Boolean   @default(false)
+  expertVerifiedAt DateTime?
+  expertBio        String?   @db.Text
+  expertYearsExp   Int?
+
+  // Onboarding Status
+  onboardingCompleted Boolean @default(false)
+
+  // Expert Pricing (per hour in DZD cents)
+  consultationRate Int? // e.g., 200000 = 2000 DA
+  minConsultation  Int? // Minimum time in minutes
+
+  // Expert Availability & Settings
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
+  expertSettings     Json?              @db.JsonB // { vacationMessage: string, autoReply: boolean, etc. }
+
+  // Expert Analytics
+  consultationsCount  Int @default(0)
+  consultationRevenue Int @default(0)
+  monthlyViews        Int @default(0)
+  totalSales          Int @default(0)
+
+  // Marketplace Trust Metrics (for Trade Counter Badge)
+  completedPurchases Int   @default(0) // Total completed buys
+  completedSales     Int   @default(0) // Total completed sells
+  averageRating      Float @default(0) // Calculated from reviews
+  totalRatings       Int   @default(0) // Count of ratings received
+
+  // Usage Tracking (for FREE tier limits)
+  problemsThisMonth   Int      @default(0) // Resets monthly
+  activeListingsCount Int      @default(0) // Current active listings
+  lastUsageReset      DateTime @default(now()) // Last time counters were reset
+
+  // Two-Factor Auth
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+
+  // Relations
+  accounts           Account[]
+  sessions           Session[]
+  problems           Problem[]
+  comments           Comment[]
+  votes              Vote[]
+  marketplaceItems   MarketplaceItem[]
+  transactions       Transaction[]     @relation("buyer")
+  sales              Transaction[]     @relation("seller")
+  reviews            Review[]          @relation("reviewer")
+  receivedReviews    Review[]          @relation("reviewee")
+  // Chat System
+  sentMessages       Message[]         @relation("ChatSender")
+  threadParticipants ChatParticipant[]
+  presence           UserPresence?
+  notifications      Notification[]
+  bookmarks          Bookmark[]
+
+  // Content Management
+  editHistory EditHistory[]
+  drafts      Draft[]
+
+  followers        Follow[]          @relation("following")
+  following        Follow[]          @relation("follower")
+  achievements     UserAchievement[]
+  businessProfile  BusinessProfile?
+  bookingsReceived Booking[]         @relation("provider")
+  bookingsMade     Booking[]         @relation("customer")
+
+  // Expert Relations
+  expertCategories        ExpertCategory[]
+  consultationsAsExpert   Consultation[]   @relation("expert")
+  consultationsAsCustomer Consultation[]   @relation("customer")
+  payments                Payment[]        @relation("payer")
+  subscriptions           Subscription[]
+
+  // Installment Plans
+  installmentPlansAsBuyer  InstallmentPlan[] @relation("InstallmentBuyer")
+  installmentPlansAsSeller InstallmentPlan[] @relation("InstallmentSeller")
+
+  // Expert Profile (for PRO users)
+  expertProfile ExpertProfile?
+
+  // Feed Engagement
+  feedViews        FeedView[]        @relation("FeedViews")
+  feedInteractions FeedInteraction[] @relation("FeedInteractions")
+  feedPreferences  FeedPreference?   @relation("FeedPreferences")
+
+  @@index([email])
+  @@index([username])
+  @@index([wilayaId])
+  // Performance Indexes
+  @@index([isExpert, expertVerified])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum UserRole {
+  USER
+  PRO
+  BUSINESS
+  MODERATOR
+  ADMIN
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  EXPERT
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  BUSY
+  AWAY
+}
+
+// ==========================================
+// LOCATION DATA (Algeria)
+// ==========================================
+
+model Wilaya {
+  id               Int               @id
+  name             String
+  nameAr           String
+  code             String            @unique
+  communes         Commune[]
+  users            User[]
+  problems         Problem[]
+  marketplaceItems MarketplaceItem[]
+  businessProfiles BusinessProfile[]
+}
+
+model Commune {
+  id               Int               @id @default(autoincrement())
+  name             String
+  nameAr           String
+  wilayaId         Int
+  wilaya           Wilaya            @relation(fields: [wilayaId], references: [id])
+  users            User[]
+  problems         Problem[]
+  marketplaceItems MarketplaceItem[]
+  businessProfiles BusinessProfile[]
+
+  @@index([wilayaId])
+}
+
+// ==========================================
+// PROBLEM FORUM
+// ==========================================
+
+model Problem {
+  id        String        @id @default(cuid())
+  title     String
+  content   String        @db.Text
+  slug      String        @unique
+  status    ProblemStatus @default(OPEN)
+  urgency   Urgency       @default(MEDIUM)
+  budget    Int?
+  viewCount Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  // Author
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Location (optional)
+  wilayaId  Int?
+  communeId Int?
+  wilaya    Wilaya?  @relation(fields: [wilayaId], references: [id])
+  commune   Commune? @relation(fields: [communeId], references: [id])
+
+  // Category & Tags
+  categoryId String
+  category   Category     @relation(fields: [categoryId], references: [id])
+  tags       ProblemTag[]
+
+  // Relations
+  comments  Comment[]
+  votes     Vote[]
+  images    ProblemImage[]
+  bookmarks Bookmark[]
+
+  // Edit History
+  editHistory EditHistory[]
+
+  // Solution tracking
+  solutionId       String?           @unique
+  solution         Comment?          @relation("solution", fields: [solutionId], references: [id])
+  consultations    Consultation[]
+  feedViews        FeedView[]        @relation("ProblemViews")
+  feedInteractions FeedInteraction[] @relation("ProblemInteractions")
+
+  @@index([authorId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([wilayaId])
+  // Performance Indexes
+  @@index([title])
+  @@index([viewCount])
+  @@index([communeId])
+}
+
+model ProblemImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String?
+  order     Int     @default(0)
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId])
+}
+
+enum ProblemStatus {
+  OPEN
+  ANSWERED
+  SOLVED
+  CLOSED
+}
+
+enum Urgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Category {
+  id               String            @id @default(cuid())
+  name             String
+  nameAr           String
+  nameFr           String
+  slug             String            @unique
+  icon             String?
+  description      String?
+  order            Int               @default(0)
+  parentId         String?
+  parent           Category?         @relation("subcategories", fields: [parentId], references: [id])
+  children         Category[]        @relation("subcategories")
+  problems         Problem[]
+  marketplaceItems MarketplaceItem[]
+  expertCategories ExpertCategory[]
+
+  @@index([parentId])
+}
+
+model Tag {
+  id         String       @id @default(cuid())
+  name       String       @unique
+  nameAr     String?
+  nameFr     String?
+  slug       String       @unique
+  usageCount Int          @default(0)
+  problems   ProblemTag[]
+  followers  TagFollow[]
+}
+
+model ProblemTag {
+  problemId String
+  tagId     String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, tagId])
+}
+
+model TagFollow {
+  userId String
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tagId])
+}
+
+// ==========================================
+// COMMENTS & VOTING
+// ==========================================
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isEdited  Boolean  @default(false)
+
+  // Author
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Problem
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  // Threading
+  parentId String?
+  parent   Comment?  @relation("replies", fields: [parentId], references: [id])
+  replies  Comment[] @relation("replies")
+
+  // Votes
+  votes     Vote[]
+  voteScore Int    @default(0)
+
+  // Solution marker
+  solutionFor Problem?      @relation("solution")
+  editHistory EditHistory[]
+
+  @@index([problemId])
+  @@index([authorId])
+  @@index([parentId])
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  value     Int // 1 for upvote, -1 for downvote
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  problemId String?
+  problem   Problem? @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@unique([userId, commentId])
+  @@index([problemId])
+  @@index([commentId])
+}
+
+// ==========================================
+// MARKETPLACE
+// ==========================================
+
+model MarketplaceItem {
+  id          String        @id @default(cuid())
+  title       String
+  description String        @db.Text
+  slug        String        @unique
+  price       Int // in DZD
+  negotiable  Boolean       @default(false)
+  condition   ItemCondition
+  status      ItemStatus    @default(ACTIVE)
+  quantity    Int           @default(1)
+  deletedAt   DateTime?
+  viewCount   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  expiresAt   DateTime?
+
+  // Seller
+  sellerId String
+  seller   User   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Location
+  wilayaId  Int
+  communeId Int?
+  wilaya    Wilaya   @relation(fields: [wilayaId], references: [id])
+  commune   Commune? @relation(fields: [communeId], references: [id])
+
+  // Inventory Management
+  sku               String? @unique
+  barcode           String?
+  stockQuantity     Int     @default(1)
+  lowStockThreshold Int     @default(5)
+  trackInventory    Boolean @default(false)
+  stockStatus       String  @default("in_stock") // in_stock, out_of_stock, pre_order
+
+  // Category
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  // Details
+  brand         String?
+  modelNumber   String?
+  partNumber    String?
+  compatibility String? @db.Text
+  warranty      String?
+  returnPolicy  String?
+
+  // Delivery
+  localPickup       Boolean @default(true)
+  shippingAvailable Boolean @default(false)
+  shippingCost      Int?
+  shippingWilayas   String? // JSON array of wilaya IDs
+
+  // Relations
+  images           MarketplaceImage[]
+  transactions     Transaction[]
+  reviews          Review[]
+  wishlists        Wishlist[]
+  editHistory      EditHistory[]
+  chatThreads      ChatThread[]
+  installmentPlans InstallmentPlan[]
+  feedViews        FeedView[]         @relation("ItemViews")
+  feedInteractions FeedInteraction[]  @relation("ItemInteractions")
+
+  @@index([sellerId])
+  @@index([categoryId])
+  @@index([status])
+  @@index([wilayaId])
+  @@index([createdAt])
+  @@index([price])
+  // Performance Indexes
+  @@index([title])
+  @@index([condition])
+  @@index([viewCount])
+}
+
+model MarketplaceImage {
+  id     String          @id @default(cuid())
+  url    String
+  alt    String?
+  order  Int             @default(0)
+  itemId String
+  item   MarketplaceItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
+enum ItemCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  FOR_PARTS
+}
+
+enum ItemStatus {
+  DRAFT
+  ACTIVE
+  RESERVED
+  SOLD
+  EXPIRED
+}
+
+// ==========================================
+// TRANSACTIONS
+// ==========================================
+
+model Transaction {
+  id            String            @id @default(cuid())
+  status        TransactionStatus @default(PENDING)
+  amount        Int
+  shippingCost  Int               @default(0)
+  totalAmount   Int
+  paymentMethod PaymentMethod?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  completedAt   DateTime?
+
+  // Parties
+  buyerId  String
+  buyer    User   @relation("buyer", fields: [buyerId], references: [id])
+  sellerId String
+  seller   User   @relation("seller", fields: [sellerId], references: [id])
+
+  // Item
+  itemId   String
+  item     MarketplaceItem @relation(fields: [itemId], references: [id])
+  quantity Int             @default(1)
+
+  // Messages
+  messages TransactionMessage[]
+
+  // Reviews
+  reviews Review[]
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([itemId])
+  @@index([status])
+}
+
+model TransactionMessage {
+  id          String   @id @default(cuid())
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+  isOffer     Boolean  @default(false)
+  offerAmount Int?
+
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  senderId      String
+
+  @@index([transactionId])
+}
+
+enum TransactionStatus {
+  PENDING
+  ACCEPTED
+  PAID
+  SHIPPED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+enum PaymentMethod {
+  CCP
+  BARIDIMOB
+  EDDAHABIA
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+  HAND_TO_HAND
+}
+
+// ==========================================
+// REVIEWS & RATINGS
+// ==========================================
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int // 1-5
+  title     String?
+  content   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Reviewer
+  reviewerId String
+  reviewer   User   @relation("reviewer", fields: [reviewerId], references: [id])
+
+  // Reviewee (user being reviewed)
+  revieweeId String
+  reviewee   User   @relation("reviewee", fields: [revieweeId], references: [id])
+
+  // Context
+  transactionId String?
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+
+  itemId String?
+  item   MarketplaceItem? @relation(fields: [itemId], references: [id])
+
+  businessId String?
+  business   BusinessProfile? @relation(fields: [businessId], references: [id])
+
+  // Response from reviewee
+  response    String?   @db.Text
+  respondedAt DateTime?
+
+  // Category ratings (for business reviews)
+  qualityRating    Int?
+  pricingRating    Int?
+  timelinessRating Int?
+  serviceRating    Int?
+  professionalism  Int?
+
+  @@index([reviewerId])
+  @@index([revieweeId])
+  @@index([businessId])
+}
+
+// ==========================================
+// BUSINESS PROFILES
+// ==========================================
+
+model BusinessProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Business Info
+  businessName String
+  logo         String?
+  banner       String?
+  description  String?   @db.Text
+  verified     Boolean   @default(false)
+  verifiedAt   DateTime?
+
+  // Contact
+  phone           String?
+  altPhone        String?
+  email           String?
+  website         String?
+  socialFacebook  String?
+  socialInstagram String?
+
+  // Location
+  address   String?
+  wilayaId  Int?
+  communeId Int?
+  wilaya    Wilaya?  @relation(fields: [wilayaId], references: [id])
+  commune   Commune? @relation(fields: [communeId], references: [id])
+  latitude  Float?
+  longitude Float?
+
+  // Working Hours (JSON)
+  workingHours String? @db.Text // JSON
+
+  // Visual Theme Config (JSON)
+  themeConfig String? @db.Text // JSON { color: string, showMap: boolean, ... }
+
+  // Stats
+  yearsInBusiness Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  services BusinessService[]
+  gallery  BusinessGallery[]
+  reviews  Review[]
+  bookings Booking[]
+
+  @@index([wilayaId])
+  @@index([verified])
+}
+
+model BusinessService {
+  id          String  @id @default(cuid())
+  name        String
+  description String? @db.Text
+  priceMin    Int?
+  priceMax    Int?
+  duration    Int? // in minutes
+  warranty    String?
+
+  businessId String
+  business   BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  bookings Booking[]
+
+  @@index([businessId])
+}
+
+model BusinessGallery {
+  id      String  @id @default(cuid())
+  url     String
+  caption String?
+  order   Int     @default(0)
+  type    String  @default("image") // image, video
+
+  businessId String
+  business   BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  status    BookingStatus @default(PENDING)
+  date      DateTime
+  duration  Int? // in minutes
+  notes     String?       @db.Text
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  // Customer
+  customerId String
+  customer   User   @relation("customer", fields: [customerId], references: [id])
+
+  // Provider
+  providerId        String
+  provider          User             @relation("provider", fields: [providerId], references: [id])
+  businessProfile   BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+  businessProfileId String?
+  businessService   BusinessService? @relation(fields: [businessServiceId], references: [id])
+  businessServiceId String?
+  service           Service?         @relation("ExpertBookings", fields: [serviceId], references: [id])
+  serviceId         String?
+
+  @@index([customerId])
+  @@index([providerId])
+  @@index([businessProfileId])
+  @@index([date])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+// ==========================================
+// MESSAGING
+// ==========================================
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
+
+model Notification {
+  id        String           @id @default(cuid())
+  type      NotificationType
+  title     String
+  content   String?
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  COMMENT
+  REPLY
+  SOLUTION
+  UPVOTE
+  FOLLOW
+  MESSAGE
+  TRANSACTION
+  BOOKING
+  REVIEW
+  SYSTEM
+  ACHIEVEMENT
+}
+
+// ==========================================
+// SOCIAL FEATURES
+// ==========================================
+
+model Follow {
+  followerId String
+  follower   User   @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+
+  followingId String
+  following   User   @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+  @@index([userId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId String
+
+  itemId String
+  item   MarketplaceItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@index([userId])
+}
+
+// ==========================================
+// GAMIFICATION
+// ==========================================
+
+model Achievement {
+  id          String @id @default(cuid())
+  name        String
+  nameAr      String
+  nameFr      String
+  description String
+  icon        String
+  points      Int    @default(0)
+  requirement String // JSON describing conditions
+
+  users UserAchievement[]
+}
+
+// ==========================================
+// CONTENT MANAGEMENT
+// ==========================================
+
+model EditHistory {
+  id              String   @id @default(cuid())
+  originalContent String   @db.Text
+  editedAt        DateTime @default(now())
+
+  // Relations (Polymorphic-ish via nullable fields)
+  problemId String?
+  problem   Problem? @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  itemId String?
+  item   MarketplaceItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  editorId String
+  editor   User   @relation(fields: [editorId], references: [id])
+
+  @@index([problemId])
+  @@index([commentId])
+  @@index([itemId])
+}
+
+model Draft {
+  id        String    @id @default(cuid())
+  type      DraftType
+  content   String    @db.Text // JSON string
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+}
+
+enum DraftType {
+  PROBLEM
+  LISTING
+  COMMENT
+}
+
+model UserAchievement {
+  userId        String
+  achievementId String
+  earnedAt      DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+}
+
+// ==========================================
+// EXPERT VERIFICATION & CONSULTATIONS
+// ==========================================
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tier   SubscriptionTier
+  status SubscriptionStatus
+
+  // Chargily integration
+  chargilyCustomerId String?
+  chargilySubId      String?
+
+  // Billing
+  startedAt          DateTime  @default(now())
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAt           DateTime?
+
+  // Pricing (in DZD cents)
+  amount       Int
+  billingCycle BillingCycle
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  TRIALING
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+model ExpertCategory {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+  yearsExp   Int?
+
+  @@unique([userId, categoryId])
+  @@index([userId])
+  @@index([categoryId])
+}
+
+model Consultation {
+  id             String             @id @default(cuid())
+  status         ConsultationStatus @default(PENDING)
+  type           ConsultationType
+  topic          String
+  description    String
+  duration       Int? // in minutes
+  scheduledAt    DateTime?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  amount         Int // Total in DZD cents
+  platformFee    Int // SGMHA's fee
+  expertEarnings Int // What expert receives
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  // Parties
+  customerId String
+  customer   User   @relation("customer", fields: [customerId], references: [id])
+  expertId   String
+  expert     User   @relation("expert", fields: [expertId], references: [id])
+
+  // Related problem (optional)
+  problemId String?
+  problem   Problem? @relation(fields: [problemId], references: [id])
+
+  // Payment
+  payment Payment?
+
+  // Chat thread ID (for Socket.IO)
+  // Chat thread
+  chatThread ChatThread?
+
+  // Reviews
+  review ConsultationReview?
+
+  @@index([customerId])
+  @@index([expertId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ConsultationType {
+  INSTANT_CHAT // Quick Q&A
+  SCHEDULED_CALL // Scheduled consultation
+  PROBLEM_REVIEW // Review posted problem
+}
+
+enum ConsultationStatus {
+  PENDING
+  ACCEPTED
+  SCHEDULED
+  PAID
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+model ConsultationReview {
+  id             String       @id @default(cuid())
+  consultationId String       @unique
+  consultation   Consultation @relation(fields: [consultationId], references: [id])
+
+  rating  Int // 1-5
+  comment String? @db.Text
+
+  // Detailed ratings
+  expertiseRating     Int?
+  communicationRating Int?
+  timelinessRating    Int?
+
+  createdAt DateTime @default(now())
+
+  @@index([rating])
+}
+
+model Payment {
+  id String @id @default(cuid())
+
+  // Chargily fields
+  chargilyCheckoutId String? @unique // Chargily checkout ID
+  chargilyEventId    String? // Latest webhook event ID
+  checkoutUrl        String? // Redirect URL for payment
+
+  // Amounts (in DZD cents)
+  amount       Int // Total amount
+  chargilyFees Int @default(0) // Chargily's fees
+  platformFee  Int // SGMHA's platform fee
+  netAmount    Int // What expert receives
+
+  currency String        @default("DZD")
+  status   PaymentStatus
+
+  // Metadata
+  metadata String? @db.Text // JSON for extra data
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  paidAt      DateTime? // When Chargily confirmed payment
+  completedAt DateTime? // When service completed
+  releasedAt  DateTime? // When funds released to expert
+
+  // Relations  
+  consultationId String       @unique
+  consultation   Consultation @relation(fields: [consultationId], references: [id])
+
+  payerId String
+  payer   User   @relation("payer", fields: [payerId], references: [id])
+
+  // Escrow
+  escrowStatus       EscrowStatus        @default(HELD)
+  disputedAt         DateTime?
+  disputeReason      String?             @db.Text
+  installmentPayment InstallmentPayment?
+
+  @@index([status])
+  @@index([payerId])
+  @@index([escrowStatus])
+  @@index([createdAt])
+}
+
+enum PaymentStatus {
+  PENDING // Checkout created, waiting for payment
+  PAID // Chargily confirmed payment
+  COMPLETED // Service completed + reviewed
+  REFUNDED // Payment refunded
+  FAILED // Payment failed
+}
+
+enum EscrowStatus {
+  HELD // Funds held (during service)
+  RELEASED // Released to expert
+  REFUNDED // Refunded to customer
+  DISPUTED // Under review
+}
+
+// ==========================================
+// REAL-TIME CHAT SYSTEM
+// ==========================================
+
+model ChatThread {
+  id   String   @id @default(cuid())
+  type ChatType // MARKETPLACE, CONSULTATION
+
+  // Relations
+  participants ChatParticipant[]
+  messages     Message[]
+
+  // Context
+  consultationId String?       @unique
+  consultation   Consultation? @relation(fields: [consultationId], references: [id])
+
+  listingId String?
+  listing   MarketplaceItem? @relation(fields: [listingId], references: [id])
+
+  // Metadata
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([type])
+  @@index([lastMessageAt])
+}
+
+model ChatParticipant {
+  id       String     @id @default(cuid())
+  threadId String
+  thread   ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lastReadAt  DateTime @default(now())
+  unreadCount Int      @default(0)
+  joinedAt    DateTime @default(now())
+
+  @@unique([threadId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id      String      @id @default(cuid())
+  content String      @db.Text
+  type    MessageType @default(TEXT)
+
+  // Sender
+  senderId String
+  sender   User   @relation("ChatSender", fields: [senderId], references: [id])
+
+  // Thread
+  threadId String
+  thread   ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  // Metadata
+  attachments String[] // URLs
+  readBy      String[] // User IDs who read this message
+
+  isDeleted Boolean   @default(false)
+  editedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([threadId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model UserPresence {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  isOnline Boolean  @default(false)
+  lastSeen DateTime @default(now())
+  socketId String?
+
+  updatedAt DateTime @updatedAt
+
+  @@index([isOnline])
+}
+
+enum ChatType {
+  MARKETPLACE
+  CONSULTATION
+  SUPPORT
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  SYSTEM
+}
+
+// ==========================================
+// PAYMENT FACILITIES (BNPL/Installments)
+// ==========================================
+
+model InstallmentPlan {
+  id                String          @id @default(cuid())
+  marketplaceItemId String
+  marketplaceItem   MarketplaceItem @relation(fields: [marketplaceItemId], references: [id], onDelete: Cascade)
+
+  buyerId String
+  buyer   User   @relation("InstallmentBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+
+  sellerId String
+  seller   User   @relation("InstallmentSeller", fields: [sellerId], references: [id])
+
+  // Payment structure
+  totalAmount    Int // Total price in DZD cents
+  downPayment    Int // Initial payment (usually 20%)
+  monthlyPayment Int // Monthly installment amount
+  numberOfMonths Int // Duration (3, 6, 12 months)
+
+  // Status tracking
+  status       InstallmentStatus @default(PENDING)
+  currentMonth Int               @default(0)
+
+  // Metadata
+  approvedAt  DateTime?
+  completedAt DateTime?
+  defaultedAt DateTime?
+
+  payments InstallmentPayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([marketplaceItemId])
+  @@index([status])
+}
+
+model InstallmentPayment {
+  id     String          @id @default(cuid())
+  planId String
+  plan   InstallmentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  monthNumber Int // 1, 2, 3, etc.
+  amount      Int // Amount in DZD cents
+  dueDate     DateTime
+  paidDate    DateTime?
+  status      PaymentStatus @default(PENDING)
+
+  // Link to actual payment transaction
+  paymentId String?  @unique
+  payment   Payment? @relation(fields: [paymentId], references: [id])
+
+  // Late payment tracking
+  lateFee        Int? // Additional fee if paid late
+  reminderSentAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+enum InstallmentStatus {
+  PENDING // Awaiting seller approval
+  ACTIVE // Approved and ongoing
+  COMPLETED // All payments made
+  DEFAULTED // Missed payments
+  CANCELLED // Cancelled by either party
+}
+
+// ==========================================
+// ANALYTICS TRACKING
+// ==========================================
+
+model StorefrontView {
+  id           String   @id @default(cuid())
+  storefrontId String
+  sessionId    String
+  ipAddress    String?
+  userAgent    String?
+  referrer     String?
+  country      String?
+  city         String?
+  device       String? // mobile, tablet, desktop
+  createdAt    DateTime @default(now())
+
+  @@index([storefrontId])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model BlockInteraction {
+  id           String   @id @default(cuid())
+  storefrontId String
+  blockType    String // e.g., "HeroBlock", "ProductGridBlock"
+  blockId      String
+  action       String // 'view', 'click', 'conversion'
+  sessionId    String
+  metadata     Json?    @db.JsonB
+  createdAt    DateTime @default(now())
+
+  @@index([storefrontId])
+  @@index([blockType])
+  @@index([action])
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model AnalyticsSession {
+  id           String    @id @default(cuid())
+  sessionId    String    @unique
+  storefrontId String
+  startedAt    DateTime  @default(now())
+  endedAt      DateTime?
+  duration     Int? // in seconds
+  pageViews    Int       @default(0)
+  interactions Int       @default(0)
+
+  @@index([storefrontId])
+  @@index([sessionId])
+}
+
+// ==========================================
+// EXPERT PROFILE SYSTEM (for PRO users)
+// ==========================================
+
+model ExpertProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Professional Information
+  professionalTitle String?
+  yearsExperience   Int?
+  specializations   String[] // Array of specialization tags
+  bio               String?  @db.Text
+  certifications    Json?    @db.JsonB // Array of { name, issuer, date, fileUrl }
+
+  // Services offered
+  services Service[]
+
+  // Availability Settings
+  workingHours      Json?  @db.JsonB // { monday: { start: "09:00", end: "17:00" }, ... }
+  timeZone          String @default("Africa/Algiers")
+  maxBookingsPerDay Int    @default(5)
+  bookingBuffer     Int    @default(15) // Minutes between bookings
+
+  // Payment Settings
+  baseRate           Int? // Base consultation rate per hour in DZD
+  platformCommission Float   @default(0.15) // 15% platform fee
+  payoutMethod       String? // "bank_transfer", "ccp", "baridi_mob"
+  payoutDetails      Json?   @db.JsonB
+
+  // Profile Completion
+  isProfileComplete Boolean @default(false)
+  completionSteps   Json?   @db.JsonB // Track which steps are done
+
+  // Stats
+  totalBookings Int @default(0)
+  totalRevenue  Int @default(0)
+  profileViews  Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isProfileComplete])
+}
+
+model Service {
+  id        String        @id @default(cuid())
+  profileId String
+  profile   ExpertProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  name           String
+  description    String  @db.Text
+  duration       Int // Duration in minutes (30, 60, 90, 120)
+  price          Int // Price in DZD
+  deliveryMethod String  @default("video") // "video", "audio", "chat", "in_person"
+  isActive       Boolean @default(true)
+
+  // Booking settings
+  maxBookingsPerWeek Int?
+  requiresApproval   Boolean @default(false)
+
+  // Relations
+  bookings Booking[] @relation("ExpertBookings")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId])
+  @@index([isActive])
+}
+
+// ==========================================
+// FEED ENGAGEMENT SYSTEM
+// ==========================================
+
+model FeedView {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation("FeedViews", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Polymorphic content reference
+  problemId String?
+  problem   Problem? @relation("ProblemViews", fields: [problemId], references: [id], onDelete: Cascade)
+
+  itemId String?
+  item   MarketplaceItem? @relation("ItemViews", fields: [itemId], references: [id], onDelete: Cascade)
+
+  viewedAt DateTime @default(now())
+  duration Int? // Time spent viewing in seconds
+
+  @@index([userId])
+  @@index([problemId])
+  @@index([itemId])
+  @@index([viewedAt])
+}
+
+model FeedInteraction {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation("FeedInteractions", fields: [userId], references: [id], onDelete: Cascade)
+
+  type String // "like", "bookmark", "share", "hide"
+
+  // Polymorphic content reference
+  problemId String?
+  problem   Problem? @relation("ProblemInteractions", fields: [problemId], references: [id], onDelete: Cascade)
+
+  itemId String?
+  item   MarketplaceItem? @relation("ItemInteractions", fields: [itemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, type, problemId])
+  @@unique([userId, type, itemId])
+  @@index([userId, type])
+  @@index([problemId])
+  @@index([itemId])
+  @@index([createdAt])
+}
+
+model FeedPreference {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation("FeedPreferences", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Content preferences
+  showProblems    Boolean @default(true)
+  showMarketplace Boolean @default(true)
+
+  // Category filters (stored as JSON array of IDs)
+  preferredCategories String[] @default([])
+  hiddenCategories    String[] @default([])
+
+  // Location filters
+  preferredWilayas String[] @default([])
+
+  // Price range for marketplace
+  minPrice Int?
+  maxPrice Int?
+
+  // Content freshness
+  maxContentAge Int @default(30) // Days
+
+  // Algorithm weights
+  recencyWeight    Float @default(0.3)
+  popularityWeight Float @default(0.3)
+  relevanceWeight  Float @default(0.4)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

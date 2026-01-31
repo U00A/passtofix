@@ -1,0 +1,50 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none"
+    xmlns="http://www.w3.org/2000/svg">
+    <!-- Outer Circuit Ring -->
+    <circle cx="100" cy="100" r="90" stroke="#2B5F75" stroke-width="3" fill="none" opacity="0.2"/>
+
+    <!-- Circuit Nodes (Mediterranean Blue) -->
+    <circle cx="100" cy="30" r="8" fill="#2B5F75"/>
+    <circle cx="155" cy="55" r="6" fill="#2B5F75" opacity="0.8"/>
+    <circle cx="170" cy="100" r="8" fill="#2B5F75"/>
+    <circle cx="155" cy="145" r="6" fill="#2B5F75" opacity="0.8"/>
+    <circle cx="100" cy="170" r="8" fill="#2B5F75"/>
+    <circle cx="45" cy="145" r="6" fill="#2B5F75" opacity="0.8"/>
+    <circle cx="30" cy="100" r="8" fill="#2B5F75"/>
+    <circle cx="45" cy="55" r="6" fill="#2B5F75" opacity="0.8"/>
+
+    <!-- Circuit Nodes (Warm Orange) -->
+    <rect x="126" y="26" width="10" height="10" fill="#E87461" rx="2"/>
+    <rect x="160" y="72" width="8" height="8" fill="#E87461" rx="2" opacity="0.9"/>
+    <rect x="160" y="120" width="8" height="8" fill="#E87461" rx="2" opacity="0.9"/>
+    <rect x="126" y="164" width="10" height="10" fill="#E87461" rx="2"/>
+    <rect x="64" y="164" width="10" height="10" fill="#E87461" rx="2"/>
+    <rect x="32" y="120" width="8" height="8" fill="#E87461" rx="2" opacity="0.9"/>
+    <rect x="32" y="72" width="8" height="8" fill="#E87461" rx="2" opacity="0.9"/>
+    <rect x="64" y="26" width="10" height="10" fill="#E87461" rx="2"/>
+
+    <!-- Central Wrench/Tool Design -->
+    <g transform="translate(100, 100)">
+        <!-- Wrench handle -->
+        <line x1="-35" y1="35" x2="20" y2="-20" stroke="#2B5F75" stroke-width="8" stroke-linecap="round"/>
+
+        <!-- Wrench head (open end) -->
+        <path d="M -40 40 L -45 35 L -35 25 L -30 30 Z" fill="#E87461"/>
+        <circle cx="-37.5" cy="32.5" r="6" fill="none" stroke="#E87461" stroke-width="3"/>
+
+        <!-- Socket/nut at center -->
+        <circle cx="0" cy="0" r="18" fill="none" stroke="#2B5F75" stroke-width="4"/>
+        <circle cx="0" cy="0" r="10" fill="#E87461"/>
+
+        <!-- Circuit traces emanating from center -->
+        <line x1="0" y1="-18" x2="0" y2="-40" stroke="#2B5F75" stroke-width="2" opacity="0.6"/>
+        <line x1="18" y1="0" x2="40" y2="0" stroke="#2B5F75" stroke-width="2" opacity="0.6"/>
+        <line x1="0" y1="18" x2="0" y2="40" stroke="#2B5F75" stroke-width="2" opacity="0.6"/>
+        <line x1="-18" y1="0" x2="-40" y2="0" stroke="#2B5F75" stroke-width="2" opacity="0.6"/>
+    </g>
+
+    <!-- Connection Lines (Circuit Traces) -->
+    <path d="M 100 30 Q 127.5 28 131 31" stroke="#2B5F75" stroke-width="1.5" fill="none" opacity="0.4"/>
+    <path d="M 136 31 Q 157.5 43 160 76" stroke="#E87461" stroke-width="1.5" fill="none" opacity="0.4"/>
+    <path d="M 155 55 Q 162.5 77.5 165 100" stroke="#2B5F75" stroke-width="1.5" fill="none" opacity="0.4"/>
+</svg>

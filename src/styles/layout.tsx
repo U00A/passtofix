@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { Inter, Tajawal, JetBrains_Mono } from "next/font/google";
+// import "./globals.css"; // Imported in src/app/layout.tsx
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import Providers from "./providers";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
+export const metadata: Metadata = {
+  title: "SGMHA - Electronics Community",
+  description: "Algeria's premier electronics community.",
+  icons: {
+    icon: "/favicon.png",
+  },
+};
+
+import MobileNav from "@/components/layout/MobileNav";
+import ConditionalSidebarTrigger from "@/components/layout/ConditionalSidebarTrigger";
+
+import { getUnreadNotificationCount } from "@/lib/actions/notifications";
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const unreadCount = await getUnreadNotificationCount();
+
+  return (
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body className={`${inter.variable} ${tajawal.variable} ${jetbrains.variable} font-sans relative`}>
+        <Providers>
+          <div className="flex min-h-screen flex-col">
+            <ConditionalSidebarTrigger />
+            <Header unreadCount={unreadCount} />
+            <main className="flex-1 pb-16 md:pb-0 pt-[var(--header-height)]">{children}</main>
+            <Footer />
+            <MobileNav />
+          </div>
+        </Providers>
+      </body>
+    </html>
+  );
+}
