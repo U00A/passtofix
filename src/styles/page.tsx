@@ -3,20 +3,26 @@
 import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Star, ShieldCheck } from "lucide-react";
-import { AnimatedNumber } from "@/components/ui/animated-number";
+import { ArrowRight, CheckCircle, Wrench, Users, Monitor, Cpu, ShieldCheck } from "lucide-react";
+import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
 import Testimonials from "@/components/home/Testimonials";
 import HeroSearchBar from "@/components/landing/HeroSearchBar";
-import FeaturedExperts from "@/components/landing/FeaturedExperts";
 
-import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
 import Stepper, { Step } from "@/components/ui/Stepper";
-import InfiniteMenu from "@/components/ui/InfiniteMenu";
-import UnifiedFeed from "@/components/feed/UnifiedFeed";
 import DarkVeil from "@/components/ui/DarkVeil";
+
+// New Components
+import CircularGallery from "@/components/ui/CircularGallery";
+import Carousel from "@/components/ui/Carousel";
+import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
+import TrueFocus from "@/components/ui/TrueFocus";
+import BlurText from "@/components/ui/BlurText";
+import ShinyText from "@/components/ui/ShinyText";
+import VariableProximity from "@/components/ui/VariableProximity";
+import DecryptedText from "@/components/ui/DecryptedText";
+import InfiniteMenu from "@/components/ui/InfiniteMenu";
 
 // --- Types ---
 interface Stats {
@@ -36,17 +42,18 @@ interface Testimonial {
 }
 
 interface FeaturedItem {
-  id: string;
-  title: string;
-  price: number;
-  images: { url: string }[];
-  seller: { name: string | null; image: string | null } | null;
+    id: string;
+    title: string;
+    price: number;
+    images: { url: string }[];
+    seller: { name: string | null; image: string | null } | null;
 }
 
 export default function Home() {
   const [stats, setStats] = useState<Stats>({ userCount: 0, solvedCount: 0, itemsCount: 0 });
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
+  const proximityContainerRef = React.useRef<HTMLElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,6 +79,21 @@ export default function Home() {
     };
     fetchData();
   }, []);
+
+  // Map featured items to gallery format
+  const galleryItems = featuredItems.map(item => ({
+      image: item.images[0]?.url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop',
+      text: item.title
+  }));
+
+  // Fallback gallery items if none
+  const defaultGalleryItems = [
+      { image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Motherboards' },
+      { image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Workstations' },
+      { image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Components' },
+      { image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Tools' },
+      { image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd90f9?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Schematics' },
+  ];
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden bg-background text-foreground transition-colors duration-300">
@@ -99,27 +121,37 @@ export default function Home() {
              initial={{ opacity: 0, y: 30 }}
              animate={{ opacity: 1, y: 0 }}
              transition={{ duration: 0.8, ease: "easeOut" }}
-             className="text-center max-w-5xl mx-auto"
+             className="text-center max-w-5xl mx-auto flex flex-col items-center"
            >
-               <h1 className="text-5xl md:text-8xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 dark:from-white dark:to-neutral-400 mb-6 tracking-tight drop-shadow-sm">
-                  The Heart of <br/>
-                  <span className="text-primary drop-shadow-md">Algerian Electronics</span>
+               <h1 className="text-5xl md:text-8xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 dark:from-white dark:to-neutral-400 mb-6 tracking-tight drop-shadow-sm flex flex-col items-center gap-2">
+                  <span>The Heart of</span>
+                  <div className="text-primary drop-shadow-md">
+                    <TrueFocus 
+                      sentence="Algerian Electronics"
+                      manualMode={false}
+                      blurAmount={5}
+                      borderColor="#ef4444" 
+                      glowColor="rgba(239, 68, 68, 0.6)"
+                      animationDuration={0.5}
+                      pauseBetweenAnimations={1}
+                    />
+                  </div>
                </h1>
                
-               <p className="text-zinc-700 dark:text-neutral-300 max-w-2xl mx-auto mb-12 text-lg md:text-xl leading-relaxed font-medium drop-shadow-sm">
+                <p className="text-zinc-700 dark:text-zinc-200 max-w-2xl mx-auto mb-12 text-lg md:text-xl leading-relaxed font-medium drop-shadow-sm">
                   Join the largest community of technicians. Repair devices, find rare parts, and grow your business with trusted experts. Proven by <strong>{stats.solvedCount}+</strong> solved cases.
                </p>
 
                <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-20">
                     <Button asChild size="lg" className="rounded-full h-14 px-10 text-lg bg-zinc-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 border-0 shadow-xl transition-all transform hover:-translate-y-1">
-                      <Link href="/problems/new">
-                         Ask a Question <ArrowRight className="ml-2 h-5 w-5" />
+                      <Link href="/register">
+                         Join the Community <ArrowRight className="ml-2 h-5 w-5" />
                       </Link>
                    </Button>
                    
                    <Button asChild variant="outline" size="lg" className="rounded-full h-14 px-10 text-lg border-zinc-300 dark:border-white/20 bg-white/80 dark:bg-black/20 backdrop-blur-md text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-all shadow-md">
-                      <Link href="/marketplace">
-                         Browse Parts
+                      <Link href="/about">
+                         Learn More
                       </Link>
                    </Button>
                </div>
@@ -133,188 +165,174 @@ export default function Home() {
                <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto border-t border-zinc-200 dark:border-white/10 pt-8">
                   <div className="text-center">
                      <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumber value={stats.userCount} />+
+                        <AnimatedNumbers value={stats.userCount} />+
                      </div>
-                     <div className="text-sm text-zinc-500 dark:text-neutral-500 uppercase tracking-wider font-medium">Active Members</div>
+                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Active Members</div>
                   </div>
                   <div className="text-center border-l border-r border-zinc-200 dark:border-white/10">
                      <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumber value={stats.solvedCount} />+
+                        <AnimatedNumbers value={stats.solvedCount} />+
                      </div>
-                     <div className="text-sm text-zinc-500 dark:text-neutral-500 uppercase tracking-wider font-medium">Solutions</div>
+                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Solutions</div>
                   </div>
                   <div className="text-center">
                      <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumber value={stats.itemsCount} />+
+                        <AnimatedNumbers value={stats.itemsCount} />+
                      </div>
-                     <div className="text-sm text-zinc-500 dark:text-neutral-500 uppercase tracking-wider font-medium">Rare Parts</div>
+                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Rare Parts</div>
                   </div>
                </div>
            </motion.div>
         </section>
 
-        {/* --- FEATURED EXPERTS --- */}
-        <FeaturedExperts />
+        {/* --- CIRCULAR GALLERY (Visual Showcase) --- */}
+        <section className="w-full h-[600px] relative overflow-hidden">
+             <div className="absolute top-10 left-0 w-full flex justify-center z-20 pointer-events-none">
+                 <div className="text-center">
+                    <BlurText
+                       text="Visual Showcase"
+                       delay={150}
+                       animateBy="words"
+                       direction="top"
+                       className="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-2 justify-center"
+                    />
+                    <p className="text-zinc-500 dark:text-zinc-200 mt-2 text-lg">Explore popular components and repairs</p>
+                 </div>
+             </div>
+             <CircularGallery 
+                items={galleryItems.length > 0 ? galleryItems : defaultGalleryItems}
+                bend={2}
+                textColor="#ffffff"
+                borderRadius={0.05}
+             />
+        </section>
 
-        {/* --- FEATURED PARTS (3D CARDS - B&W Style) --- */}
-        {featuredItems.length > 0 && (
-          <section className="px-4">
-            <div className="max-w-7xl mx-auto">
-               <div className="text-center mb-16">
-                   <h2 className="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-4">Featured Parts</h2>
-                   <p className="text-zinc-600 dark:text-neutral-500">Rare finds from our trusted sellers</p>
+        {/* --- CAROUSEL (Everything You Need) --- */}
+        <section className="px-4 py-20 bg-zinc-50/50 dark:bg-black/20">
+           <div className="max-w-7xl mx-auto mb-16 text-center">
+               <div className="flex justify-center mb-4">
+                 <ShinyText 
+                    text="Everything You Need" 
+                    disabled={false} 
+                    speed={3} 
+                    className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-600 to-fuchsia-500 dark:from-violet-400 dark:to-fuchsia-300 justify-center" 
+                  />
                </div>
-               
-               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
-                  {featuredItems.map((item) => (
-                    <CardContainer key={item.id} className="inter-var">
-                      <CardBody className="bg-white dark:bg-black border border-zinc-200 dark:border-white/10 relative group/card hover:shadow-xl dark:hover:shadow-white/[0.05] w-auto sm:w-[22rem] h-auto rounded-xl p-6">
-                        
-                        <CardItem translateZ="50" className="w-full mb-4">
-                           <Image
-                            src={item.images[0]?.url || "/images/placeholder.jpg"}
-                            height="1000"
-                            width="1000"
-                            className="h-60 w-full object-cover rounded-lg group-hover/card:shadow-xl grayscale group-hover/card:grayscale-0 transition-all duration-500"
-                            alt={item.title}
-                          />
-                        </CardItem>
-
-                        <CardItem
-                          as="h5"
-                          translateZ="60"
-                          className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white mb-2"
-                        >
-                          {item.title}
-                        </CardItem>
-
-                        <CardItem translateZ="40" className="flex items-center mb-5">
-                             {[1, 2, 3, 4, 5].map((star) => (
-                                <Star key={star} className="w-4 h-4 text-neutral-600 fill-neutral-600" />
-                             ))}
-                             <span className="bg-neutral-800 text-neutral-300 text-xs font-semibold px-2.5 py-0.5 rounded ml-3">
-                               5.0
-                             </span>
-                        </CardItem>
-                        
-                        <div className="flex items-center justify-between">
-                            <CardItem
-                              translateZ="30"
-                              className="text-2xl font-bold text-zinc-900 dark:text-white"
-                            >
-                               {item.price.toLocaleString()} DA
-                            </CardItem>
-                             <Link href={`/marketplace/${item.id}`}>
-                                  <CardItem
-                                  translateZ="40"
-                                  as="button"
-                                  className="text-white bg-zinc-900 dark:bg-neutral-900 border border-zinc-800 dark:border-white/10 hover:bg-black dark:hover:bg-neutral-800 focus:ring-4 focus:outline-none focus:ring-neutral-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
-                                >
-                                  Details
-                                </CardItem>
-                            </Link>
-                        </div>
-                      </CardBody>
-                    </CardContainer>
-                  ))}
-               </div>
-               
-               <div className="text-center mt-12">
-                  <Link href="/marketplace">
-                     <Button variant="outline" className="border-white/10 text-neutral-400 hover:bg-white/5 hover:text-white rounded-full px-8">
-                        View All Items <ArrowRight className="ml-2 h-4 w-4"/>
-                     </Button>
-                  </Link>
-               </div>
-            </div>
-          </section>
-        )}
-
-        {/* --- SMART FEED (UNIFIED) --- */}
-        <section className="px-4 py-12">
-           <div className="max-w-4xl mx-auto">
-               <div className="text-center mb-12">
-                   <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">For You</h2>
-                   <p className="text-zinc-600 dark:text-neutral-500 text-sm">Personalized mix of discussions and deals</p>
-               </div>
-               
-               <UnifiedFeed />
+               <p className="text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Explore the powerful ecosystem of SGMHA.</p>
+           </div>
+           
+           <div className="" style={{ height: '600px', position: 'relative' }}>
+               <InfiniteMenu 
+                  items={[
+                     {
+                      image: 'https://picsum.photos/id/1/600/600',
+                      link: '/consult',
+                      title: 'Consultations',
+                      description: 'Get video help from verified techs.'
+                    },
+                    {
+                       image: 'https://picsum.photos/id/20/600/600',
+                       link: '/marketplace',
+                       title: 'Marketplace',
+                       description: 'Securely buy & sell parts.'
+                    },
+                    {
+                       image: 'https://picsum.photos/id/2/600/600',
+                       link: '/schematics',
+                       title: 'Schematics',
+                       description: 'Thousands of technical diagrams.'
+                    },
+                    {
+                       image: 'https://picsum.photos/id/3/600/600',
+                       link: '/training',
+                       title: 'Training',
+                       description: 'Skill up with certified courses.'
+                    },
+                    {
+                       image: 'https://picsum.photos/id/4/600/600',
+                       link: '/tools',
+                       title: 'Pro Tools',
+                       description: 'Equip your lab with the best.'
+                    },
+                    {
+                        image: 'https://picsum.photos/id/5/600/600',
+                        link: '/diagnostics',
+                        title: 'Diagnostics',
+                        description: 'Advanced software tools.'
+                    },
+                    {
+                        image: 'https://picsum.photos/id/6/600/600',
+                        link: '/community',
+                        title: 'Community',
+                        description: 'Join the repair revolution.'
+                    },
+                    {
+                        image: 'https://picsum.photos/id/7/600/600',
+                        link: '/events',
+                        title: 'Events',
+                        description: 'Tech meetups and workshops.'
+                    },
+                    {
+                        image: 'https://picsum.photos/id/24/600/600',
+                        link: '/blog',
+                        title: 'Blog',
+                        description: 'Latest industry news & tips.'
+                    },
+                    {
+                         image: 'https://picsum.photos/id/201/600/600',
+                         link: '/support',
+                         title: 'Support',
+                         description: 'We are here to help you.'
+                    }
+                  ]}
+                  scale={1.1}
+               />
            </div>
         </section>
 
-        {/* --- EVERYTHING YOU NEED (Infinite 3D Menu) --- */}
-        <section className="px-4 py-20">
-           <div className="max-w-7xl mx-auto mb-16 text-center">
-               <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-500 dark:from-white dark:to-neutral-400 mb-4">Everything You Need</h2>
-               <p className="text-zinc-600 dark:text-neutral-500 max-w-2xl mx-auto">Explore the powerful ecosystem of SGMHA.</p>
-           </div>
-           
-           <div className="max-w-7xl mx-auto h-[600px] relative">
-              <InfiniteMenu 
-                items={[
-                  {
-                    image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/problems/new',
-                    title: 'Expert Consultations',
-                    description: 'Get direct video help from verified technicians.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/register',
-                    title: 'Trusted Community',
-                    description: `Join ${stats.userCount}+ professionals sharing knowledge.`
-                  },
-                  {
-                     image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=1000&auto=format&fit=crop&grayscale',
-                     link: '/marketplace',
-                     title: 'Secure Payments',
-                     description: 'Escrow protection for every transaction.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/marketplace',
-                    title: 'Rare Parts',
-                    description: 'Find elusive components for your repairs.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd90f9?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/resources',
-                    title: 'Repair Schematics',
-                    description: 'Access thousands of technical diagrams.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/training',
-                    title: 'Expert Training',
-                    description: 'Skill up with certified courses and workshops.'
-                  },
-                  {
-                     image: 'https://images.unsplash.com/photo-1581093450021-4a7360e9a6b5?q=80&w=1000&auto=format&fit=crop&grayscale',
-                     link: '/tools',
-                     title: 'Diagnostic Tools',
-                     description: 'Advanced software for modern troubleshooting.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1566576912902-1b619d009211?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/marketplace',
-                    title: 'Wholesale Orders',
-                    description: 'Bulk pricing for professional repair shops.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/support',
-                    title: '24/7 Support',
-                    description: 'Round-the-clock assistance for urgent issues.'
-                  },
-                  {
-                    image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=1000&auto=format&fit=crop&grayscale',
-                    link: '/forum',
-                    title: 'Global Forum',
-                    description: 'Connect with technicians worldwide.'
-                  }
-                ]}
-              />
-           </div>
+        {/* --- SCROLL STACK (Why Choose Us) --- */}
+        <section className="px-4 py-10">
+             <div className="text-center mb-10 flex justify-center">
+                 <ShinyText 
+                    text="Why Choose Us?" 
+                    disabled={false} 
+                    speed={3} 
+                    className="text-4xl md:text-6xl font-black uppercase tracking-tighter" 
+                  />
+             </div>
+             
+             <div className="w-full">
+               <ScrollStack itemDistance={50} itemScale={0.05} blurAmount={5} useWindowScroll={true}>
+                 <ScrollStackItem itemClassName="bg-gradient-to-br from-blue-500 to-indigo-600">
+                    <div className="flex flex-col h-full justify-center text-white">
+                        <h2 className="text-4xl font-bold mb-4">Trusted Community</h2>
+                        <p className="text-xl opacity-90">Join thousands of verified Algerian technicians who share their knowledge and expertise daily. You are never alone with a difficult repair.</p>
+                        <Users className="mt-8 w-16 h-16 opacity-50" />
+                    </div>
+                 </ScrollStackItem>
+                 <ScrollStackItem itemClassName="bg-gradient-to-br from-emerald-500 to-teal-600">
+                    <div className="flex flex-col h-full justify-center text-white">
+                        <h2 className="text-4xl font-bold mb-4">Verified Parts</h2>
+                        <p className="text-xl opacity-90">Stop worrying about fake components. Our marketplace uses strict verification and escrow payments to ensure you get exactly what you paid for.</p>
+                        <Cpu className="mt-8 w-16 h-16 opacity-50" />
+                    </div>
+                 </ScrollStackItem>
+                 <ScrollStackItem itemClassName="bg-gradient-to-br from-orange-500 to-red-600">
+                     <div className="flex flex-col h-full justify-center text-white">
+                        <h2 className="text-4xl font-bold mb-4">Professional Growth</h2>
+                        <p className="text-xl opacity-90">From novice to master—access schematics, training courses, and direct mentorship to level up your repair business.</p>
+                        <Wrench className="mt-8 w-16 h-16 opacity-50" />
+                    </div>
+                 </ScrollStackItem>
+                 <ScrollStackItem itemClassName="bg-gradient-to-br from-purple-600 to-pink-600">
+                     <div className="flex flex-col h-full justify-center text-white">
+                        <h2 className="text-4xl font-bold mb-4">24/7 Support</h2>
+                        <p className="text-xl opacity-90">Our platform never sleeps. Post your problem anytime and get answers from experts across the country within minutes.</p>
+                        <ShieldCheck className="mt-8 w-16 h-16 opacity-50" />
+                    </div>
+                 </ScrollStackItem>
+               </ScrollStack>
+             </div>
         </section>
 
         {/* --- HOW IT WORKS (Enhanced) --- */}
@@ -324,10 +342,27 @@ export default function Home() {
 
            <div className="max-w-7xl mx-auto">
              <div className="text-center mb-20">
-                 <h2 className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white mb-6 uppercase tracking-tighter">
-                    System <span className="text-zinc-400 dark:text-neutral-500">Workflow</span>
+                 <h2 className="text-4xl md:text-6xl font-black mb-6 uppercase tracking-tighter flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4">
+                    <DecryptedText 
+                      text="System" 
+                      animateOn="view" 
+                      speed={80} 
+                      maxIterations={15}
+                      sequential={true}
+                      className="text-zinc-900 dark:text-white"
+                      parentClassName="relative"
+                    />
+                    <DecryptedText 
+                      text="Workflow" 
+                      animateOn="view" 
+                      speed={80} 
+                      maxIterations={15}
+                      sequential={true}
+                      className="text-zinc-400 dark:text-zinc-400"
+                      parentClassName="relative"
+                    />
                  </h2>
-                 <p className="text-zinc-600 dark:text-neutral-400 text-lg max-w-2xl mx-auto">
+                 <p className="text-zinc-600 dark:text-zinc-300 text-lg max-w-2xl mx-auto">
                     Seamlessly connect with the hardware ecosystem in three executed phases.
                  </p>
              </div>
@@ -351,7 +386,7 @@ export default function Home() {
                       
                       <div className="space-y-2">
                          <h2 className="text-3xl font-black text-zinc-900 dark:text-white uppercase tracking-wider">System Online</h2>
-                         <p className="text-zinc-600 dark:text-neutral-400">All protocols verified. You are ready to join.</p>
+                         <p className="text-zinc-600 dark:text-zinc-300">All protocols verified. You are ready to join.</p>
                       </div>
 
                       <Button asChild size="lg" className="rounded-full h-12 px-8 bg-white text-black hover:bg-neutral-200 font-bold mt-4">
@@ -391,7 +426,7 @@ export default function Home() {
 
                      <div>
                         <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Initialize Identity</h2>
-                        <p className="text-zinc-600 dark:text-neutral-400 max-w-md mx-auto">Register your secure technician profile. Verification ensures a trusted network of professionals.</p>
+                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Register your secure technician profile. Verification ensures a trusted network of professionals.</p>
                      </div>
                   </div>
                 </Step>
@@ -422,7 +457,7 @@ export default function Home() {
 
                      <div>
                         <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Diagnose & Broadcast</h2>
-                        <p className="text-zinc-600 dark:text-neutral-400 max-w-md mx-auto">Submit your hardware fault. Our algorithms distribute your case to specialized experts instantly.</p>
+                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Submit your hardware fault. Our algorithms distribute your case to specialized experts instantly.</p>
                      </div>
                   </div>
                 </Step>
@@ -453,7 +488,7 @@ export default function Home() {
 
                      <div>
                         <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Protocol Solved</h2>
-                        <p className="text-zinc-600 dark:text-neutral-400 max-w-md mx-auto">Receive verified schematics, part numbers, or expert guidance. Close the case.</p>
+                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Receive verified schematics, part numbers, or expert guidance. Close the case.</p>
                      </div>
                   </div>
                 </Step>
@@ -467,13 +502,24 @@ export default function Home() {
         </section>
 
         {/* --- CTA --- */}
-        <section className="px-4 py-20 text-center relative overflow-hidden">
+        <section className="px-4 py-20 text-center relative overflow-hidden" ref={proximityContainerRef} style={{position: 'relative'}}>
              {/* Glow effect */}
-             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-white/5 blur-[120px] rounded-full pointer-events-none -z-10" />
+             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none -z-10" />
              
               <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-                  <h2 className="text-4xl md:text-6xl font-bold text-zinc-900 dark:text-white tracking-tight">Ready to Fix It?</h2>
-                  <p className="text-xl text-zinc-600 dark:text-neutral-400 max-w-2xl mx-auto">
+                  <h2 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-500 tracking-tight" style={{ lineHeight: '1.2', paddingBottom: '0.1em' /* Prevent clipping */ }}>
+                    <VariableProximity
+                      label={'Ready to Fix It?'}
+                      className={'variable-proximity-demo cursor-default'}
+                      fromFontVariationSettings="'wght' 400, 'opsz' 9"
+                      toFontVariationSettings="'wght' 900, 'opsz' 40"
+                      containerRef={proximityContainerRef}
+                      radius={150}
+                      falloff='linear'
+                      style={{ display: 'inline-block' }}
+                    />
+                  </h2>
+                  <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">
                     Join the fastest growing electronics community in Algeria today. It&apos;s free and always will be for technicians.
                  </p>
                  <Link href="/register">

@@ -1,6 +1,6 @@
-
 import { FC, useRef, useState, useEffect, MutableRefObject } from 'react';
 import { mat4, quat, vec2, vec3 } from 'gl-matrix';
+import DecryptedText from './DecryptedText';
 
 const discVertShaderSource = `#version 300 es
 
@@ -80,14 +80,16 @@ void main() {
     st = (st - 0.5) * scale + 0.5;
     
     st = clamp(st, 0.0, 1.0);
+
+    // Rounding logic
+    vec2 center = vec2(0.5);
+    float dist = distance(st, center);
+    float alpha = smoothstep(0.5, 0.5 - 0.01, dist);
+
     st = st * cellSize + cellOffset;
     
     outColor = texture(uTex, st);
-    outColor.a *= vAlpha;
-    
-    // Monochrome processing
-    float gray = dot(outColor.rgb, vec3(0.299, 0.587, 0.114));
-    outColor.rgb = vec3(gray);
+    outColor.a *= vAlpha * alpha;
 }
 `;
 
@@ -627,7 +629,7 @@ class ArcballControl {
   }
 }
 
-export interface MenuItem {
+interface MenuItem {
   image: string;
   link: string;
   title: string;
@@ -704,6 +706,8 @@ class InfiniteGridMenu {
   private _frames = 0;
 
   private movementActive = false;
+  private isDestroyed = false;
+  private animationId: number | null = null;
 
   private TARGET_FRAME_DURATION = 1000 / 60;
   private SPHERE_RADIUS = 2;
@@ -749,6 +753,7 @@ class InfiniteGridMenu {
   }
 
   public run(time = 0): void {
+    if (this.isDestroyed) return;
     this._deltaTime = Math.min(32, time - this._time);
     this._time = time;
     this._deltaFrames = this._deltaTime / this.TARGET_FRAME_DURATION;
@@ -757,13 +762,21 @@ class InfiniteGridMenu {
     this.animate(this._deltaTime);
     this.render();
 
-    requestAnimationFrame(t => this.run(t));
+    this.animationId = requestAnimationFrame(t => this.run(t));
+  }
+
+  public destroy(): void {
+      this.isDestroyed = true;
+      if (this.animationId !== null) {
+          cancelAnimationFrame(this.animationId);
+          this.animationId = null;
+      }
   }
 
   private init(onInit?: InitCallback): void {
     const gl = this.canvas.getContext('webgl2', {
       antialias: true,
-      alpha: false
+      alpha: true
     });
     if (!gl) {
       throw new Error('No WebGL 2 context!');
@@ -846,10 +859,8 @@ class InfiniteGridMenu {
             img.crossOrigin = 'anonymous';
             img.onload = () => resolve(img);
             img.onerror = () => {
-                console.warn(`Failed to load image for item: ${item.title}. Using placeholder.`);
                 const placeholder = new Image();
-                // 1x1 pixel base64 placeholder (gray)
-                placeholder.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='; 
+                placeholder.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCb5mQAAAABJRU5ErkJggg==';
                 placeholder.onload = () => resolve(placeholder);
             };
             img.src = item.image;
@@ -862,11 +873,9 @@ class InfiniteGridMenu {
         ctx.drawImage(img, x, y, cellSize, cellSize);
       });
 
-      if (gl) {
-          gl.bindTexture(gl.TEXTURE_2D, this.tex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-          gl.generateMipmap(gl.TEXTURE_2D);
-      }
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      gl.generateMipmap(gl.TEXTURE_2D);
     });
   }
 
@@ -939,6 +948,8 @@ class InfiniteGridMenu {
     gl.useProgram(this.discProgram);
     gl.enable(gl.CULL_FACE);
     gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -968,15 +979,7 @@ class InfiniteGridMenu {
 
     gl.uniform1i(this.discLocations.uTex, 0);
     gl.activeTexture(gl.TEXTURE0);
-    // Bind texture if available, otherwise bind a default or skip
-    if (this.tex) {
-        gl.bindTexture(gl.TEXTURE_2D, this.tex);
-    } else {
-        // Create a temporary 1x1 texture if not yet created (fallback)
-        const tempTex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, tempTex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([100, 100, 100, 255]));
-    }
+    gl.bindTexture(gl.TEXTURE_2D, this.tex);
 
     gl.bindVertexArray(this.discVAO);
     gl.drawElementsInstanced(
@@ -1116,6 +1119,9 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      if (sketch) {
+          sketch.destroy();
+      }
     };
   }, [items, scale]);
 
@@ -1129,7 +1135,7 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
   };
 
   return (
-    <div className="relative w-full h-full min-h-[600px] border border-white/10 rounded-3xl overflow-hidden bg-black/40 backdrop-blur-md">
+    <div className="relative w-full h-full">
       <canvas
         id="infinite-grid-menu-canvas"
         ref={canvasRef}
@@ -1137,80 +1143,53 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
       />
 
       {activeItem && (
-        <>
-          <h2
-            className={`
-          select-none
-          absolute
-          font-black
-          text-5xl md:text-7xl
-          left-[5%]
-          text-white
-          top-1/2
-          transform
-          translate-x-[0%]
-          -translate-y-1/2
-          transition-all
-          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
-          opacity-100 mix-blend-difference
-          ${
-            isMoving
-              ? 'opacity-0 pointer-events-none duration-[100ms]'
-              : 'opacity-100 pointer-events-auto duration-[500ms]'
-          }
-        `}
-          >
-            {activeItem.title}
-          </h2>
+        <div className="absolute inset-0 pointer-events-none flex flex-col justify-center items-center">
+            {/* Cyber Title */}
+            <div 
+                className={`
+                    absolute left-[5%] top-1/2 -translate-y-1/2 z-10 
+                    transition-all ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+                    ${isMoving ? 'opacity-0 blur-sm translate-x-[-50px] duration-[200ms]' : 'opacity-100 blur-0 translate-x-0 duration-[600ms]'}
+                `}
+            >
+                 <h2 className="font-mono text-5xl md:text-8xl font-black text-white/90 drop-shadow-[0_0_15px_rgba(0,255,255,0.6)] uppercase tracking-tighter">
+                     <DecryptedText 
+                        text={activeItem.title} 
+                        animateOn="view" 
+                        speed={80} 
+                        maxIterations={20} 
+                        sequential 
+                        className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-500"
+                     />
+                 </h2>
+            </div>
 
-          <p
-            className={`
-          select-none
-          absolute
-          max-w-[15ch]
-          text-2xl
-          text-neutral-300
-          top-1/2
-          right-[5%]
-          transition-all
-          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
-          ${
-            isMoving
-              ? 'opacity-0 pointer-events-none duration-[100ms] translate-x-[-20%] -translate-y-1/2'
-              : 'opacity-100 pointer-events-auto duration-[500ms] translate-x-0 -translate-y-1/2'
-          }
-        `}
-          >
-            {activeItem.description}
-          </p>
+            {/* Cyber Description & CTA */}
+            <div 
+                className={`
+                    absolute right-[5%] top-1/2 -translate-y-1/2 z-10 max-w-[300px] text-right
+                    transition-all ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
+                    ${isMoving ? 'opacity-0 blur-sm translate-x-[50px] duration-[200ms]' : 'opacity-100 blur-0 translate-x-0 duration-[600ms]'}
+                `}
+            >
+                 <div className="bg-black/40 backdrop-blur-md p-6 border-r-2 border-cyan-500/80 shadow-[0_0_20px_rgba(0,255,255,0.1)] mb-8 transform skew-x-[-2deg]">
+                    <p className="font-mono text-sm md:text-base text-cyan-100/90 leading-relaxed skew-x-[2deg]">
+                        {activeItem.description}
+                    </p>
+                 </div>
 
-          <div
-            onClick={handleButtonClick}
-            className={`
-          absolute
-          left-1/2
-          z-10
-          w-[60px]
-          h-[60px]
-          grid
-          place-items-center
-          bg-white
-          border-[5px]
-          border-neutral-900
-          rounded-full
-          cursor-pointer
-          transition-all
-          ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
-          ${
-            isMoving
-              ? 'bottom-[-80px] opacity-0 pointer-events-none duration-[100ms] scale-0 -translate-x-1/2'
-              : 'bottom-[10%] opacity-100 pointer-events-auto duration-[500ms] scale-100 -translate-x-1/2'
-          }
-        `}
-          >
-            <p className="select-none relative text-black top-[2px] text-[26px]">&#x2197;</p>
-          </div>
-        </>
+                 <div 
+                    onClick={handleButtonClick}
+                    className="pointer-events-auto inline-flex items-center justify-center w-20 h-20 
+                               border-2 border-cyan-400/80 bg-black/80 text-cyan-400 
+                               hover:bg-cyan-400 hover:text-black hover:shadow-[0_0_30px_rgba(0,255,255,0.6)]
+                               transition-all duration-300 cursor-pointer group relative overflow-hidden"
+                    style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%)' }}
+                 >
+                     <span className="text-3xl group-hover:rotate-45 transition-transform duration-300">↗</span>
+                </div>
+            </div>
+        </div>
       )}
     </div>
   );

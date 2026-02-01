@@ -26,7 +26,7 @@ interface Category {
 
 interface Tag {
   name: string;
-  count: number;
+  count?: number;
 }
 
 interface ProblemsSidebarProps {

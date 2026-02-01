@@ -18,6 +18,12 @@ export interface ServerToClientEvents {
   message_updated: (message: Message) => void;
   message_deleted: (message: Message) => void;
   thread_updated: (data: ThreadData) => void;
+  // WebRTC Signaling
+  call_incoming: (data: { callerId: string; offer: RTCSessionDescriptionInit; isVideo: boolean }) => void;
+  call_accepted: (data: { answer: RTCSessionDescriptionInit }) => void;
+  call_rejected: () => void;
+  call_ended: () => void;
+  ice_candidate: (data: { candidate: RTCIceCandidateInit }) => void;
 }
 
 export interface ClientToServerEvents {
@@ -27,6 +33,12 @@ export interface ClientToServerEvents {
   typing_start: (threadId: string) => void;
   typing_stop: (threadId: string) => void;
   mark_read: (data: { threadId: string; messageIds: string[] }) => void;
+  // WebRTC Signaling
+  start_call: (data: { recipientId: string; offer: RTCSessionDescriptionInit; isVideo: boolean }) => void;
+  answer_call: (data: { callerId: string; answer: RTCSessionDescriptionInit }) => void;
+  reject_call: (data: { callerId: string }) => void;
+  end_call: (data: { recipientId: string }) => void;
+  ice_candidate: (data: { recipientId: string; candidate: RTCIceCandidateInit }) => void;
 }
 
 interface InterServerEvents {
@@ -53,13 +65,6 @@ export function initializeSocket(httpServer: HTTPServer) {
 
   io.use(async (socket, next) => {
     try {
-
-      // In a real app, verify the token here. 
-      // For now, we'll trust the userId passed in auth (CAUTION: Dev only)
-      // Or better, assume next-auth session cookie is present if same domain
-      // But for robustness let's require a userId in auth object for now to keep it simple 
-      // and update later with proper JWT verification using next-auth secret.
-      
       const userId = socket.handshake.auth.userId;
       
       if (!userId) {
@@ -97,7 +102,7 @@ export function initializeSocket(httpServer: HTTPServer) {
     // Broadcast online status
     socket.broadcast.emit('user_status_change', { userId, isOnline: true });
 
-    // Join user's personal room for notifications
+    // Join user's personal room for notifications/calls
     socket.join(`user:${userId}`);
 
     // Handlers
@@ -131,46 +136,38 @@ export function initializeSocket(httpServer: HTTPServer) {
 
     socket.on('send_message', async ({ threadId, content, attachments }) => {
       try {
-        // Double check participation
         const participant = await prisma.chatParticipant.findUnique({
           where: { threadId_userId: { threadId, userId } }
         });
 
         if (!participant) return;
 
-        // Create message
         const message = await prisma.message.create({
           data: {
             threadId,
             senderId: userId,
             content,
             attachments: attachments || [],
-            type: 'TEXT', // Default
+            type: 'TEXT',
           },
           include: {
             sender: { select: { id: true, name: true, image: true, username: true } }
           }
         });
 
-        // Update thread
         await prisma.chatThread.update({
           where: { id: threadId },
           data: { lastMessageAt: new Date() }
         });
 
-        // Broadcast
         io?.to(`thread:${threadId}`).emit('new_message', message);
-        
-        // Notify offline participants (TODO: Push notifications)
-        
       } catch (error) {
         console.error('Error sending message:', error);
       }
     });
 
-    socket.on('mark_read', async ({ threadId, messageIds }) => {
+    socket.on('mark_read', async ({ threadId }) => {
       try {
-        // Update lastReadAt in ChatParticipant
         await prisma.chatParticipant.update({
           where: {
             threadId_userId: { threadId, userId }
@@ -182,6 +179,27 @@ export function initializeSocket(httpServer: HTTPServer) {
       } catch (error) {
         console.error('Error marking messages as read:', error);
       }
+    });
+
+    // WebRTC Handlers
+    socket.on('start_call', ({ recipientId, offer, isVideo }) => {
+      io?.to(`user:${recipientId}`).emit('call_incoming', { callerId: userId, offer, isVideo });
+    });
+
+    socket.on('answer_call', ({ callerId, answer }) => {
+      io?.to(`user:${callerId}`).emit('call_accepted', { answer });
+    });
+
+    socket.on('reject_call', ({ callerId }) => {
+      io?.to(`user:${callerId}`).emit('call_rejected');
+    });
+
+    socket.on('end_call', ({ recipientId }) => {
+      io?.to(`user:${recipientId}`).emit('call_ended');
+    });
+
+    socket.on('ice_candidate', ({ recipientId, candidate }) => {
+      io?.to(`user:${recipientId}`).emit('ice_candidate', { candidate });
     });
 
     socket.on('disconnect', async () => {

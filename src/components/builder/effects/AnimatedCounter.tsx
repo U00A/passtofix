@@ -25,9 +25,12 @@ const AnimatedCounter = ({
   animate = true,
   ...props
 }: AnimatedCounterProps) => {
-  const [displayValue, setDisplayValue] = useState(animate ? 0 : value);
+  const [displayValue, setDisplayValue] = useState(0);
   const [hasAnimated, setHasAnimated] = useState(false);
   const elementRef = useRef<HTMLSpanElement>(null);
+
+  // Derive the actual value to display
+  const actualDisplayValue = (!animate || hasAnimated) ? value : displayValue;
 
   const animateValue = () => {
     const startTime = performance.now();
@@ -59,7 +62,6 @@ const AnimatedCounter = ({
 
   useEffect(() => {
     if (!animate || hasAnimated) {
-      setDisplayValue(value);
       return;
     }
 
@@ -92,7 +94,7 @@ const AnimatedCounter = ({
   return (
     <span ref={elementRef} className={cn('tabular-nums', className)} {...props}>
       {prefix}
-      {formatValue(displayValue)}
+      {formatValue(actualDisplayValue)}
       {suffix}
     </span>
   );

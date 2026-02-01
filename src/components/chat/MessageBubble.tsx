@@ -1,6 +1,9 @@
+'use client';
+
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { Message } from '@/types/chat';
+import { Pencil, Trash2 } from 'lucide-react';
 
 interface MessageBubbleProps {
   message: Message;
@@ -25,9 +28,9 @@ export default function MessageBubble({ message, isMe, isContinuous, onEdit, onD
 
   if (message.isDeleted) {
      return (
-      <div className={`flex gap-3 mb-1 ${isMe ? 'flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-1' : 'mt-4'}`}>
+      <div className={`flex gap-3 mb-1 ${isMe ? 'flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-0.5' : 'mt-4'}`}>
         {!isContinuous && !isMe && <div className="w-8 h-8 opacity-0" />} 
-        <div className={`text-sm text-muted-foreground italic px-4 py-2 border border-border rounded-2xl bg-secondary/20`}>
+        <div className={`text-xs text-muted-foreground/60 italic px-4 py-2 border border-border/40 rounded-2xl bg-secondary/10`}>
           This message was deleted
         </div>
       </div>
@@ -36,17 +39,17 @@ export default function MessageBubble({ message, isMe, isContinuous, onEdit, onD
 
   return (
     <div 
-      className={`flex gap-3 mb-1 group ${isMe ? 'flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-1' : 'mt-4'}`}
+      className={`flex gap-3 mb-1 group max-w-3xl ${isMe ? 'ml-auto flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-0.5' : 'mt-4'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {!isContinuous && !isMe && (
-        <div className="w-8 h-8 rounded-full bg-secondary overflow-hidden shrink-0 mt-1">
+        <div className="w-8 h-8 rounded-full bg-secondary overflow-hidden shrink-0 mt-auto shadow-sm ring-2 ring-background">
           {message.sender?.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={message.sender.image} alt={message.sender.name || 'User'} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary text-xs font-bold">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary to-muted text-muted-foreground text-xs font-bold">
               {(message.sender?.name || 'U').charAt(0)}
             </div>
           )}
@@ -56,68 +59,75 @@ export default function MessageBubble({ message, isMe, isContinuous, onEdit, onD
       {/* Spacer for continuity */}
       {isContinuous && !isMe && <div className="w-8 shrink-0" />}
 
-      <div className={`max-w-[70%] ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
+      <div className={`relative max-w-[85%] sm:max-w-[75%] flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
         {!isContinuous && !isMe && (
-          <div className="text-xs text-muted-foreground ml-1 mb-1">
+          <div className="text-[10px] uppercase font-bold text-muted-foreground/70 ml-3 mb-1 tracking-wide">
             {message.sender?.name}
           </div>
         )}
         
         <div className="relative group/bubble">
           {isEditing ? (
-            <form onSubmit={handleEditSubmit} className="flex flex-col gap-2 min-w-[200px]">
+            <form onSubmit={handleEditSubmit} className="flex flex-col gap-2 min-w-[240px] bg-background/80 backdrop-blur-md p-2 rounded-xl border border-primary/20 shadow-lg">
               <input
                 autoFocus
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
-                className="w-full p-2 text-sm bg-background border border-primary rounded-md outline-none"
+                className="w-full p-2 text-sm bg-secondary/50 border border-transparent focus:border-primary/30 rounded-lg outline-none transition-all"
                 onBlur={() => setIsEditing(false)}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setIsEditing(false);
                 }}
               />
-              <div className="text-[10px] text-muted-foreground">Press Enter to save, Esc to cancel</div>
+              <div className="flex justify-between items-center text-[10px] text-muted-foreground px-1">
+                <span>Esc to cancel</span>
+                <span className="font-medium text-primary">Enter to save</span>
+              </div>
             </form>
           ) : (
-            <div
-              className={`px-4 py-2 rounded-2xl text-sm break-words relative ${
+             <div
+              className={`px-4 py-2.5 text-sm break-words relative shadow-sm transition-all duration-200 ${
                 isMe
-                  ? 'bg-primary text-primary-foreground rounded-tr-sm'
-                  : 'bg-secondary text-secondary-foreground rounded-tl-sm'
+                  ? 'bg-gradient-to-br from-primary to-purple-600 text-white rounded-2xl rounded-tr-sm'
+                  : 'bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm border border-border/50 text-foreground rounded-2xl rounded-tl-sm'
               }`}
             >
               {message.content}
-              {message.editedAt && (
-                <span className="text-[10px] opacity-70 ml-1 block text-right leading-none mt-1">
-                  (edited)
+              <div className={`flex items-center justify-end gap-1 mt-1 empty:mt-0 ${isMe ? 'text-white/70' : 'text-muted-foreground/70'}`}>
+                {message.editedAt && (
+                   <span className="text-[9px] uppercase tracking-wider opacity-80">(edited)</span>
+                )}
+                <span className="text-[10px] opacity-80 min-w-[40px] text-right">
+                   {format(new Date(message.createdAt), 'h:mm a')}
                 </span>
-              )}
+                 {isMe && (
+                  <svg className={`w-3 h-3 ${message.readBy?.length ? 'text-blue-200' : 'opacity-70'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                 )}
+              </div>
             </div>
           )}
 
           {/* Edit/Delete Actions */}
           {isMe && !isEditing && isHovered && (
-             <div className={`absolute top-0 ${isMe ? '-left-14' : '-right-14'} flex gap-1 p-1 bg-background border border-border rounded-lg shadow-sm opacity-0 group-hover/bubble:opacity-100 transition-opacity z-10`}>
+             <div className="absolute -top-3 right-0 flex gap-1 p-0.5 bg-background/90 backdrop-blur-md border border-border/50 rounded-xl shadow-lg opacity-0 group-hover/bubble:opacity-100 transition-all duration-200 scale-90 group-hover/bubble:scale-100 z-10">
                 <button 
                   onClick={() => setIsEditing(true)}
-                  className="p-1 hover:bg-secondary rounded text-muted-foreground hover:text-foreground"
+                  className="p-1.5 hover:bg-secondary/80 rounded-lg text-muted-foreground hover:text-primary transition-all hover:scale-110 active:scale-95"
                   title="Edit"
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                  <Pencil className="w-3.5 h-3.5" />
                 </button>
                 <button 
                   onClick={() => onDelete && onDelete(message.id)}
-                  className="p-1 hover:bg-red-100 dark:hover:bg-red-900/30 rounded text-muted-foreground hover:text-red-500"
+                  className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-muted-foreground hover:text-red-500 transition-all hover:scale-110 active:scale-95"
                   title="Delete"
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
              </div>
           )}
-        </div>
-        
-        <div className={`text-[10px] text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${isMe ? 'text-right' : 'text-left'}`}>
-          {format(new Date(message.createdAt), 'h:mm a')}
         </div>
       </div>
     </div>

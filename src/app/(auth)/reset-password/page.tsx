@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { resetPassword } from "@/lib/actions/auth-reset";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Lock, checkCircle2, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import { Lock, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
