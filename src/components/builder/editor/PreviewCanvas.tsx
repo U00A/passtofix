@@ -11,6 +11,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
 import { GripVertical, Plus, Truck, Shield, RotateCcw, Star, Heart, Zap, Clock, Gift, Award, CheckCircle, ThumbsUp, Headphones, CreditCard, Package, Quote, User } from 'lucide-react';
+import Image from 'next/image';
 import BlockRenderer, { hasCustomBlockComponent } from '@/components/builder/BlockRenderer';
 
 // Icon mapping for feature cards
@@ -219,9 +220,15 @@ const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onD
                   className={cn('group overflow-hidden', getCardStyleClasses(props.cardStyle))}
                   style={{ borderRadius: theme.radius, backgroundColor: `hsl(${cardBackgroundColor})` }}
                 >
-                  <div className={cn('bg-muted overflow-hidden', aspectRatioClasses[props.imageRatio || 'square'])}>
+                  <div className={cn('bg-muted overflow-hidden relative', aspectRatioClasses[props.imageRatio || 'square'])}>
                     {product.image ? (
-                      <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <Image 
+                        src={product.image} 
+                        alt={product.name} 
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform" 
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: `hsl(${theme.colors.accent})` }}>
                         <Package className="h-12 w-12 opacity-30" style={{ color: `hsl(${theme.colors.foreground})` }} />
@@ -280,12 +287,18 @@ const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onD
                     <Quote className="h-8 w-8 mb-4 opacity-30" style={{ color: `hsl(${quoteIconColor})` }} />
                   )}
                   <p className={cn('mb-4 italic', scale.body)} style={{ color: `hsl(${theme.colors.foreground})` }}>
-                    "{testimonial.quote}"
+                    &quot;{testimonial.quote}&quot;
                   </p>
                   <div className="flex items-center gap-3">
                     {showAvatars && (
                       testimonial.avatar ? (
-                        <img src={testimonial.avatar} alt={testimonial.author} className="w-10 h-10 rounded-full object-cover" />
+                        <Image 
+                          src={testimonial.avatar} 
+                          alt={testimonial.author} 
+                          width={40}
+                          height={40}
+                          className="rounded-full object-cover" 
+                        />
                       ) : (
                         <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: `hsl(${theme.colors.accent})` }}>
                           <User className="h-5 w-5" style={{ color: `hsl(${theme.colors.foreground})` }} />
@@ -492,7 +505,7 @@ const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode,
             className="text-sm opacity-70"
             style={{ color: `hsl(${theme.colors.foreground})` }}
           >
-            Drag sections from the library on the left, or click "Quick Add" to get started
+            Drag sections from the library on the left, or click &quot;Quick Add&quot; to get started
           </p>
         </div>
       </div>
@@ -515,10 +528,13 @@ const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode,
           className="sticky top-0 z-30 px-8 py-4 flex items-center justify-between shadow-sm"
           style={{ backgroundColor: `hsl(${theme.colors.background})` }}
         >
-          <img
+          <Image
             src={branding.logo}
             alt={branding.storeName || 'Store Logo'}
-            className="h-10 object-contain"
+            width={0}
+            height={0}
+            sizes="100vw"
+            className="h-10 w-auto object-contain"
           />
           <span className="font-medium" style={{ color: `hsl(${theme.colors.foreground})` }}>
             {branding.storeName}

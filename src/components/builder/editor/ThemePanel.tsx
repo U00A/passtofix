@@ -45,7 +45,7 @@ const ThemePanel = ({
         <div>
           <h2 className="font-semibold">Theme Settings</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Customize your storefront's look and feel
+            Customize your storefront&apos;s look and feel
           </p>
         </div>
         <Button 
