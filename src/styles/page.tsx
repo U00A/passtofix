@@ -163,14 +163,14 @@ export default function Home() {
                </div>
 
                {/* Stats Row */}
-               <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto border-t border-zinc-200 dark:border-white/10 pt-8">
+               <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8 max-w-3xl mx-auto border-t border-zinc-200 dark:border-white/10 pt-8">
                   <div className="text-center">
                      <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
                         <AnimatedNumbers value={stats.userCount} />+
                      </div>
                      <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Active Members</div>
                   </div>
-                  <div className="text-center border-l border-r border-zinc-200 dark:border-white/10">
+                  <div className="text-center sm:border-l sm:border-r border-zinc-200 dark:border-white/10">
                      <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
                         <AnimatedNumbers value={stats.solvedCount} />+
                      </div>
@@ -187,7 +187,7 @@ export default function Home() {
         </section>
 
         {/* --- CIRCULAR GALLERY (Visual Showcase) --- */}
-        <section className="w-full h-[600px] relative overflow-hidden">
+        <section className="w-full h-[400px] md:h-[600px] relative overflow-hidden">
              <div className="absolute top-10 left-0 w-full flex justify-center z-20 pointer-events-none">
                  <div className="text-center">
                     <BlurText
@@ -222,7 +222,7 @@ export default function Home() {
                <p className="text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Explore the powerful ecosystem of SGMHA.</p>
            </div>
            
-           <div className="" style={{ height: '600px', position: 'relative' }}>
+           <div className="h-[400px] md:h-[600px]" style={{ position: 'relative' }}>
                <InfiniteMenu 
                   items={[
                      {

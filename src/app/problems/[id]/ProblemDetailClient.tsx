@@ -244,9 +244,9 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
       {/* Problem Content (Glassmorphism) */}
       <div className="bg-background/20 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl mb-8">
          {/* Main Post Area */}
-         <div className="flex">
-            {/* Vote Strip */}
-            <div className="w-16 bg-white/2 flex flex-col items-center py-6 gap-2 shrink-0">
+         <div className="flex flex-col md:flex-row">
+            {/* Vote Strip - Horizontal on mobile, vertical on desktop */}
+            <div className="order-2 md:order-1 flex md:flex-col items-center justify-center gap-2 py-4 md:py-6 px-6 md:px-0 md:w-16 bg-white/2 border-t md:border-t-0 border-white/10">
                 <button onClick={() => handleVote('up')} className={`p-1.5 rounded-lg hover:bg-white/10 transition-all ${userVote === 'up' ? 'text-orange-500 bg-orange-500/10' : 'text-muted-foreground'}`}>
                     <ArrowBigUp size={28} strokeWidth={2} />
                 </button>
@@ -259,7 +259,7 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
             </div>
 
             {/* Content */}
-            <div className="flex-1 p-8">
+            <div className="order-1 md:order-2 flex-1 p-4 sm:p-6 md:p-8">
                 {/* Meta */}
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -289,17 +289,17 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                 {problem.image && (
                     <>
                         <div 
-                            className="mb-8 rounded-xl overflow-hidden border border-white/10 bg-black/40 relative group cursor-pointer hover:border-primary/50 transition-all"
+                        className="mb-6 sm:mb-8 rounded-xl overflow-hidden border border-white/10 bg-black/40 relative group cursor-pointer hover:border-primary/50 transition-all active:scale-[0.99]"
                             onClick={onOpen}
                         >
                            {/* eslint-disable-next-line @next/next/no-img-element */}
                            <img 
                              src={problem.image} 
                              alt={problem.title}
-                             className="w-full h-auto max-h-[600px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
+                             className="w-full h-auto max-h-[300px] sm:max-h-[400px] md:max-h-[600px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
                            />
                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-                               <span className="bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-bold border border-white/20">Click to expand</span>
+                               <span className="bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-bold border border-white/20">Tap to view full size</span>
                            </div>
                         </div>
 
@@ -324,14 +324,14 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                                         </Button>
                                         
                                         <div 
-                                            className="w-full h-full flex items-center justify-center p-4 sm:p-20 cursor-zoom-out"
+                                            className="w-full h-full flex items-center justify-center p-2 sm:p-4 md:p-12 cursor-zoom-out"
                                             onClick={onClose}
                                         >
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img 
                                                 src={problem.image!} 
                                                 alt={problem.title}
-                                                className="max-w-full max-h-full object-contain shadow-[0_0_100px_rgba(0,0,0,0.5)] rounded-lg animate-in zoom-in-95 duration-300"
+                                                className="max-w-full max-h-[85vh] object-contain shadow-[0_0_100px_rgba(0,0,0,0.5)] rounded-lg animate-in zoom-in-95 duration-300"
                                             />
                                         </div>
                                     </ModalBody>
