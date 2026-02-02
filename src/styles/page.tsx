@@ -23,6 +23,7 @@ import ShinyText from "@/components/ui/ShinyText";
 import VariableProximity from "@/components/ui/VariableProximity";
 import DecryptedText from "@/components/ui/DecryptedText";
 import InfiniteMenu from "@/components/ui/InfiniteMenu";
+import { FeatureCards } from "@/components/shop/sections";
 
 // --- Types ---
 interface Stats {
@@ -291,49 +292,40 @@ export default function Home() {
         </section>
 
         {/* --- SCROLL STACK (Why Choose Us) --- */}
-        <section className="px-4 py-10">
-             <div className="text-center mb-10 flex justify-center">
-                 <ShinyText 
-                    text="Why Choose Us?" 
-                    disabled={false} 
-                    speed={3} 
-                    className="text-4xl md:text-6xl font-black uppercase tracking-tighter" 
-                  />
-             </div>
-             
-             <div className="w-full">
-               <ScrollStack itemDistance={50} itemScale={0.05} blurAmount={5} useWindowScroll={true}>
-                 <ScrollStackItem itemClassName="bg-gradient-to-br from-blue-500 to-indigo-600">
-                    <div className="flex flex-col h-full justify-center text-white">
-                        <h2 className="text-4xl font-bold mb-4">Trusted Community</h2>
-                        <p className="text-xl opacity-90">Join thousands of verified Algerian technicians who share their knowledge and expertise daily. You are never alone with a difficult repair.</p>
-                        <Users className="mt-8 w-16 h-16 opacity-50" />
-                    </div>
-                 </ScrollStackItem>
-                 <ScrollStackItem itemClassName="bg-gradient-to-br from-emerald-500 to-teal-600">
-                    <div className="flex flex-col h-full justify-center text-white">
-                        <h2 className="text-4xl font-bold mb-4">Verified Parts</h2>
-                        <p className="text-xl opacity-90">Stop worrying about fake components. Our marketplace uses strict verification and escrow payments to ensure you get exactly what you paid for.</p>
-                        <Cpu className="mt-8 w-16 h-16 opacity-50" />
-                    </div>
-                 </ScrollStackItem>
-                 <ScrollStackItem itemClassName="bg-gradient-to-br from-orange-500 to-red-600">
-                     <div className="flex flex-col h-full justify-center text-white">
-                        <h2 className="text-4xl font-bold mb-4">Professional Growth</h2>
-                        <p className="text-xl opacity-90">From novice to master—access schematics, training courses, and direct mentorship to level up your repair business.</p>
-                        <Wrench className="mt-8 w-16 h-16 opacity-50" />
-                    </div>
-                 </ScrollStackItem>
-                 <ScrollStackItem itemClassName="bg-gradient-to-br from-purple-600 to-pink-600">
-                     <div className="flex flex-col h-full justify-center text-white">
-                        <h2 className="text-4xl font-bold mb-4">24/7 Support</h2>
-                        <p className="text-xl opacity-90">Our platform never sleeps. Post your problem anytime and get answers from experts across the country within minutes.</p>
-                        <ShieldCheck className="mt-8 w-16 h-16 opacity-50" />
-                    </div>
-                 </ScrollStackItem>
-               </ScrollStack>
-             </div>
-        </section>
+        {/* --- WHY CHOOSE US (Feature Cards) --- */}
+        <div className="relative z-10">
+           <FeatureCards 
+              title="Why Choose Us?"
+              subtitle="We provide the tools and community you need to succeed in the electronics repair industry."
+              columns={4}
+              features={[
+                {
+                  id: "1",
+                  title: "Trusted Community",
+                  description: "Join thousands of verified Algerian technicians who share their knowledge and expertise daily. You are never alone with a difficult repair.",
+                  icon: "Users"
+                },
+                {
+                  id: "2",
+                  title: "Verified Parts",
+                  description: "Stop worrying about fake components. Our marketplace uses strict verification and escrow payments to ensure you get exactly what you paid for.",
+                  icon: "Cpu"
+                },
+                {
+                  id: "3",
+                  title: "Professional Growth",
+                  description: "From novice to master—access thousands of schematics, training courses, and direct mentorship to level up your repair business.",
+                  icon: "Wrench"
+                },
+                {
+                  id: "4",
+                  title: "24/7 Support",
+                  description: "Our platform never sleeps. Post your problem anytime and get answers from experts across the country within minutes.",
+                  icon: "ShieldCheck"
+                }
+              ]}
+           />
+        </div>
 
         {/* --- HOW IT WORKS (Enhanced) --- */}
         <section className="px-4 py-24 relative overflow-hidden">
