@@ -10,6 +10,8 @@ import { cn, getInitials } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getUserRole, UserRole } from "@/types/roles";
 
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+
 export default function GlobalMobileDrawer() {
   const { isDrawerOpen, setDrawerOpen, sidebarContent } = useSidebarCollapse();
   const { data: session } = useSession();
@@ -50,12 +52,15 @@ export default function GlobalMobileDrawer() {
             <div className="p-6 border-b border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-white/5">
                 <div className="flex items-center justify-between mb-6">
                     <span className="font-bold text-xl tracking-tighter">NAV<span className="text-primary">_</span>MENU</span>
-                    <button 
-                        onClick={handleClose}
-                        className="p-2 rounded-full bg-white dark:bg-white/10 shadow-sm"
-                    >
-                        <X size={20} />
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <ThemeToggle />
+                        <button 
+                            onClick={handleClose}
+                            className="p-2 rounded-full bg-white dark:bg-white/10 shadow-sm border border-zinc-200 dark:border-white/10"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
                 </div>
 
                 {session?.user ? (
