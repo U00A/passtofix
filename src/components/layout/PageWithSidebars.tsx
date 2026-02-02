@@ -3,8 +3,6 @@
 import { ReactNode, useEffect } from "react";
 import { useSidebarCollapse, SidebarToggleButton } from "@/components/layout/CollapsibleSidebar";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
 
 interface PageWithSidebarsProps {
   leftSidebar?: ReactNode;
@@ -19,18 +17,15 @@ export function PageWithSidebars({
   children,
   className,
 }: PageWithSidebarsProps) {
-  const { isCollapsed, isDrawerOpen, setDrawerOpen } = useSidebarCollapse();
+  const { isCollapsed, setSidebarContent } = useSidebarCollapse();
 
-  // Close drawer on window resize if larger than mobile
+  // Sync sidebar content to context for global mobile drawer
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setDrawerOpen(false);
-      }
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [setDrawerOpen]);
+    if (leftSidebar) {
+      setSidebarContent(leftSidebar);
+    }
+    return () => setSidebarContent(null);
+  }, [leftSidebar, setSidebarContent]);
 
   return (
     <div className={cn("w-full min-h-screen", className)}>
@@ -58,40 +53,7 @@ export function PageWithSidebars({
             </aside>
           )}
 
-          {/* Mobile Left Sidebar Drawer */}
-          <AnimatePresence>
-            {isDrawerOpen && leftSidebar && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setDrawerOpen(false)}
-                  className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] lg:hidden"
-                />
-                <motion.div
-                  initial={{ x: "-100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "-100%" }}
-                  transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                  className="fixed top-0 left-0 bottom-0 w-[85%] max-w-[320px] bg-white dark:bg-zinc-950 z-[70] lg:hidden shadow-2xl overflow-y-auto p-6"
-                >
-                  <div className="flex items-center justify-between mb-6">
-                    <span className="font-bold text-lg">Menu</span>
-                    <button 
-                      onClick={() => setDrawerOpen(false)}
-                      className="p-2 rounded-full bg-zinc-100 dark:bg-white/5"
-                    >
-                      <X size={20} />
-                    </button>
-                  </div>
-                  <div className="space-y-4">
-                    {leftSidebar}
-                  </div>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
+          {/* Mobile drawer is now handled by GlobalMobileDrawer in RootLayout */}
 
           {/* Main Content - Center */}
           <main className="flex-1 min-w-0">

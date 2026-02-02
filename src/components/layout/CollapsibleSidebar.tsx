@@ -11,6 +11,8 @@ interface SidebarContextType {
   isDrawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   toggleDrawer: () => void;
+  sidebarContent: ReactNode | null;
+  setSidebarContent: (content: ReactNode | null) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType>({
@@ -20,6 +22,8 @@ const SidebarContext = createContext<SidebarContextType>({
   isDrawerOpen: false,
   setDrawerOpen: () => {},
   toggleDrawer: () => {},
+  sidebarContent: null,
+  setSidebarContent: () => {},
 });
 
 export const useSidebarCollapse = () => useContext(SidebarContext);
@@ -44,6 +48,7 @@ export function CollapsibleSidebarProvider({
   });
 
   const [isDrawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarContent, setSidebarContent] = useState<ReactNode | null>(null);
 
   const toggleSidebar = () => {
     setIsCollapsed((prev) => {
@@ -68,7 +73,9 @@ export function CollapsibleSidebarProvider({
         setSidebarCollapsed,
         isDrawerOpen,
         setDrawerOpen,
-        toggleDrawer
+        toggleDrawer,
+        sidebarContent,
+        setSidebarContent
       }}
     >
       {children}

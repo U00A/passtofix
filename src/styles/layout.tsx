@@ -20,6 +20,7 @@ export const metadata: Metadata = {
 };
 
 import MobileNav from "@/components/layout/MobileNav";
+import GlobalMobileDrawer from "@/components/layout/GlobalMobileDrawer";
 import ConditionalSidebarTrigger from "@/components/layout/ConditionalSidebarTrigger";
 
 import { getUnreadNotificationCount } from "@/lib/actions/notifications";
@@ -38,6 +39,7 @@ export default async function RootLayout({
           <div className="flex min-h-screen flex-col">
             <ConditionalSidebarTrigger />
             <Header unreadCount={unreadCount} />
+            <GlobalMobileDrawer />
             <main className="flex-1 pb-24 md:pb-0 pt-0 md:pt-[var(--header-height)]">{children}</main>
             <Footer />
             <MobileNav />
