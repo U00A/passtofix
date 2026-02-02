@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
-import { Loader2, Monitor, PenTool, Car, Gamepad2, Cpu, Smartphone, ChevronRight, ChevronLeft, Calendar, Heart } from 'lucide-react';
+import { 
+  Loader2, Monitor, PenTool, Car, Gamepad2, Cpu, Smartphone, 
+  ChevronRight, ChevronLeft, Calendar, Heart, Headphones, 
+  Wifi, CircuitBoard, Code, Sun, Camera, Box, Refrigerator,
+  Brain, Printer, Shield, Home, Watch, BatteryCharging,
+  Radio, Activity, Cloud, Database, Satellite, Eye, Trophy
+} from 'lucide-react';
 import { BirthDateSelector } from '@/components/onboarding/BirthDateSelector';
 import { completeOnboarding } from '@/lib/actions/onboarding';
 import { toast } from 'sonner';
@@ -16,6 +22,27 @@ const INTERESTS = [
   { id: 'Tools', label: 'Repair Tools', icon: PenTool, color: '#f59e0b' },
   { id: 'Automotive', label: 'Automotive', icon: Car, color: '#8b5cf6' },
   { id: 'Industrial', label: 'Industrial', icon: Cpu, color: '#6366f1' },
+  { id: 'Home Appliances', label: 'Appliances', icon: Refrigerator, color: '#ec4899' },
+  { id: 'Audio', label: 'Audio & Hi-Fi', icon: Headphones, color: '#06b6d4' },
+  { id: 'Networking', label: 'Networking', icon: Wifi, color: '#f97316' },
+  { id: 'Components', label: 'Components', icon: CircuitBoard, color: '#84cc16' },
+  { id: 'Software', label: 'Software', icon: Code, color: '#6366f1' },
+  { id: 'Solar', label: 'Solar/Energy', icon: Sun, color: '#eab308' },
+  { id: 'Photography', label: 'Photography', icon: Camera, color: '#d946ef' },
+  { id: 'Drones', label: 'Drones/Bot', icon: Box, color: '#14b8a6' },
+  { id: 'AI', label: 'AI & Robotics', icon: Brain, color: '#f43f5e' },
+  { id: '3D Printing', label: '3D Printing', icon: Printer, color: '#a855f7' },
+  { id: 'Cybersecurity', label: 'Security', icon: Shield, color: '#ef4444' },
+  { id: 'Smart Home', label: 'Smart Home', icon: Home, color: '#0ea5e9' },
+  { id: 'Wearables', label: 'Wearables', icon: Watch, color: '#f97316' },
+  { id: 'EV', label: 'Electric Vehicles', icon: BatteryCharging, color: '#22c55e' },
+  { id: 'Vintage', label: 'Vintage Tech', icon: Radio, color: '#78350f' },
+  { id: 'Medical', label: 'Medical Tech', icon: Activity, color: '#dc2626' },
+  { id: 'Cloud', label: 'Cloud Systems', icon: Cloud, color: '#06b6d4' },
+  { id: 'Data', label: 'Data Science', icon: Database, color: '#4f46e5' },
+  { id: 'Comms', label: 'Satellite/RF', icon: Satellite, color: '#8b5cf6' },
+  { id: 'ARVR', label: 'AR / VR', icon: Eye, color: '#d946ef' },
+  { id: 'Esports', label: 'Esports', icon: Trophy, color: '#eab308' },
 ];
 
 export default function OnboardingPage() {
@@ -134,40 +161,42 @@ export default function OnboardingPage() {
                   transition={{ duration: 0.3 }}
                   className="space-y-6"
                 >
-                  <div className="grid grid-cols-2 gap-3">
-                    {INTERESTS.map(({ id, label, icon: Icon, color }) => {
-                       const isSelected = selectedInterests.includes(id);
-                       return (
-                        <button
-                          key={id}
-                          onClick={() => toggleInterest(id)}
-                          className={`
-                            relative h-24 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-center gap-3 group overflow-hidden
-                            ${isSelected 
-                              ? 'bg-white/10 border-white/30' 
-                              : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'}
-                          `}
-                        >
-                          <div 
+                  <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+                    <div className="grid grid-cols-2 gap-3">
+                        {INTERESTS.map(({ id, label, icon: Icon, color }) => {
+                        const isSelected = selectedInterests.includes(id);
+                        return (
+                            <button
+                            key={id}
+                            onClick={() => toggleInterest(id)}
                             className={`
-                              p-2 rounded-full transition-all duration-300
-                              ${isSelected ? 'bg-white text-black scale-110' : 'bg-white/5 text-white/50 group-hover:text-white group-hover:bg-white/10'}
+                                relative h-24 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-center gap-3 group overflow-hidden
+                                ${isSelected 
+                                ? 'bg-white/10 border-white/30' 
+                                : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'}
                             `}
-                            style={{ color: isSelected ? undefined : color }} // Colored icon when not selected? Or just subtle
-                          >
-                             <Icon className={`w-5 h-5 ${isSelected ? 'text-black' : ''}`} style={{ color: isSelected ? 'black' : color }} />
-                          </div>
-                          <span className={`text-xs font-medium transition-colors ${isSelected ? 'text-white' : 'text-white/50 group-hover:text-white'}`}>
-                            {label}
-                          </span>
-                          
-                          {/* Glow effect on selection */}
-                          {isSelected && (
-                             <div className="absolute inset-0 bg-white/5 animate-pulse rounded-2xl pointer-events-none" />
-                          )}
-                        </button>
-                       );
-                    })}
+                            >
+                            <div 
+                                className={`
+                                p-2 rounded-full transition-all duration-300
+                                ${isSelected ? 'bg-white text-black scale-110' : 'bg-white/5 text-white/50 group-hover:text-white group-hover:bg-white/10'}
+                                `}
+                                style={{ color: isSelected ? undefined : color }} // Colored icon when not selected? Or just subtle
+                            >
+                                <Icon className={`w-5 h-5 ${isSelected ? 'text-black' : ''}`} style={{ color: isSelected ? 'black' : color }} />
+                            </div>
+                            <span className={`text-[11px] font-bold transition-colors ${isSelected ? 'text-white' : 'text-white/50 group-hover:text-white'}`}>
+                                {label}
+                            </span>
+                            
+                            {/* Glow effect on selection */}
+                            {isSelected && (
+                                <div className="absolute inset-0 bg-white/5 animate-pulse rounded-2xl pointer-events-none" />
+                            )}
+                            </button>
+                        );
+                        })}
+                    </div>
                   </div>
 
                   <div className="space-y-3 pt-2">
