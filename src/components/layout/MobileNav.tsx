@@ -11,6 +11,9 @@ export default function MobileNav() {
   const pathname = usePathname();
   const { toggleDrawer } = useSidebarCollapse();
 
+  // Hide on landing page
+  if (pathname === '/') return null;
+
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
     { href: '/marketplace', icon: ShoppingBag, label: 'Market' },

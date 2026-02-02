@@ -81,7 +81,10 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
       }}
       animate={hidden ? "hidden" : "visible"}
       transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="fixed top-4 left-0 right-0 z-50 hidden md:flex justify-center px-4 pointer-events-none"
+      className={cn(
+        "fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none",
+        pathname !== '/' && "hidden md:flex"
+      )}
     >
       <div className="pointer-events-auto relative w-full max-w-5xl">
         <div className={cn(
