@@ -4,6 +4,7 @@ import { Inter, Tajawal, JetBrains_Mono, Roboto_Flex } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Providers from "./providers";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
@@ -40,6 +41,7 @@ export default async function RootLayout({
             <main className="flex-1 pb-16 md:pb-0 pt-[var(--header-height)]">{children}</main>
             <Footer />
             <MobileNav />
+            <Analytics />
           </div>
         </Providers>
       </body>
