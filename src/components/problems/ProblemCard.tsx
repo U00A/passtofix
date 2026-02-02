@@ -47,11 +47,11 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
        </div>
 
        {/* Right: Content Container */}
-       <Link href={`/problems/${problem.id}`} className="flex-1 flex flex-col sm:flex-row p-4 gap-4">
-          <div className="flex-1 flex flex-col justify-between">
+       <Link href={`/problems/${problem.id}`} className="flex-1 flex flex-col p-4 gap-4">
+          <div className="flex-1 flex flex-col">
             <div>
               {/* Header Meta */}
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground mb-3">
                  {problem.categoryIcon && (
                      // eslint-disable-next-line @next/next/no-img-element
                      <img src={problem.categoryIcon} alt="" className="w-4 h-4 object-contain grayscale opacity-70" />
@@ -63,13 +63,25 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
                  <span>{formatRelativeTime(problem.createdAt)}</span>
               </div>
 
-              {/* Title & Body */}
-              <div className="mb-3">
-                 <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">{problem.title}</h3>
-                 <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
-                    {problem.excerpt}
-                 </p>
-              </div>
+              {/* Title */}
+              <h3 className="text-lg sm:text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors leading-snug">{problem.title}</h3>
+              
+              {/* Image in the middle (Reddit Style) */}
+              {problem.image && (
+                 <div className="mb-4 -mx-4 sm:mx-0 sm:rounded-lg overflow-hidden bg-muted border-y sm:border border-border relative aspect-video">
+                   {/* eslint-disable-next-line @next/next/no-img-element */}
+                   <img 
+                     src={problem.image} 
+                     alt={problem.title} 
+                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                   />
+                 </div>
+              )}
+
+              {/* Body/Excerpt */}
+              <p className="text-muted-foreground text-sm line-clamp-2 leading-relaxed mb-4">
+                {problem.excerpt}
+              </p>
             </div>
 
             {/* Footer Actions */}
@@ -103,17 +115,7 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
             </div>
           </div>
 
-          {/* Image Thumbnail (Reddit Style) */}
-          {problem.image && (
-             <div className="shrink-0 w-full sm:w-[140px] h-[100px] sm:h-[100px] rounded-lg overflow-hidden bg-muted border border-border order-first sm:order-last mt-2 sm:mt-0">
-               {/* eslint-disable-next-line @next/next/no-img-element */}
-               <img 
-                 src={problem.image} 
-                 alt={problem.title} 
-                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-               />
-             </div>
-          )}
+
        </Link>
     </div>
   );

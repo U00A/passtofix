@@ -283,13 +283,15 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                 </div>
 
                 {/* Title */}
-                <h1 className="text-3xl font-bold text-foreground mb-4 leading-tight">{problem.title}</h1>
+                <div className="text-center mb-6">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 leading-tight">{problem.title}</h1>
+                </div>
 
-                {/* Problem Image */}
+                {/* Problem Image - Full focus layout */}
                 {problem.image && (
                     <>
                         <div 
-                        className="mb-6 sm:mb-8 rounded-xl overflow-hidden border border-white/10 bg-black/40 relative group cursor-pointer hover:border-primary/50 transition-all active:scale-[0.99]"
+                        className="mb-8 -mx-4 sm:mx-0 sm:rounded-xl overflow-hidden border-y sm:border border-white/10 bg-black/40 relative group cursor-pointer hover:border-primary/50 transition-all active:scale-[0.99]"
                             onClick={onOpen}
                         >
                            {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -299,7 +301,9 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                              className="w-full h-auto max-h-[300px] sm:max-h-[400px] md:max-h-[600px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
                            />
                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-                               <span className="bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-xs font-bold border border-white/20">Tap to view full size</span>
+                               <div className="bg-black/60 backdrop-blur-md text-white px-6 py-3 rounded-full text-sm font-bold border border-white/20 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                                   Tap to expand
+                               </div>
                            </div>
                         </div>
 
