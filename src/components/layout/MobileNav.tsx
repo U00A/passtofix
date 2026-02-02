@@ -2,54 +2,78 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ShoppingBag, PlusCircle, MessageSquare, User } from 'lucide-react';
+import { Home, ShoppingBag, PlusCircle, MessageSquare, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useSession } from 'next-auth/react';
+import { useSidebarCollapse } from '@/components/layout/CollapsibleSidebar';
+import { motion } from 'framer-motion';
 
 export default function MobileNav() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { toggleDrawer } = useSidebarCollapse();
 
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },
     { href: '/marketplace', icon: ShoppingBag, label: 'Market' },
     { href: '/problems/new', icon: PlusCircle, label: 'Post', isPrimary: true },
     { href: '/notifications', icon: MessageSquare, label: 'Alerts' },
-    { href: session?.user ? `/profile/${session.user.id}` : '/login', icon: User, label: 'Profile' },
+    { isMenu: true, icon: Menu, label: 'Menu' },
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background border-t border-border z-50 flex items-center justify-around px-2 pb-safe shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+    <nav className="md:hidden fixed bottom-6 left-4 right-4 h-16 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-2xl border border-zinc-200 dark:border-white/5 rounded-2xl z-50 flex items-center justify-around px-2 shadow-[0_12px_40px_rgba(0,0,0,0.3)] ring-1 ring-black/5">
       {navItems.map((item) => {
         const Icon = item.icon;
-        const isActive = pathname === item.href;
         
         if (item.isPrimary) {
            return (
              <Link 
                 key={item.href} 
-                href={item.href}
-                className="flex flex-col items-center justify-center -mt-6"
+                href={item.href!}
+                className="relative -mt-12 group"
              >
-               <div className="bg-primary text-primary-foreground h-14 w-14 rounded-full flex items-center justify-center shadow-lg hover:bg-primary/90 transition-transform active:scale-95">
-                 <Icon className="h-6 w-6" />
-               </div>
-               <span className="text-[10px] mt-1 font-medium text-muted-foreground">{item.label}</span>
+                <motion.div 
+                  whileTap={{ scale: 0.9, rotate: 90 }}
+                  className="bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 h-14 w-14 rounded-2xl flex items-center justify-center shadow-xl transition-all group-hover:scale-110"
+                >
+                  <Icon className="h-6 w-6" />
+                </motion.div>
+                <span className="sr-only">{item.label}</span>
              </Link>
            );
         }
 
+        if ('isMenu' in item && item.isMenu) {
+            return (
+                <button
+                    key="mobile-menu"
+                    onClick={toggleDrawer}
+                    className="flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all relative text-muted-foreground hover:text-foreground"
+                >
+                    <Icon className="h-5 w-5 text-zinc-400" />
+                    <span className="text-[9px] font-bold mt-1 uppercase tracking-widest opacity-60">{item.label}</span>
+                </button>
+            );
+        }
+
+        const isActive = pathname === item.href;
+
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={item.href!}
             className={cn(
-              "flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors",
+              "flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all relative",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Icon className={cn("h-5 w-5", isActive && "fill-current")} />
-            <span className="text-[10px] font-medium">{item.label}</span>
+            <Icon className={cn("h-5 w-5 transition-transform", isActive && "scale-110")} />
+            <span className="text-[9px] font-bold mt-1 uppercase tracking-widest opacity-60">{item.label}</span>
+            {isActive && (
+                <motion.div 
+                    layoutId="mobile-nav-active"
+                    className="absolute -bottom-2 w-1 h-1 bg-primary rounded-full"
+                />
+            )}
           </Link>
         );
       })}

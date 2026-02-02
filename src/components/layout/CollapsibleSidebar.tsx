@@ -8,12 +8,18 @@ interface SidebarContextType {
   isCollapsed: boolean;
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  isDrawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
+  toggleDrawer: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextType>({
   isCollapsed: false,
   toggleSidebar: () => {},
   setSidebarCollapsed: () => {},
+  isDrawerOpen: false,
+  setDrawerOpen: () => {},
+  toggleDrawer: () => {},
 });
 
 export const useSidebarCollapse = () => useContext(SidebarContext);
@@ -29,7 +35,6 @@ export function CollapsibleSidebarProvider({
   defaultCollapsed = false,
   storageKey = "sidebar-collapsed",
 }: CollapsibleSidebarProviderProps) {
-  // Initialize from localStorage if available (client-side only)
   const [isCollapsed, setIsCollapsed] = useState(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(storageKey);
@@ -37,6 +42,8 @@ export function CollapsibleSidebarProvider({
     }
     return defaultCollapsed;
   });
+
+  const [isDrawerOpen, setDrawerOpen] = useState(false);
 
   const toggleSidebar = () => {
     setIsCollapsed((prev) => {
@@ -51,8 +58,19 @@ export function CollapsibleSidebarProvider({
     localStorage.setItem(storageKey, String(collapsed));
   };
 
+  const toggleDrawer = () => setDrawerOpen(prev => !prev);
+
   return (
-    <SidebarContext.Provider value={{ isCollapsed, toggleSidebar, setSidebarCollapsed }}>
+    <SidebarContext.Provider 
+      value={{ 
+        isCollapsed, 
+        toggleSidebar, 
+        setSidebarCollapsed,
+        isDrawerOpen,
+        setDrawerOpen,
+        toggleDrawer
+      }}
+    >
       {children}
     </SidebarContext.Provider>
   );

@@ -38,7 +38,7 @@ export default async function RootLayout({
           <div className="flex min-h-screen flex-col">
             <ConditionalSidebarTrigger />
             <Header unreadCount={unreadCount} />
-            <main className="flex-1 pb-16 md:pb-0 pt-[var(--header-height)]">{children}</main>
+            <main className="flex-1 pb-24 md:pb-0 pt-0 md:pt-[var(--header-height)]">{children}</main>
             <Footer />
             <MobileNav />
             <Analytics />
