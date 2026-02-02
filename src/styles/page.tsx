@@ -19,7 +19,6 @@ import Stack from "@/components/ui/Stack";
 import Carousel from "@/components/ui/Carousel";
 import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
 import TrueFocus from "@/components/ui/TrueFocus";
-import BlurText from "@/components/ui/BlurText";
 import ShinyText from "@/components/ui/ShinyText";
 import VariableProximity from "@/components/ui/VariableProximity";
 import DecryptedText from "@/components/ui/DecryptedText";
@@ -187,42 +186,45 @@ export default function Home() {
            </motion.div>
         </section>
 
-        {/* --- CIRCULAR GALLERY (Visual Showcase) --- */}
-        <section className="w-full h-[400px] md:h-[600px] relative overflow-hidden">
-             <div className="absolute top-10 left-0 w-full flex justify-center z-20 pointer-events-none">
+        {/* --- VISUAL SHOWCASE (Responsive & Fast) --- */}
+        <section className="w-full h-[400px] md:h-[600px] relative overflow-hidden px-4">
+             <div className="absolute top-10 left-0 w-full flex justify-center z-20">
                  <div className="text-center">
-                    <BlurText
-                       text="Visual Showcase"
-                       delay={150}
-                       animateBy="words"
-                       direction="top"
-                       className="text-3xl md:text-5xl font-bold text-zinc-900 dark:text-white mb-2 justify-center"
-                    />
-                    <p className="text-zinc-500 dark:text-zinc-200 mt-2 text-lg">Explore popular components and repairs</p>
+                    <motion.h2 
+                       initial={{ opacity: 0, scale: 0.95 }}
+                       whileInView={{ opacity: 1, scale: 1 }}
+                       transition={{ duration: 0.2 }}
+                       className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-white mb-2 uppercase tracking-tighter"
+                    >
+                       Visual Showcase
+                    </motion.h2>
+                    <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm md:text-lg font-medium">Explore popular components and repairs</p>
                  </div>
              </div>
              <div className="flex items-center justify-center h-full">
-                 <div className="w-[280px] h-[280px] md:w-[400px] md:h-[400px] mt-20">
+                 <div className="w-[300px] h-[300px] md:w-[450px] md:h-[450px] mt-24">
                      <Stack
                         key={galleryItems.length}
                         randomRotation={true}
-                        sensitivity={200}
+                        sensitivity={100} // More responsive drag
                         sendToBackOnClick={true}
+                        animationConfig={{ stiffness: 400, damping: 30 }} // Snappier springs
                         cards={(galleryItems.length > 0 ? galleryItems : defaultGalleryItems).map((item, i) => (
-                          <div key={i} className="relative w-full h-full group">
+                          <div key={i} className="relative w-full h-full group touch-none select-none">
                             <NextImage 
                                 src={item.image} 
                                 alt={item.text} 
                                 fill
                                 className="object-cover rounded-2xl" 
+                                draggable={false}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10">
                                 <span className="text-white font-bold text-lg">{item.text}</span>
                             </div>
                           </div>
                         ))}
                         autoplay={true}
-                        autoplayDelay={4000}
+                        autoplayDelay={3000}
                         pauseOnHover={true}
                     />
                  </div>
