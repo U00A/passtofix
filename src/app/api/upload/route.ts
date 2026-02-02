@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { put } from "@vercel/blob";
 
-// POST /api/upload - Upload a file
+// POST /api/upload - Upload a file (Vercel Blob)
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
@@ -13,15 +12,11 @@ export async function POST(request: NextRequest) {
 
     const formData = await request.formData();
     const file = formData.get("file") as File;
-
     const folder = (formData.get("folder") as string) || "misc";
 
     if (!file) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
 
     // Validate file type (basic)
     if (!file.type.startsWith("image/")) {
@@ -32,19 +27,14 @@ export async function POST(request: NextRequest) {
     const ext = file.name.split(".").pop();
     const filename = `${crypto.randomUUID()}.${ext}`;
     
-    // Directory structure: public/uploads/{folder}/Date
-    const dateFolder = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
-    const uploadDir = join(process.cwd(), "public/uploads", folder, dateFolder);
-    
-    await mkdir(uploadDir, { recursive: true });
+    // Path structure: uploads/{folder}/{filename}
+    // Note: Vercel Blob creates folders implicitly via the path
+    const blob = await put(`uploads/${folder}/${filename}`, file, {
+      access: 'public',
+      token: process.env.BLOB_READ_WRITE_TOKEN, // Ensure this env var is set
+    });
 
-    const filepath = join(uploadDir, filename);
-    await writeFile(filepath, buffer);
-
-    // Return public URL
-    const url = `/uploads/${folder}/${dateFolder}/${filename}`;
-
-    return NextResponse.json({ url });
+    return NextResponse.json({ url: blob.url });
   } catch (error) {
     console.error("Upload error:", error);
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
