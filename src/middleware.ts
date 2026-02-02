@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  // Middleware disabled to prevent Edge Function size limit constraints (1MB).
+  // [2026-02-02] Middleware disabled to prevent Edge Function size limit constraints.
   // Authentication protection is handled by Server Components (via verifySession/auth() checks).
   return NextResponse.next();
 }

@@ -68,35 +68,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
-      console.log("SignIn callback - User:", user?.email, "Provider:", account?.provider);
-      
-      // For OAuth providers, ensure user exists in database
-      if (account?.provider !== "credentials" && user?.email) {
-        try {
-          const existingUser = await prisma.user.findUnique({
-            where: { email: user.email },
-          });
-          
-          if (!existingUser) {
-            // Create user if doesn't exist (for OAuth)
-            await prisma.user.create({
-              data: {
-                email: user.email,
-                name: user.name || user.email.split('@')[0],
-                image: user.image,
-                emailVerified: new Date(),
-              },
-            });
-          }
-        } catch (error) {
-          console.error("Error in signIn callback:", error);
-          return false;
-        }
-      }
-      
-      return true;
-    },
+
     async jwt({ token, user, account, trigger, session }) {
       // Initial sign in
       if (user) {
