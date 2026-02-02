@@ -3,6 +3,7 @@
 import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import NextImage from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Wrench, Users, Monitor, Cpu, ShieldCheck } from "lucide-react";
@@ -14,7 +15,7 @@ import Stepper, { Step } from "@/components/ui/Stepper";
 import DarkVeil from "@/components/ui/DarkVeil";
 
 // New Components
-import CircularGallery from "@/components/ui/CircularGallery";
+import Stack from "@/components/ui/Stack";
 import Carousel from "@/components/ui/Carousel";
 import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
 import TrueFocus from "@/components/ui/TrueFocus";
@@ -200,12 +201,32 @@ export default function Home() {
                     <p className="text-zinc-500 dark:text-zinc-200 mt-2 text-lg">Explore popular components and repairs</p>
                  </div>
              </div>
-             <CircularGallery 
-                items={galleryItems.length > 0 ? galleryItems : defaultGalleryItems}
-                bend={2}
-                textColor="#ffffff"
-                borderRadius={0.05}
-             />
+             <div className="flex items-center justify-center h-full">
+                 <div className="w-[280px] h-[280px] md:w-[400px] md:h-[400px] mt-20">
+                     <Stack
+                        key={galleryItems.length}
+                        randomRotation={true}
+                        sensitivity={200}
+                        sendToBackOnClick={true}
+                        cards={(galleryItems.length > 0 ? galleryItems : defaultGalleryItems).map((item, i) => (
+                          <div key={i} className="relative w-full h-full group">
+                            <NextImage 
+                                src={item.image} 
+                                alt={item.text} 
+                                fill
+                                className="object-cover rounded-2xl" 
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                <span className="text-white font-bold text-lg">{item.text}</span>
+                            </div>
+                          </div>
+                        ))}
+                        autoplay={true}
+                        autoplayDelay={4000}
+                        pauseOnHover={true}
+                    />
+                 </div>
+             </div>
         </section>
 
         {/* --- CAROUSEL (Everything You Need) --- */}
