@@ -11,18 +11,18 @@ const FeatureCards = ({
   subtitle,
   features = [],
   columns = 3,
-  backgroundColor,
-  cardBackgroundColor,
-  iconColor = 'primary',
-  iconBackgroundColor,
-  cardStyle = 'minimal',
-  textAlignment = 'center',
+  // We ignore custom color props to enforce site theme consistency as requested
+  // backgroundColor,
+  // cardBackgroundColor,
+  // iconColor = 'primary',
+  // iconBackgroundColor,
+  // cardStyle = 'minimal',
   showIcons = true,
 }: FeatureCardsProps) => {
 
   const gridCols = {
-    2: 'grid-cols-1 sm:grid-cols-2',
-    3: 'grid-cols-1 md:grid-cols-3',
+    2: 'grid-cols-1 md:grid-cols-2',
+    3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
     4: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   };
 
@@ -32,52 +32,35 @@ const FeatureCards = ({
     const IconComponent = LucideIcons[iconName] || LucideIcons.Star;
     
     return (
-      <div 
-        className={cn(
-           "flex items-center justify-center w-12 h-12 rounded-xl mb-4 transition-colors",
-           iconBackgroundColor ? `bg-[hsl(${iconBackgroundColor})]` : "bg-primary/10",
-        )}
-      >
-        <IconComponent 
-            className={cn("w-6 h-6", `text-${iconColor}`)} 
-        />
+      <div className="flex-shrink-0 inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/5 text-primary mb-6 group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
+        <IconComponent className="w-7 h-7" />
       </div>
     );
   };
 
-  const sectionStyle: React.CSSProperties = {
-     backgroundColor: backgroundColor 
-       ? (backgroundColor.includes(' ') ? `hsl(${backgroundColor})` : backgroundColor) 
-       : undefined,
-  };
-
   return (
-    <section className="py-20 px-4 md:px-6" style={sectionStyle}>
-       <div className="container mx-auto space-y-12">
-          <div className="text-center space-y-4">
-             {title && <h2 className="text-3xl font-bold tracking-tight">{title}</h2>}
-             {subtitle && <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{subtitle}</p>}
+    <section className="py-24 px-4 relative overflow-hidden">
+       {/* Background Decoration */}
+       <div className="absolute inset-0 bg-grid-slate-50/[0.05] -z-10" />
+       
+       <div className="container mx-auto max-w-7xl">
+          <div className="text-center space-y-4 mb-16">
+             {title && <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{title}</h2>}
+             {subtitle && <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">{subtitle}</p>}
           </div>
 
-          <div className={cn("grid gap-8", gridCols[columns as 2|3|4] || gridCols[3])}>
+          <div className={cn("grid gap-6 md:gap-8", gridCols[columns as 2|3|4] || gridCols[3])}>
              {features.map((feature) => (
-               <Card 
+               <div 
                   key={feature.id}
-                  className={cn(
-                    "flex flex-col h-full transition-all duration-300",
-                    cardStyle === 'minimal' && "border-0 shadow-none bg-transparent",
-                    cardStyle === 'bordered' && "border bg-card",
-                    cardStyle === 'shadow' && "border-0 shadow-lg bg-card hover:shadow-xl",
-                    cardBackgroundColor && `bg-[hsl(${cardBackgroundColor})]`,
-                    textAlignment === 'center' ? "items-center text-center" : "items-start text-left"
-                  )}
+                  className="group relative p-8 bg-card rounded-2xl border border-border shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
                >
-                  <CardContent className="p-6 flex flex-col items-center flex-1 w-full">
+                  <div className="flex flex-col items-center text-center">
                      {showIcons && renderIcon(feature.icon)}
-                     <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                     <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
-                  </CardContent>
-               </Card>
+                     <h3 className="text-xl font-bold mb-3 text-foreground">{feature.title}</h3>
+                     <p className="text-muted-foreground leading-relaxed text-base">{feature.description}</p>
+                  </div>
+               </div>
              ))}
           </div>
        </div>
