@@ -57,7 +57,7 @@ interface ProblemData {
     name: string;
     icon: string | null;
   };
-   image?: string | null; // Added image support
+   image?: string | null; 
 }
 
 interface Props {
@@ -71,7 +71,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
   
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
-  // Local comments state (flat list, we build tree on render)
   const [localComments, setLocalComments] = useState<Comment[]>(comments);
   
   const [commentText, setCommentText] = useState('');
@@ -82,7 +81,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
 
   const isAuthor = session?.user?.id === problem.author.id;
 
-  // Build Tree
   const commentTree = useMemo(() => {
     const map = new Map<string, ThreadedComment>();
     const roots: ThreadedComment[] = [];
@@ -98,7 +96,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
       }
     });
     
-    // Sort: Solution first, then votes, then new
     return roots.sort((a, b) => {
         if (a.isSolution) return -1;
         if (b.isSolution) return 1;
@@ -169,7 +166,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
     }
   };
 
-  // Helper for recursive rendering
   const CommentItem = ({ comment, depth = 0 }: { comment: ThreadedComment, depth?: number }) => {
      return (
         <div className={`flex gap-4 ${depth > 0 ? 'mt-6 relative' : 'mt-0'}`}>
@@ -178,7 +174,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
            <div className="flex flex-col items-center gap-1 min-w-[32px]">
                <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border border-white/10">
                    {comment.author.avatar ? (
-                       // eslint-disable-next-line @next/next/no-img-element
                        <img src={comment.author.avatar} alt={comment.author.name} className="w-full h-full object-cover" />
                    ) : (
                        <span className="text-xs font-bold">{getInitials(comment.author.name)}</span>
@@ -199,7 +194,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                         </div>
                     )}
                  </div>
-                 {/* Votes */}
                  <div className="flex items-center gap-1 bg-black/20 rounded-lg px-2 py-1">
                      <button className="hover:text-green-400 transition-colors"><ArrowBigUp size={16} /></button>
                      <span className="text-xs font-bold mx-1">{comment.votes}</span>
@@ -222,7 +216,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                  <button className="hover:text-foreground transition-colors ml-auto"><MoreHorizontal size={14} /></button>
               </div>
 
-              {/* Reply Input */}
               {replyingToId === comment.id && (
                   <form onSubmit={(e) => handleSubmitComment(e, comment.id)} className="mt-4">
                      <textarea
@@ -239,7 +232,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                   </form>
               )}
 
-              {/* Nested Children */}
               {comment.children.length > 0 && (
                  <div className="mt-4">
                     {comment.children.map(child => (
@@ -254,58 +246,55 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
 
   return (
     <>
-      {/* Problem Content (Glassmorphism) */}
       <div className="bg-background/20 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl mb-8">
-         {/* Main Post Area */}
-         <div className="flex flex-col md:flex-row">
-
-
-
-            {/* Content Area */}
+         <div className="flex flex-col">
             <div className="flex-1 p-4 sm:p-6 md:p-10">
-                {/* Meta */}
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                        {problem.category?.icon && (
-                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={problem.category.icon} className="w-5 h-5 object-contain grayscale opacity-70" alt="" />
-                        )}
-                        <span className="font-semibold text-foreground/80 hover:underline">r/{problem.category?.name || 'General'}</span>
-                        <span>•</span>
-                        <span>Posted by <span className="text-foreground hover:underline cursor-pointer">{problem.author.name}</span></span>
-                        <span>•</span>
-                        <span>{formatRelativeTime(new Date(problem.createdAt))}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                            {problem.category?.icon ? (
+                                <img src={problem.category.icon} className="w-6 h-6 object-contain" alt="" />
+                            ) : (
+                                <span className="text-xs font-bold text-primary">r/</span>
+                            )}
+                        </div>
+                        <div className="flex flex-col">
+                            <div className="flex items-center gap-1.5 leading-none mb-1">
+                                <span className="text-sm font-bold text-foreground">r/{problem.category?.name || 'General'}</span>
+                                <span className="text-[10px] text-muted-foreground">•</span>
+                                <span className="text-[10px] text-muted-foreground">{formatRelativeTime(new Date(problem.createdAt))}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground">u/{problem.author.name}</span>
+                        </div>
                     </div>
+                    
                     <div className="flex gap-2">
-                        {problem.tags.map(tag => (
-                            <span key={tag} className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-muted-foreground">
+                        {problem.tags.slice(0, 2).map(tag => (
+                            <span key={tag} className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-muted-foreground uppercase tracking-tight">
                                 #{tag}
                             </span>
                         ))}
                     </div>
                 </div>
 
-                {/* Title */}
-                <div className="text-center mb-6">
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 leading-tight">{problem.title}</h1>
+                <div className="mb-6">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground leading-tight tracking-tight">{problem.title}</h1>
                 </div>
 
-                {/* Problem Image - Full focus layout */}
                 {problem.image && (
-                    <>
+                    <div className="mb-8 -mx-4 sm:mx-0">
                         <div 
-                        className="mb-8 -mx-4 sm:mx-0 sm:rounded-xl overflow-hidden border-y sm:border border-white/10 bg-black/40 relative group cursor-pointer hover:border-primary/50 transition-all active:scale-[0.99]"
+                            className="rounded-xl sm:rounded-2xl overflow-hidden border-y sm:border border-white/10 bg-black/60 relative group cursor-pointer hover:border-primary/50 transition-all shadow-lg active:scale-[0.98]"
                             onClick={onOpen}
                         >
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
                            <img 
                              src={problem.image} 
                              alt={problem.title}
-                             className="w-full h-auto max-h-[300px] sm:max-h-[400px] md:max-h-[600px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
+                             className="w-full h-auto max-h-[500px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
                            />
                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-                               <div className="bg-black/60 backdrop-blur-md text-white px-6 py-3 rounded-full text-sm font-bold border border-white/20 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                                   Tap to expand
+                               <div className="bg-black/80 backdrop-blur-md text-white px-5 py-2.5 rounded-full text-xs font-black border border-white/10 shadow-2xl scale-90 group-hover:scale-100 transition-all">
+                                   TAP TO EXPAND
                                </div>
                            </div>
                         </div>
@@ -334,7 +323,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                                             className="w-full h-full flex items-center justify-center p-2 sm:p-4 md:p-12 cursor-zoom-out"
                                             onClick={onClose}
                                         >
-                                            {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img 
                                                 src={problem.image!} 
                                                 alt={problem.title}
@@ -345,17 +333,14 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                                 )}
                             </ModalContent>
                         </Modal>
-                    </>
+                    </div>
                 )}
 
-                {/* Body */}
                 <div className="prose prose-invert max-w-none mb-8 text-foreground/90 leading-relaxed whitespace-pre-wrap">
                     {problem.content}
                 </div>
 
-                {/* Action Bar (Reddit Style) */}
                 <div className="flex items-center gap-2 pt-8 border-t border-white/10">
-                    {/* Votes */}
                     <div className="flex items-center bg-white/5 rounded-full p-1 border border-white/10">
                        <button 
                             onClick={() => handleVote('up')}
@@ -374,13 +359,11 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                        </button>
                     </div>
 
-                    {/* Comments */}
                     <div className="flex items-center gap-2 bg-white/5 rounded-full px-5 py-2.5 border border-white/10 text-muted-foreground text-sm font-bold">
                        <MessageSquare className="w-5 h-5" />
                        <span>{comments.length}</span>
                     </div>
                     
-                    {/* Share */}
                     <button className="flex items-center gap-2 bg-white/5 rounded-full px-5 py-2.5 border border-white/10 hover:bg-white/10 text-muted-foreground hover:text-foreground text-sm font-bold transition-all">
                        <Share2 className="w-5 h-5" />
                        <span className="hidden sm:inline">Share</span>
@@ -395,14 +378,11 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
          </div>
       </div>
       
-      {/* Threaded Comments Section */}
       <div className="max-w-4xl mx-auto">
-         {/* Input */}
          <div className="bg-background/20 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-8 shadow-xl">
              <div className="flex gap-4">
                  <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0 border border-white/10">
                      {session?.user?.image ? (
-                         // eslint-disable-next-line @next/next/no-img-element
                          <img src={session.user.image} alt="" className="w-full h-full rounded-full object-cover" />
                      ) : (
                          <span className="font-bold text-primary">{getInitials(session?.user?.name)}</span>
@@ -433,7 +413,6 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
              </div>
          </div>
 
-         {/* List */}
          <div className="flex flex-col gap-2">
             {commentTree.map(comment => (
                <CommentItem key={comment.id} comment={comment} />
