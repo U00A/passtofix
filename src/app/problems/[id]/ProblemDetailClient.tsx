@@ -1,12 +1,26 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { formatRelativeTime, getInitials } from '@/lib/utils';
-import { MessageSquare, Share2, ArrowBigUp, ArrowBigDown, CornerDownRight, CheckCircle2, Bookmark, MoreHorizontal, X } from 'lucide-react';
-import { Modal, ModalContent, ModalBody, useDisclosure, Button } from "@heroui/react";
+import { formatRelativeTime, getInitials, cn } from '@/lib/utils';
+import { 
+  MessageSquare, 
+  Share2, 
+  ArrowBigUp, 
+  ArrowBigDown, 
+  CornerDownRight, 
+  CheckCircle2, 
+  Bookmark, 
+  MoreHorizontal, 
+  X 
+} from 'lucide-react';
+import { 
+  Modal, 
+  ModalContent, 
+  ModalBody, 
+  useDisclosure, 
+  Button 
+} from "@heroui/react";
 
 interface Comment {
   id: string;
@@ -54,7 +68,6 @@ interface Props {
 
 export default function ProblemDetailClient({ problem, voteScore, comments }: Props) {
   const { data: session } = useSession();
-  const router = useRouter();
   
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -245,21 +258,11 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
       <div className="bg-background/20 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-2xl mb-8">
          {/* Main Post Area */}
          <div className="flex flex-col md:flex-row">
-            {/* Vote Strip - Horizontal on mobile, vertical on desktop */}
-            <div className="order-2 md:order-1 flex md:flex-col items-center justify-center gap-2 py-4 md:py-6 px-6 md:px-0 md:w-16 bg-white/2 border-t md:border-t-0 border-white/10">
-                <button onClick={() => handleVote('up')} className={`p-1.5 rounded-lg hover:bg-white/10 transition-all ${userVote === 'up' ? 'text-orange-500 bg-orange-500/10' : 'text-muted-foreground'}`}>
-                    <ArrowBigUp size={28} strokeWidth={2} />
-                </button>
-                <div className={`text-lg font-black my-1 ${userVote === 'up' ? 'text-orange-500' : userVote === 'down' ? 'text-blue-500' : 'text-foreground'}`}>
-                    {voteScore + (userVote === 'up' ? 1 : userVote === 'down' ? -1 : 0)}
-                </div>
-                <button onClick={() => handleVote('down')} className={`p-1.5 rounded-lg hover:bg-white/10 transition-all ${userVote === 'down' ? 'text-blue-500 bg-blue-500/10' : 'text-muted-foreground'}`}>
-                    <ArrowBigDown size={28} strokeWidth={2} />
-                </button>
-            </div>
 
-            {/* Content */}
-            <div className="order-1 md:order-2 flex-1 p-4 sm:p-6 md:p-8">
+
+
+            {/* Content Area */}
+            <div className="flex-1 p-4 sm:p-6 md:p-10">
                 {/* Meta */}
                 <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -350,19 +353,42 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                     {problem.content}
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-4 text-sm font-medium text-muted-foreground pt-6 border-t border-white/10">
-                    <button className="flex items-center gap-2 hover:bg-white/5 px-3 py-1.5 rounded-lg transition-colors">
-                        <MessageSquare size={18} />
-                        {comments.length} Comments
+                {/* Action Bar (Reddit Style) */}
+                <div className="flex items-center gap-2 pt-8 border-t border-white/10">
+                    {/* Votes */}
+                    <div className="flex items-center bg-white/5 rounded-full p-1 border border-white/10">
+                       <button 
+                            onClick={() => handleVote('up')}
+                            className={cn("p-1.5 px-3 rounded-full transition-all", userVote === 'up' ? 'text-orange-500 bg-orange-500/10' : 'text-muted-foreground hover:bg-white/5')}
+                       >
+                          <ArrowBigUp className="w-6 h-6 outline-none" fill={userVote === 'up' ? 'currentColor' : 'none'} />
+                       </button>
+                       <span className={cn("text-sm font-black min-w-[30px] text-center", userVote === 'up' ? 'text-orange-500' : userVote === 'down' ? 'text-blue-400' : 'text-foreground')}>
+                          {voteScore + (userVote === 'up' ? 1 : userVote === 'down' ? -1 : 0)}
+                       </span>
+                       <button 
+                            onClick={() => handleVote('down')}
+                            className={cn("p-1.5 px-3 rounded-full transition-all", userVote === 'down' ? 'text-blue-400 bg-blue-400/10' : 'text-muted-foreground hover:bg-white/5')}
+                       >
+                          <ArrowBigDown className="w-6 h-6 outline-none" fill={userVote === 'down' ? 'currentColor' : 'none'} />
+                       </button>
+                    </div>
+
+                    {/* Comments */}
+                    <div className="flex items-center gap-2 bg-white/5 rounded-full px-5 py-2.5 border border-white/10 text-muted-foreground text-sm font-bold">
+                       <MessageSquare className="w-5 h-5" />
+                       <span>{comments.length}</span>
+                    </div>
+                    
+                    {/* Share */}
+                    <button className="flex items-center gap-2 bg-white/5 rounded-full px-5 py-2.5 border border-white/10 hover:bg-white/10 text-muted-foreground hover:text-foreground text-sm font-bold transition-all">
+                       <Share2 className="w-5 h-5" />
+                       <span className="hidden sm:inline">Share</span>
                     </button>
-                    <button className="flex items-center gap-2 hover:bg-white/5 px-3 py-1.5 rounded-lg transition-colors">
-                        <Share2 size={18} />
-                        Share
-                    </button>
-                    <button className="flex items-center gap-2 hover:bg-white/5 px-3 py-1.5 rounded-lg transition-colors ml-auto">
-                        <Bookmark size={18} />
-                        Save
+
+                    <button className="hidden sm:flex items-center gap-2 bg-white/5 rounded-full px-5 py-2.5 border border-white/10 hover:bg-white/10 text-muted-foreground hover:text-foreground text-sm font-bold transition-all ml-auto">
+                        <Bookmark className="w-5 h-5" />
+                        <span>Save</span>
                     </button>
                 </div>
             </div>
@@ -417,6 +443,3 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
     </>
   );
 }
-
-
-
