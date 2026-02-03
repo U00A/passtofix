@@ -18,13 +18,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    // Validate file type (basic)
-    if (!file.type.startsWith("image/")) {
-      return NextResponse.json({ error: "Only images are allowed" }, { status: 400 });
+    // 🛡️ SECURITY: Validate folder name to prevent path traversal
+    // Only allow alphanumeric characters, underscores, and hyphens
+    const folderRegex = /^[a-zA-Z0-9_-]+$/;
+    if (!folderRegex.test(folder)) {
+      return NextResponse.json({ error: "Invalid folder name" }, { status: 400 });
+    }
+
+    // 🛡️ SECURITY: Strict file extension and MIME type validation
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    const allowedMimeTypes: Record<string, string[]> = {
+      'jpg': ['image/jpeg', 'image/jpg'],
+      'jpeg': ['image/jpeg', 'image/jpg'],
+      'png': ['image/png'],
+      'webp': ['image/webp'],
+      'gif': ['image/gif'],
+    };
+
+    const ext = file.name.split(".").pop()?.toLowerCase();
+
+    if (!ext || !allowedExtensions.includes(ext)) {
+      return NextResponse.json({ error: "Invalid file extension. Allowed: jpg, jpeg, png, webp, gif" }, { status: 400 });
+    }
+
+    const validMimes = allowedMimeTypes[ext];
+    if (!validMimes || !validMimes.includes(file.type)) {
+      return NextResponse.json({ error: "File type does not match extension" }, { status: 400 });
     }
 
     // Create unique filename
-    const ext = file.name.split(".").pop();
     const filename = `${crypto.randomUUID()}.${ext}`;
     
     // Path structure: uploads/{folder}/{filename}
