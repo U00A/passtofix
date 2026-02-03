@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     // Verify or Calculate Fees
     let platformFee = 0;
     let netAmount = 0;
-    const amountInCents = amount * 100;
+    const amountInCents = Math.round(amount * 100);
 
     // Verify Consultation and Calculate Fees
     const consultation = await prisma.consultation.findUnique({

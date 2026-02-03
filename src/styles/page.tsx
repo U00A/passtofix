@@ -391,7 +391,7 @@
                         <span className="inline-block px-4 py-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-full text-sm font-semibold mb-4">Marketplace</span>
                         <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white">Featured Parts</h2>
                     </div>
-                    <Link href="/market" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
+                    <Link href="/marketplace" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
                         Browse Marketplace <ArrowRight size={16} />
                     </Link>
                 </div>
@@ -543,7 +543,7 @@
                         </div>
                         
                         <Button asChild className="h-auto px-8 py-4 bg-white text-black hover:bg-zinc-200 rounded-full text-lg font-semibold">
-                            <Link href="/expert/register">Become an Expert <ArrowRight className="ml-2" /></Link>
+                            <Link href="/expert/apply">Become an Expert <ArrowRight className="ml-2" /></Link>
                         </Button>
                     </div>
                     
@@ -633,8 +633,10 @@
                                     </li>
                                 ))}
                             </ul>
-                            <Button className={`w-full h-auto py-3 rounded-xl font-semibold ${plan.popular ? 'bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200' : 'bg-transparent border border-zinc-300 text-black dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800'}`}>
-                                Get Started
+                            <Button asChild className={`w-full h-auto py-3 rounded-xl font-semibold ${plan.popular ? 'bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200' : 'bg-transparent border border-zinc-300 text-black dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800'}`}>
+                                <Link href={plan.name === "Free" ? "/register" : plan.name === "Pro" ? "/expert/apply" : "/contact"}>
+                                    Get Started
+                                </Link>
                             </Button>
                         </div>
                     ))}

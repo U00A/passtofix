@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
     const checkoutData = await createChargilyCheckout({
       amount: amount / 100, // Convert cents to DZD
-      currency: 'DZD',
+      currency: 'dzd',
       successUrl: `${baseUrl}/subscription/success?id=${subscription.id}`,
       failureUrl: `${baseUrl}/subscription/failed?id=${subscription.id}`,
       metadata: {
