@@ -74,8 +74,32 @@ export async function PATCH(
       }
     });
 
-    // TODO: Send notification to customer
-    // TODO: Create chat thread for consultation
+    // Create chat thread for consultation
+    const chatThread = await prisma.chatThread.upsert({
+      where: { consultationId: updated.id },
+      create: {
+        type: 'CONSULTATION',
+        consultationId: updated.id,
+        participants: {
+          create: [
+            { userId: updated.customer.id },
+            { userId: session.user.id }
+          ]
+        }
+      },
+      update: {}
+    });
+
+    // Send notification to customer
+    await prisma.notification.create({
+      data: {
+        userId: updated.customer.id,
+        type: 'SYSTEM',
+        title: 'Consultation Accepted',
+        content: `Your consultation request has been accepted. You can now start chatting with the expert.`,
+        link: `/messages/${chatThread.id}`,
+      }
+    });
 
     return NextResponse.json({
       success: true,
