@@ -12,11 +12,11 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 const robotoFlex = Roboto_Flex({ subsets: ["latin"], variable: "--font-roboto-flex" });
 
 export const metadata: Metadata = {
-  title: "PassToFix - Fix. Trade. Connect. | Algeria's Premier Electronics Repair Platform",
+  title: "SGMHA - Fix. Trade. Connect. | Algeria's Premier Electronics Repair Platform",
   description: "Join Algeria's largest community of technicians. Repair devices, find rare parts, and grow your business with trusted experts across all 58 wilayas.",
   keywords: ["electronics repair", "Algeria", "technician", "parts marketplace", "wilaya", "Algiers", "repair community"],
   openGraph: {
-    title: "PassToFix - Algeria's Premier Electronics Repair Platform",
+    title: "SGMHA - Algeria's Premier Electronics Repair Platform",
     description: "Fix. Trade. Connect. Join the largest community of technicians in Algeria.",
     type: "website",
   },

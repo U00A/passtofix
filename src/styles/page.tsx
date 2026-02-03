@@ -6,13 +6,11 @@
   import { motion } from "framer-motion";
   // Lucide icons
   import { 
-    Wrench, 
-    ArrowRight, 
-    CheckCircle, 
-    Users, 
-    ShieldCheck, 
-    Zap, 
-    Cpu, 
+    Wrench,
+    ArrowRight,
+    CheckCircle,
+    Users,
+    ShieldCheck,
     Package, 
     MapPin, 
     Star, 
@@ -21,14 +19,14 @@
     Handshake, 
     Smartphone, 
     Laptop, 
-    Check, 
+    Check,
     MessageSquare,
     PlayCircle
   } from "lucide-react";
   import { Button } from "@/components/ui/button";
-  import { Input } from "@/components/ui/input";
   import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
   import Image from "next/image";
+  import DarkVeil from "@/components/ui/DarkVeil";
   
   // --- Types ---
   interface Stats {
@@ -55,26 +53,12 @@
     seller: { name: string | null; image: string | null } | null;
   }
   
-  // Animation variants
-  const fadeInUp = {
-    initial: { opacity: 0, y: 30 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: "easeOut" }
-  };
-  
-  const staggerContainer = {
-    animate: {
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
+
   
   export default function Home() {
     const [stats, setStats] = useState<Stats>({ userCount: 0, solvedCount: 0, itemsCount: 0 });
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
     const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
-    const [theme, setTheme] = useState<'light' | 'dark'>('light'); // Default to light if preferred, or check system
   
     // Theme toggle handler (optional, if you want local control, otherwise use a global provider)
     // For now, we'll assume global theme handling but can add local state if needed for specific toggles.
@@ -114,36 +98,23 @@
     }, []);
   
     return (
-      <div className="relative w-full min-h-screen overflow-x-hidden bg-[#F8F9FA] dark:bg-[#0F1419] text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
+      <div className="relative w-full min-h-screen overflow-x-hidden bg-transparent text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
         {/* ==================== HERO SECTION ==================== */}
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-            {/* Animated Circuit Background (Implemented via CSS in globals.css) */}
-            <div className="absolute inset-0 overflow-hidden z-0">
-                {/* Horizontal Lines */}
-                <div className="circuit-line top-[20%] w-[60%] [animation-delay:0s]"></div>
-                <div className="circuit-line top-[40%] w-[40%] [animation-delay:5s]"></div>
-                <div className="circuit-line top-[60%] w-[80%] [animation-delay:10s]"></div>
-                <div className="circuit-line top-[80%] w-[50%] [animation-delay:15s]"></div>
-                
-                {/* Nodes */}
-                <div className="circuit-node top-[20%] left-[30%]"></div>
-                <div className="circuit-node top-[40%] left-[60%] [animation-delay:1s]"></div>
-                <div className="circuit-node top-[60%] left-[20%] [animation-delay:2s]"></div>
-                <div className="circuit-node top-[80%] left-[70%] [animation-delay:0.5s]"></div>
-                
-                {/* Floating Icons (Lucide) */}
-                <div className="floating-shape top-[10%] left-[10%] text-6xl text-zinc-300 dark:text-zinc-700">
-                    <Cpu size={60} />
-                </div>
-                <div className="floating-shape top-[70%] right-[15%] text-8xl text-zinc-300 dark:text-zinc-700 [animation-delay:2s]">
-                    <Zap size={80} />
-                </div>
-                <div className="floating-shape bottom-[20%] left-[20%] text-5xl text-zinc-300 dark:text-zinc-700 [animation-delay:4s]">
-                    <Wrench size={50} />
-                </div>
-            </div>
-            
+      {/* --- DARK VEIL BACKGROUND (Restored) --- */}
+      <div className="fixed inset-0 z-0 pointer-events-auto opacity-30 dark:opacity-100 transition-opacity duration-500" style={{ width: '100vw', height: '100vh' }}>
+        <DarkVeil
+          hueShift={0}
+          noiseIntensity={0}
+          scanlineIntensity={0}
+          speed={0.5}
+          scanlineFrequency={0}
+          warpAmount={0}
+          className="pointer-events-auto"
+        />
+      </div>
+
             {/* Glow Effects */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-zinc-500/5 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
             
@@ -208,7 +179,7 @@
         </section>
   
         {/* ==================== STATS BAR ==================== */}
-        <section className="bg-white dark:bg-zinc-900 border-y border-zinc-200 dark:border-zinc-800 py-12 relative z-20">
+        <section className="bg-white/80 dark:bg-zinc-900/40 backdrop-blur-md border-y border-zinc-200/50 dark:border-zinc-800/50 py-12 relative z-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-zinc-200 dark:divide-zinc-800">
                     <div className="text-center group px-4">
@@ -240,7 +211,7 @@
         </section>
   
         {/* ==================== HOW IT WORKS ==================== */}
-        <section id="how-it-works" className="py-24 gradient-mesh dark:bg-zinc-950">
+        <section id="how-it-works" className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
@@ -335,7 +306,7 @@
                             <div className="w-16 h-16 bg-white/10 dark:bg-black/10 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
                                 <Laptop size={32} />
                             </div>
-                            <p className="font-semibold text-sm">PassToFix</p>
+                            <p className="font-semibold text-sm">SGMHA</p>
                         </div>
                         <div className="hidden md:flex justify-center">
                             <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
@@ -352,7 +323,7 @@
         </section>
   
         {/* ==================== PROBLEM FORUM PREVIEW ==================== */}
-        <section className="py-24 bg-white dark:bg-zinc-950">
+        <section className="py-24 bg-white/50 dark:bg-transparent backdrop-blur-sm relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
                     <div>
@@ -402,7 +373,7 @@
         </section>
   
         {/* ==================== MARKETPLACE PREVIEW ==================== --> */}
-        <section className="py-24 bg-zinc-50 dark:bg-zinc-900/50">
+        <section className="py-24 bg-zinc-50/50 dark:bg-black/20 backdrop-blur-sm relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
                     <div>
@@ -459,12 +430,12 @@
             </div>
         </section>
   
-        {/* ==================== WHY PASSTOFIX ==================== */}
-        <section className="py-24 gradient-mesh dark:bg-zinc-950">
+        {/* ==================== WHY SGMHA ==================== */}
+        <section className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
-                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Why Choose PassToFix?</h2>
+                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Why Choose SGMHA?</h2>
                     <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">What makes us different from just googling your problem</p>
                 </div>
                 
@@ -499,7 +470,7 @@
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                     <div>
-                        <span className="inline-block px-4 py-2 bg-white/10 rounded-full text-sm font-semibold text-white/80 mb-6 flex w-fit items-center gap-2">
+                        <span className="px-4 py-2 bg-white/10 rounded-full text-sm font-semibold text-white/80 mb-6 flex w-fit items-center gap-2">
                              <Star size={14} /> For Professionals
                         </span>
                         <h2 className="text-4xl md:text-6xl font-black mb-6">
@@ -583,7 +554,7 @@
         </section>
   
         {/* ==================== SUBSCRIPTION PLANS ==================== */}
-        <section className="py-24 gradient-mesh dark:bg-zinc-950">
+        <section className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full text-sm font-semibold mb-4">Pricing</span>
@@ -627,7 +598,7 @@
   
         {/* ==================== TESTIMONIALS ==================== */}
         {testimonials.length > 0 && (
-             <section className="py-24 bg-white dark:bg-zinc-950">
+             <section className="py-24 bg-white/50 dark:bg-transparent backdrop-blur-sm relative z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-16">
                         <span className="inline-block px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-sm font-semibold mb-4">Testimonials</span>
