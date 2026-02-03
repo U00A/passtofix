@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { createConsultationChat } from '@/lib/chat-service';
 import { ConsultationType } from '@prisma/client';
 
 export async function finalizePayment(paymentId: string, chargilyData?: any) {
@@ -34,26 +35,13 @@ export async function finalizePayment(paymentId: string, chargilyData?: any) {
 
     // Create Chat Thread (if not exists)
     // We expect both Customer and Expert to be in the chat
-    // Check if thread exists first
-    const existingThread = await prisma.chatThread.findUnique({
-        where: { consultationId: consultation.id }
-    });
-
-    if (!existingThread) {
-        await prisma.chatThread.create({
-            data: {
-                type: 'CONSULTATION',
-                consultationId: consultation.id,
-                participants: {
-                    create: [
-                        { userId: consultation.customerId },
-                        { userId: consultation.expertId }
-                    ]
-                }
-            }
-        });
-        console.log(`Chat thread created for consultation ${consultation.id}`);
-    }
+    await createConsultationChat(
+      consultation.id,
+      consultation.customerId,
+      consultation.expertId,
+      prisma
+    );
+    console.log(`Chat thread ensured for consultation ${consultation.id}`);
   }
 
   return updatedPayment;
