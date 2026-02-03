@@ -2,7 +2,7 @@
 
 import { useSidebarCollapse } from "@/components/layout/CollapsibleSidebar";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, User, LayoutDashboard, Store, Users, LogOut, ChevronRight, Zap, Settings } from "lucide-react";
+import { X, User, LayoutDashboard, Store, Users, LogOut, ChevronRight, Zap, Settings, LucideIcon } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -158,7 +158,7 @@ export default function GlobalMobileDrawer() {
   );
 }
 
-function DrawerMenuItem({ href, icon: Icon, label, onClick, className }: { href: string; icon: React.ElementType; label: string; onClick: () => void; className?: string }) {
+function DrawerMenuItem({ href, icon: Icon, label, onClick, className }: { href: string; icon: LucideIcon; label: string; onClick: () => void; className?: string }) {
     return (
         <Link
             href={href}
