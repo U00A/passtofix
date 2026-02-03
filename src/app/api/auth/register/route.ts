@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { firstName, lastName, email, password, username, phone, wilayaId, bio } = validation.data;
+    const { firstName, lastName, email, password, username, phone, wilayaId, bio, interests } = validation.data;
 
     // Check if user exists
     const existingUser = await prisma.user.findUnique({
@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
         phone: phone || null,
         wilayaId: wilayaId || null,
         bio: bio || null,
+        interests: interests || [],
       },
       select: {
         id: true,
@@ -90,9 +91,6 @@ export async function POST(request: NextRequest) {
         createdAt: true,
       },
     });
-
-    // TODO: Save interests to UserInterests table if implemented
-    // For now, interests are captured but not persisted
 
     return NextResponse.json(
       { 
