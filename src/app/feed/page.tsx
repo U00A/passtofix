@@ -13,6 +13,66 @@ import {
   getTrendingProblems,
   getTopContributors
 } from '@/lib/actions/feed-sidebar';
+import { Suspense } from 'react';
+import { ProblemsSkeleton } from '@/components/ui/Skeletons';
+
+// --- Data Fetching Components ---
+
+async function FeedSidebarData() {
+  const [userStats, trendingTags, suggestedExperts] = await Promise.all([
+    getUserFeedStats(),
+    getTrendingTags(8),
+    getSuggestedExperts(5),
+  ]);
+
+  return (
+    <FeedSidebar 
+      userStats={userStats}
+      trendingTags={trendingTags}
+      suggestedUsers={suggestedExperts}
+    />
+  );
+}
+
+async function FeedRightSidebarData() {
+  const [trendingProblems, topContributors] = await Promise.all([
+    getTrendingProblems(5),
+    getTopContributors(5),
+  ]);
+
+  return (
+    <FeedRightSidebar 
+      trendingProblems={trendingProblems}
+      topContributors={topContributors}
+    />
+  );
+}
+
+async function InfiniteFeedData({ userId }: { userId: string }) {
+  const { items, nextCursor } = await getEnhancedFeed(userId, 20);
+  return (
+    <InfiniteFeedContainer 
+      initialItems={items}
+      initialCursor={nextCursor}
+    />
+  );
+}
+
+function SidebarSkeleton() {
+  return (
+    <div className="p-6 space-y-8 animate-pulse">
+      <div className="h-32 bg-white/5 rounded-2xl" />
+      <div className="space-y-4">
+        <div className="h-4 w-24 bg-white/5 rounded" />
+        <div className="space-y-2">
+          <div className="h-10 bg-white/5 rounded-xl" />
+          <div className="h-10 bg-white/5 rounded-xl" />
+          <div className="h-10 bg-white/5 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export const metadata = {
   title: 'Feed | SGMHA',
@@ -26,39 +86,17 @@ export default async function FeedPage() {
     redirect('/login');
   }
 
-  // Fetch all data in parallel for performance
-  const [
-    feedData,
-    userStats,
-    trendingTags,
-    suggestedExperts,
-    trendingProblems,
-    topContributors
-  ] = await Promise.all([
-    getEnhancedFeed(session.user.id, 20),
-    getUserFeedStats(),
-    getTrendingTags(8),
-    getSuggestedExperts(5),
-    getTrendingProblems(5),
-    getTopContributors(5),
-  ]);
-
-  const { items, nextCursor } = feedData;
-
   return (
     <PageWithSidebars
       leftSidebar={
-        <FeedSidebar 
-          userStats={userStats}
-          trendingTags={trendingTags}
-          suggestedUsers={suggestedExperts}
-        />
+        <Suspense fallback={<SidebarSkeleton />}>
+          <FeedSidebarData />
+        </Suspense>
       }
       rightSidebar={
-        <FeedRightSidebar 
-          trendingProblems={trendingProblems}
-          topContributors={topContributors}
-        />
+        <Suspense fallback={<div className="space-y-6"><div className="h-64 bg-white/5 rounded-2xl animate-pulse" /><div className="h-48 bg-white/5 rounded-2xl animate-pulse" /></div>}>
+          <FeedRightSidebarData />
+        </Suspense>
       }
     >
       {/* Main Feed Content */}
@@ -85,10 +123,9 @@ export default async function FeedPage() {
         </div>
 
         {/* Infinite Feed */}
-        <InfiniteFeedContainer 
-          initialItems={items}
-          initialCursor={nextCursor}
-        />
+        <Suspense fallback={<ProblemsSkeleton />}>
+          <InfiniteFeedData userId={session.user.id} />
+        </Suspense>
       </div>
     </PageWithSidebars>
   );

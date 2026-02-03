@@ -41,8 +41,7 @@ function LoginForm() {
       } else if (result?.ok) {
         // Redirect to dashboard or callback URL
         const callbackUrl = searchParams.get('callbackUrl') || '/feed';
-        router.push(callbackUrl);
-        router.refresh();
+        router.replace(callbackUrl);
       } else {
         setError('Authentication failed. Please try again.');
       }

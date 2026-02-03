@@ -1,28 +1,26 @@
 "use client";
 
-import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
+import { getHomeStats, getRecentTestimonials } from "@/lib/actions/home";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Wrench, Users, Monitor, Cpu, ShieldCheck } from "lucide-react";
-import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
-import Testimonials from "@/components/home/Testimonials";
-import HeroSearchBar from "@/components/landing/HeroSearchBar";
-
-import Stepper, { Step } from "@/components/ui/Stepper";
+import { 
+  ArrowRight, 
+  CheckCircle, 
+  Wrench, 
+  Users, 
+  Cpu, 
+  ShieldCheck, 
+  Zap, 
+  Search,
+  MessageSquare,
+  Package
+} from "lucide-react";
 import DarkVeil from "@/components/ui/DarkVeil";
-
-// New Components
-import { TestimonialsCard, type TestimonialItem } from "@/components/ui/testimonials-card";
-import Carousel from "@/components/ui/Carousel";
-import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
-import TrueFocus from "@/components/ui/TrueFocus";
-import ShinyText from "@/components/ui/ShinyText";
-import VariableProximity from "@/components/ui/VariableProximity";
-import DecryptedText from "@/components/ui/DecryptedText";
-import InfiniteMenu from "@/components/ui/InfiniteMenu";
-import { FeatureCards } from "@/components/shop/sections";
+import { Input } from "@/components/ui/input";
+import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
+import Image from "next/image";
 
 // --- Types ---
 interface Stats {
@@ -41,26 +39,30 @@ interface Testimonial {
   };
 }
 
-interface FeaturedItem {
-    id: string;
-    title: string;
-    price: number;
-    images: { url: string }[];
-    seller: { name: string | null; image: string | null } | null;
-}
+// Animation variants
+const fadeInUp = {
+  initial: { opacity: 0, y: 30 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, ease: "easeOut" }
+};
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
 export default function Home() {
   const [stats, setStats] = useState<Stats>({ userCount: 0, solvedCount: 0, itemsCount: 0 });
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
-  const proximityContainerRef = React.useRef<HTMLElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const s = await getHomeStats();
         const t = await getRecentTestimonials();
-        const f = await getFeaturedMarketplaceItems();
         
         setStats(s);
         setTestimonials(t.map((item) => ({
@@ -72,7 +74,6 @@ export default function Home() {
               image: item.reviewer.image,
             },
         })));
-        setFeaturedItems(f);
       } catch (err) {
         console.error("Failed to fetch home data", err);
       }
@@ -80,24 +81,10 @@ export default function Home() {
     fetchData();
   }, []);
 
-  // Map featured items to testimonial format
-  const testimonialItems: TestimonialItem[] = featuredItems.length > 0 
-    ? featuredItems.map(item => ({
-        id: item.id,
-        image: item.images[0]?.url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop',
-        title: item.title,
-        description: `Featured item in our marketplace for ${item.price} DZD. Verified by our community.`
-    }))
-    : [
-        { id: 1, title: 'Professional Motherboards', description: 'Advanced diagnostics and precision repair for modern mainboards.', image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=1000&auto=format&fit=crop' },
-        { id: 2, title: 'Precision Workstations', description: 'Powerful computing solutions for industrial and creative professionals.', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop' },
-        { id: 3, title: 'Genuine Components', description: 'Sourced directly from manufacturers for guaranteed performance.', image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=1000&auto=format&fit=crop' },
-        { id: 4, title: 'Specialized Tools', description: 'Equip your laboratory with tools designed for electronics micro-soldering.', image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=1000&auto=format&fit=crop' },
-    ];
-
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden bg-background text-foreground transition-colors duration-300">
-      {/* --- DARK VEIL BACKGROUND --- */}
+      
+      {/* --- DARK VEIL BACKGROUND (Preserved from original) --- */}
       <div className="fixed inset-0 z-0 pointer-events-auto opacity-30 dark:opacity-100 transition-opacity duration-500" style={{ width: '100vw', height: '100vh' }}>
         <DarkVeil
           hueShift={0}
@@ -110,430 +97,384 @@ export default function Home() {
         />
       </div>
 
-      <div className="relative z-10 w-full flex flex-col gap-24 pb-24">
+      <div className="relative z-10 w-full flex flex-col">
         
-        {/* --- HERO SECTION --- */}
-        <section className="min-h-[90vh] flex flex-col items-center justify-center relative px-4">
-           {/* Simple spot glow behind text for readability */}
-           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-sky-500/20 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none -z-10" />
+        {/* ==================== HERO SECTION ==================== */}
+        <section className="min-h-screen flex flex-col items-center justify-center relative px-4 pt-20">
+          {/* Subtle glow effect behind text */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] bg-zinc-500/10 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none -z-10" />
 
-           <motion.div
-             initial={{ opacity: 0, y: 30 }}
-             animate={{ opacity: 1, y: 0 }}
-             transition={{ duration: 0.8, ease: "easeOut" }}
-             className="text-center max-w-5xl mx-auto flex flex-col items-center"
-           >
-               <h1 className="text-5xl md:text-8xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 dark:from-white dark:to-neutral-400 mb-6 tracking-tight drop-shadow-sm flex flex-col items-center gap-2">
-                  <span>The Heart of</span>
-                  <div className="text-primary drop-shadow-md">
-                    <TrueFocus 
-                      sentence="Algerian Electronics"
-                      manualMode={false}
-                      blurAmount={5}
-                      borderColor="#ef4444" 
-                      glowColor="rgba(239, 68, 68, 0.6)"
-                      animationDuration={0.5}
-                      pauseBetweenAnimations={1}
-                    />
-                  </div>
-               </h1>
-               
-                <p className="text-zinc-700 dark:text-zinc-200 max-w-2xl mx-auto mb-12 text-lg md:text-xl leading-relaxed font-medium drop-shadow-sm">
-                  Join the largest community of technicians. Repair devices, find rare parts, and grow your business with trusted experts. Proven by <strong>{stats.solvedCount}+</strong> solved cases.
-               </p>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="text-center max-w-5xl mx-auto flex flex-col items-center"
+          >
+            {/* Monochrome Badge */}
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-zinc-900/50 backdrop-blur-sm border border-zinc-200 dark:border-white/10 mb-8 shadow-sm"
+            >
+              <span className="w-2 h-2 bg-zinc-500 dark:bg-zinc-400 rounded-full animate-pulse"></span>
+              <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Now serving all 58 Wilayas</span>
+            </motion.div>
 
-               <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-20">
-                    <Button asChild size="lg" className="rounded-full h-14 px-10 text-lg bg-zinc-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 border-0 shadow-xl transition-all transform hover:-translate-y-1">
-                      <Link href="/register">
-                         Join the Community <ArrowRight className="ml-2 h-5 w-5" />
-                      </Link>
-                   </Button>
-                   
-                   <Button asChild variant="outline" size="lg" className="rounded-full h-14 px-10 text-lg border-zinc-300 dark:border-white/20 bg-white/80 dark:bg-black/20 backdrop-blur-md text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-all shadow-md">
-                      <Link href="/about">
-                         Learn More
-                      </Link>
-                   </Button>
-               </div>
+            {/* Main Headline */}
+            <h1 className="text-6xl md:text-8xl lg:text-9xl font-black bg-clip-text text-transparent bg-gradient-to-b from-zinc-900 to-zinc-600 dark:from-white dark:to-zinc-500 mb-6 tracking-tight drop-shadow-sm leading-tight">
+              Fix. Trade.<br />Connect.
+            </h1>
 
-               {/* Search Bar */}
-               <div className="mb-20">
-                  <HeroSearchBar />
-               </div>
+            {/* Subheadline */}
+            <p className="text-zinc-700 dark:text-zinc-300 max-w-2xl mx-auto mb-12 text-lg md:text-xl leading-relaxed font-medium drop-shadow-sm">
+              Algeria&apos;s premier platform for electronics repair. Get help from certified experts, find rare parts, grow your repair business.
+            </p>
 
-               {/* Stats Row */}
-               <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8 max-w-3xl mx-auto border-t border-zinc-200 dark:border-white/10 pt-8">
-                  <div className="text-center">
-                     <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumbers value={stats.userCount} />+
-                     </div>
-                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Active Members</div>
-                  </div>
-                  <div className="text-center sm:border-l sm:border-r border-zinc-200 dark:border-white/10">
-                     <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumbers value={stats.solvedCount} />+
-                     </div>
-                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Solutions</div>
-                  </div>
-                  <div className="text-center">
-                     <div className="text-4xl font-bold text-zinc-900 dark:text-white mb-1 flex justify-center items-center">
-                        <AnimatedNumbers value={stats.itemsCount} />+
-                     </div>
-                     <div className="text-sm text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium">Rare Parts</div>
-                  </div>
-               </div>
-           </motion.div>
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-20">
+              <Button asChild size="lg" className="rounded-full h-14 px-10 text-lg bg-zinc-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-zinc-200 border-0 shadow-xl transition-all transform hover:-translate-y-1">
+                <Link href="/register">
+                  Get Started <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+
+              <Button asChild variant="outline" size="lg" className="rounded-full h-14 px-10 text-lg border-zinc-300 dark:border-white/10 bg-white/80 dark:bg-zinc-900/30 backdrop-blur-md text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/5 transition-all shadow-md">
+                <Link href="#how-it-works">
+                  See How It Works
+                </Link>
+              </Button>
+            </div>
+
+            {/* Search Bar - Monochrome Styling */}
+            <div className="w-full max-w-2xl mb-20 px-4">
+              <div className="relative group">
+                <Input 
+                  type="text" 
+                  placeholder="Search problems, parts, or experts..."
+                  className="w-full h-14 pl-12 pr-4 rounded-full border border-zinc-300 dark:border-white/10 bg-white/80 dark:bg-zinc-900/40 backdrop-blur-md text-lg focus:ring-zinc-400 dark:focus:ring-zinc-600 transition-all shadow-lg"
+                />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
+              </div>
+            </div>
+
+            {/* Stats Row - Real Data Integration */}
+            <motion.div 
+              variants={staggerContainer}
+              initial="initial"
+              animate="animate"
+              className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12 max-w-4xl mx-auto border-t border-zinc-200 dark:border-white/10 pt-12 w-full"
+            >
+              <motion.div variants={fadeInUp} className="text-center">
+                <div className="text-4xl font-black text-zinc-900 dark:text-white mb-1">
+                  <AnimatedNumbers value={stats.userCount} />+
+                </div>
+                <div className="text-xs text-zinc-500 uppercase tracking-[0.2em] font-semibold">Active Users</div>
+              </motion.div>
+              <motion.div variants={fadeInUp} className="text-center md:border-l border-zinc-200 dark:border-white/10">
+                <div className="text-4xl font-black text-zinc-900 dark:text-white mb-1">
+                  <AnimatedNumbers value={stats.solvedCount} />+
+                </div>
+                <div className="text-xs text-zinc-500 uppercase tracking-[0.2em] font-semibold">Problems Solved</div>
+              </motion.div>
+              <motion.div variants={fadeInUp} className="text-center md:border-l border-zinc-200 dark:border-white/10">
+                <div className="text-4xl font-black text-zinc-900 dark:text-white mb-1">58</div>
+                <div className="text-xs text-zinc-500 uppercase tracking-[0.2em] font-semibold">Wilayas Covered</div>
+              </motion.div>
+              <motion.div variants={fadeInUp} className="text-center md:border-l border-zinc-200 dark:border-white/10">
+                <div className="text-4xl font-black text-zinc-900 dark:text-white mb-1">
+                  <AnimatedNumbers value={stats.itemsCount} />+
+                </div>
+                <div className="text-xs text-zinc-500 uppercase tracking-[0.2em] font-semibold">Parts Listed</div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </section>
 
-        {/* --- FEATURED SHOWCASE (TestimonialsCard) --- */}
-        <section className="w-full relative overflow-hidden px-4 py-20">
-             <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
-                 <div className="max-w-xl text-center md:text-left">
-                    <motion.h2 
-                       initial={{ opacity: 0, x: -20 }}
-                       whileInView={{ opacity: 1, x: 0 }}
-                       transition={{ duration: 0.4 }}
-                       className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white mb-6 uppercase tracking-tighter"
-                    >
-                       Community <br /> <span className="text-primary italic">Favorites</span>
-                    </motion.h2>
-                    <p className="text-zinc-600 dark:text-zinc-400 text-lg md:text-xl font-medium leading-relaxed mb-8">
-                       Discover the most verified components and specialized repair services trending in our community across Algeria.
-                    </p>
-                    <div className="flex flex-wrap gap-4 justify-center md:justify-start">
-                        <div className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-white/5 rounded-full text-sm font-bold text-zinc-600 dark:text-zinc-400">
-                           <CheckCircle className="w-4 h-4 text-primary" /> Verified Sellers
-                        </div>
-                        <div className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-white/5 rounded-full text-sm font-bold text-zinc-600 dark:text-zinc-400">
-                           <ShieldCheck className="w-4 h-4 text-primary" /> Escrow Protection
-                        </div>
-                    </div>
-                 </div>
-                 
-                 <div className="w-full md:w-auto">
-                    <TestimonialsCard 
-                        items={testimonialItems}
-                        width={600}
-                        autoPlay={true}
-                        autoPlayInterval={5000}
-                        className="p-0 shadow-none bg-transparent"
-                    />
-                 </div>
-             </div>
-        </section>
-
-        {/* --- CAROUSEL (Everything You Need) --- */}
-        <section className="px-4 py-20 bg-zinc-50/50 dark:bg-black/20">
-           <div className="max-w-7xl mx-auto mb-16 text-center">
-               <div className="flex justify-center mb-4">
-                 <ShinyText 
-                    text="Everything You Need" 
-                    disabled={false} 
-                    speed={3} 
-                    className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-600 to-fuchsia-500 dark:from-violet-400 dark:to-fuchsia-300 justify-center" 
-                  />
-               </div>
-               <p className="text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Explore the powerful ecosystem of SGMHA.</p>
-           </div>
-           
-           <div className="h-[400px] md:h-[600px]" style={{ position: 'relative' }}>
-               <InfiniteMenu 
-                  items={[
-                     {
-                      image: 'https://picsum.photos/id/1/600/600',
-                      link: '/consult',
-                      title: 'Consultations',
-                      description: 'Get video help from verified techs.'
-                    },
-                    {
-                       image: 'https://picsum.photos/id/20/600/600',
-                       link: '/marketplace',
-                       title: 'Marketplace',
-                       description: 'Securely buy & sell parts.'
-                    },
-                    {
-                       image: 'https://picsum.photos/id/2/600/600',
-                       link: '/schematics',
-                       title: 'Schematics',
-                       description: 'Thousands of technical diagrams.'
-                    },
-                    {
-                       image: 'https://picsum.photos/id/3/600/600',
-                       link: '/training',
-                       title: 'Training',
-                       description: 'Skill up with certified courses.'
-                    },
-                    {
-                       image: 'https://picsum.photos/id/4/600/600',
-                       link: '/tools',
-                       title: 'Pro Tools',
-                       description: 'Equip your lab with the best.'
-                    },
-                    {
-                        image: 'https://picsum.photos/id/5/600/600',
-                        link: '/diagnostics',
-                        title: 'Diagnostics',
-                        description: 'Advanced software tools.'
-                    },
-                    {
-                        image: 'https://picsum.photos/id/6/600/600',
-                        link: '/community',
-                        title: 'Community',
-                        description: 'Join the repair revolution.'
-                    },
-                    {
-                        image: 'https://picsum.photos/id/7/600/600',
-                        link: '/events',
-                        title: 'Events',
-                        description: 'Tech meetups and workshops.'
-                    },
-                    {
-                        image: 'https://picsum.photos/id/24/600/600',
-                        link: '/blog',
-                        title: 'Blog',
-                        description: 'Latest industry news & tips.'
-                    },
-                    {
-                         image: 'https://picsum.photos/id/201/600/600',
-                         link: '/support',
-                         title: 'Support',
-                         description: 'We are here to help you.'
-                    }
-                  ]}
-                  scale={1.1}
-               />
-           </div>
-        </section>
-
-        {/* --- SCROLL STACK (Why Choose Us) --- */}
-        {/* --- WHY CHOOSE US (Feature Cards) --- */}
-        <div className="relative z-10">
-           <FeatureCards 
-              title="Why Choose Us?"
-              subtitle="We provide the tools and community you need to succeed in the electronics repair industry."
-              columns={4}
-              features={[
-                {
-                  id: "1",
-                  title: "Trusted Community",
-                  description: "Join thousands of verified Algerian technicians who share their knowledge and expertise daily. You are never alone with a difficult repair.",
-                  icon: "Users"
-                },
-                {
-                  id: "2",
-                  title: "Verified Parts",
-                  description: "Stop worrying about fake components. Our marketplace uses strict verification and escrow payments to ensure you get exactly what you paid for.",
-                  icon: "Cpu"
-                },
-                {
-                  id: "3",
-                  title: "Professional Growth",
-                  description: "From novice to master—access thousands of schematics, training courses, and direct mentorship to level up your repair business.",
-                  icon: "Wrench"
-                },
-                {
-                  id: "4",
-                  title: "24/7 Support",
-                  description: "Our platform never sleeps. Post your problem anytime and get answers from experts across the country within minutes.",
-                  icon: "ShieldCheck"
-                }
-              ]}
-           />
-        </div>
-
-        {/* --- HOW IT WORKS (Enhanced) --- */}
-        <section className="px-4 py-24 relative overflow-hidden">
-           {/* Dynamic Background Glow */}
-           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[600px] bg-gradient-to-r from-neutral-900 via-black to-neutral-900 rounded-full blur-[100px] opacity-50 -z-10" />
-
-           <div className="max-w-7xl mx-auto">
-             <div className="text-center mb-20">
-                 <h2 className="text-4xl md:text-6xl font-black mb-6 uppercase tracking-tighter flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4">
-                    <DecryptedText 
-                      text="System" 
-                      animateOn="view" 
-                      speed={80} 
-                      maxIterations={15}
-                      sequential={true}
-                      className="text-zinc-900 dark:text-white"
-                      parentClassName="relative"
-                    />
-                    <DecryptedText 
-                      text="Workflow" 
-                      animateOn="view" 
-                      speed={80} 
-                      maxIterations={15}
-                      sequential={true}
-                      className="text-zinc-400 dark:text-zinc-400"
-                      parentClassName="relative"
-                    />
-                 </h2>
-                 <p className="text-zinc-600 dark:text-zinc-300 text-lg max-w-2xl mx-auto">
-                    Seamlessly connect with the hardware ecosystem in three executed phases.
-                 </p>
-             </div>
-
-             <Stepper
-                initialStep={1}
-                stepCircleContainerClassName="bg-white dark:bg-black border border-zinc-200 dark:border-white/20 shadow-lg dark:shadow-[0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-xl"
-                stepContainerClassName="border-b border-zinc-200 dark:border-white/10"
-                contentClassName="py-12"
-                footerClassName="pt-8"
-                backButtonText="PREV"
-                nextButtonText="NEXT"
-                completionContent={
-                  <div className="flex flex-col items-center justify-center py-8 space-y-6 text-center">
-                      <div className="relative">
-                         <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center animate-bounce">
-                            <ShieldCheck className="w-10 h-10 text-black fill-black" />
-                         </div>
-                         <div className="absolute inset-0 bg-white rounded-full animate-ping opacity-20" />
-                      </div>
-                      
-                      <div className="space-y-2">
-                         <h2 className="text-3xl font-black text-zinc-900 dark:text-white uppercase tracking-wider">System Online</h2>
-                         <p className="text-zinc-600 dark:text-zinc-300">All protocols verified. You are ready to join.</p>
-                      </div>
-
-                      <Button asChild size="lg" className="rounded-full h-12 px-8 bg-white text-black hover:bg-neutral-200 font-bold mt-4">
-                         <Link href="/register">Initialize Account</Link>
-                      </Button>
-                  </div>
-                }
+        {/* ==================== HOW IT WORKS ==================== */}
+        <section id="how-it-works" className="py-32 px-4 relative">
+          <div className="max-w-7xl mx-auto">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-24"
+            >
+              <span className="inline-block px-4 py-1.5 bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-full text-xs font-bold uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mb-4">The Protocol</span>
+              <h2 className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white mb-6">How It Works</h2>
+              <p className="text-lg text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">A seamless workflow for technical excellence and hardware sourcing.</p>
+            </motion.div>
+            
+            <div className="grid md:grid-cols-2 gap-16 lg:gap-32 mb-16">
+              {/* Problem Solving Flow - Monochrome Icons */}
+              <motion.div 
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="relative"
               >
-                <Step>
-                  <div className="flex flex-col items-center text-center space-y-8">
-                     {/* Magic Visual 1: Identity Card */}
-                     <motion.div 
-                        initial={{ rotateY: 90, opacity: 0 }}
-                        animate={{ rotateY: 0, opacity: 1 }}
-                        transition={{ duration: 0.8, type: "spring" }}
-                        className="relative w-64 h-40 bg-white/5 border border-white/10 rounded-xl overflow-hidden backdrop-blur-md flex flex-col p-4 shadow-2xl"
-                     >
-                        <div className="absolute top-0 left-0 w-full h-1 bg-white/40" />
-                        <div className="flex items-center gap-4 mb-4">
-                           <div className="w-12 h-12 bg-neutral-800 rounded-full animate-pulse" />
-                           <div className="space-y-2">
-                              <div className="w-32 h-2 bg-neutral-700 rounded" />
-                              <div className="w-20 h-2 bg-neutral-800 rounded" />
-                           </div>
-                        </div>
-                        <div className="mt-auto flex justify-between items-end">
-                            <div className="w-16 h-16 bg-white/10 rounded overflow-hidden relative">
-                               <motion.div 
-                                 animate={{ x: [0, 64, 0] }} 
-                                 transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-                                 className="absolute top-0 bottom-0 w-1 bg-white/50 blur-[2px]" 
-                               />
-                            </div>
-                            <div className="text-[10px] text-neutral-500 font-mono">ID: SGMHA-2026-X</div>
-                        </div>
-                     </motion.div>
-
-                     <div>
-                        <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Initialize Identity</h2>
-                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Register your secure technician profile. Verification ensures a trusted network of professionals.</p>
-                     </div>
+                <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mb-10 flex items-center gap-4">
+                  <div className="w-12 h-12 bg-zinc-900 dark:bg-white text-white dark:text-black rounded-2xl flex items-center justify-center shadow-lg">
+                    <Wrench className="h-6 w-6" />
                   </div>
-                </Step>
-                <Step>
-                  <div className="flex flex-col items-center text-center space-y-8">
-                      {/* Magic Visual 2: Schematic Scan */}
-                      <div className="relative w-48 h-48 bg-transparent border border-white/10 rounded-full flex items-center justify-center overflow-hidden">
-                           <div className="absolute inset-0 border-[4px] border-t-white/80 border-r-transparent border-b-white/20 border-l-transparent rounded-full animate-spin [animation-duration:3s]" />
-                           <div className="absolute inset-4 border-[2px] border-t-transparent border-r-white/50 border-b-transparent border-l-white/20 rounded-full animate-spin [animation-duration:2s] direction-reverse" />
-                           
-                           <motion.div 
-                              initial={{ scale: 0.8, opacity: 0 }}
-                              animate={{ scale: 1, opacity: 1 }}
-                              className="w-24 h-32 bg-white/5 border border-white/20 rounded flex flex-col p-2 space-y-2"
-                           >
-                              <div className="w-full h-1/2 bg-neutral-800/50 rounded" />
-                              <div className="w-full h-2 bg-neutral-800/50 rounded" />
-                              <div className="w-2/3 h-2 bg-neutral-800/50 rounded" />
-                           </motion.div>
-                           
-                           {/* Scanning Line */}
-                           <motion.div 
-                              animate={{ top: ["0%", "100%", "0%"] }}
-                              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                              className="absolute left-0 right-0 h-[2px] bg-white shadow-[0_0_10px_white] z-10"
-                           />
+                  Solve Technical Issues
+                </h3>
+                <div className="space-y-10 pl-2">
+                  {[
+                    { title: "Post Your Case", desc: "Submit diagrams and photos of the hardware fault." },
+                    { title: "AI/Expert Analysis", desc: "Receive verified solutions from specialized technicians." },
+                    { title: "Successful Repair", desc: "Implement the fix and verify system integrity." }
+                  ].map((step, idx) => (
+                    <div key={idx} className="flex gap-6 relative">
+                      <div className="flex-shrink-0 w-10 h-10 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/5 rounded-xl flex items-center justify-center shadow-sm">
+                        <span className="text-sm font-black text-zinc-800 dark:text-zinc-200">{idx + 1}</span>
                       </div>
-
-                     <div>
-                        <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Diagnose & Broadcast</h2>
-                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Submit your hardware fault. Our algorithms distribute your case to specialized experts instantly.</p>
-                     </div>
+                      <div className="pt-1">
+                        <h4 className="font-bold text-zinc-900 dark:text-white mb-1">{step.title}</h4>
+                        <p className="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">{step.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+              
+              {/* Marketplace Flow */}
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="relative"
+              >
+                <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mb-10 flex items-center gap-4">
+                  <div className="w-12 h-12 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-white/10 text-zinc-900 dark:text-white rounded-2xl flex items-center justify-center shadow-md">
+                    <Package className="h-6 w-6" />
                   </div>
-                </Step>
-                <Step>
-                   <div className="flex flex-col items-center text-center space-y-8">
-                       {/* Magic Visual 3: Solution Lock */}
-                       <div className="relative">
-                          <motion.div 
-                             initial={{ scale: 0 }}
-                             animate={{ scale: 1 }}
-                             transition={{ type: "spring", bounce: 0.5 }}
-                             className="w-32 h-32 bg-white text-black rounded-full flex items-center justify-center text-5xl shadow-[0_0_50px_rgba(255,255,255,0.3)]"
-                          >
-                             <motion.div
-                               initial={{ scale: 0, opacity: 0 }}
-                               animate={{ scale: 1, opacity: 1 }}
-                               transition={{ delay: 0.3 }}
-                             >
-                               <ShieldCheck size={48} strokeWidth={2.5} />
-                             </motion.div>
-                          </motion.div>
-                          <motion.div 
-                             animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-                             transition={{ repeat: Infinity, duration: 2 }}
-                             className="absolute inset-0 bg-white rounded-full -z-10"
-                          />
-                       </div>
-
-                     <div>
-                        <h2 className="text-3xl font-bold text-zinc-900 dark:text-white mb-2">Protocol Solved</h2>
-                        <p className="text-zinc-600 dark:text-zinc-300 max-w-md mx-auto">Receive verified schematics, part numbers, or expert guidance. Close the case.</p>
-                     </div>
-                  </div>
-                </Step>
-              </Stepper>
-           </div>
+                  Sourcing & Trade
+                </h3>
+                <div className="space-y-10 pl-2">
+                   {[
+                    { title: "Catalog Search", desc: "Locate hard-to-find chips, screens, and components." },
+                    { title: "Direct Contact", desc: "Negotiate directly with verified sellers in your Wilaya." },
+                    { title: "Secure Handover", desc: "Complete transactions with confidence through local pickup." }
+                  ].map((step, idx) => (
+                    <div key={idx} className="flex gap-6 relative">
+                      <div className="flex-shrink-0 w-10 h-10 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-white/5 rounded-xl flex items-center justify-center shadow-sm">
+                        <span className="text-sm font-black text-zinc-800 dark:text-zinc-200">{idx + 1}</span>
+                      </div>
+                      <div className="pt-1">
+                        <h4 className="font-bold text-zinc-900 dark:text-white mb-1">{step.title}</h4>
+                        <p className="text-zinc-500 dark:text-zinc-400 text-sm leading-relaxed">{step.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
         </section>
 
-        {/* --- TESTIMONIALS --- */}
-        <section className="px-4">
-           {testimonials.length > 0 && <Testimonials testimonials={testimonials} />}
+        {/* ==================== PROBLEM FORUM PREVIEW ==================== */}
+        <section className="py-32 px-4 bg-zinc-50/50 dark:bg-black/20">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-16 gap-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+              >
+                <span className="inline-block px-3 py-1 bg-zinc-900 dark:bg-white text-white dark:text-black rounded text-[10px] font-black uppercase tracking-[0.3em] mb-4">Forum</span>
+                <h2 className="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white">Active Feed</h2>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+              >
+                <Button asChild variant="outline" className="rounded-full border-zinc-300 dark:border-white/10 dark:bg-white/5">
+                  <Link href="/problems" className="inline-flex items-center gap-2 font-bold px-6">
+                    Enter Platform <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </motion.div>
+            </div>
+            
+            <motion.div 
+              variants={staggerContainer}
+              initial="initial"
+              whileInView="animate"
+              viewport={{ once: true }}
+              className="grid md:grid-cols-3 gap-8"
+            >
+              {[
+                { type: "Laptop", brand: "Dell", title: "Intermittent power cycling on XPS 15", expert: "Ahmed K.", solutions: 12 },
+                { type: "Phone", brand: "Samsung", title: "Touch responsiveness after screen change", expert: "Karim M.", solutions: 8 },
+                { type: "Console", brand: "Sony", title: "PS5 HDMI port physical damage repair", expert: "Sofiane T.", solutions: 15 }
+              ].map((prob, i) => (
+                <motion.div key={i} variants={fadeInUp} className="bg-white/50 dark:bg-white/5 backdrop-blur-md border border-zinc-200 dark:border-white/10 rounded-2xl p-8 hover:border-zinc-400 dark:hover:border-white/30 transition-all cursor-pointer group shadow-sm">
+                  <div className="flex items-center gap-3 mb-6">
+                    <span className="px-3 py-1 bg-zinc-900 dark:bg-zinc-200 text-white dark:text-zinc-900 rounded text-[10px] font-bold uppercase">{prob.type}</span>
+                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">{prob.brand}</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-4 group-hover:underline underline-offset-4 decoration-zinc-400">
+                    {prob.title}
+                  </h3>
+                  <div className="flex items-center justify-between pt-6 border-t border-zinc-200 dark:border-white/5 mt-auto">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-[10px] font-black shadow-inner">
+                        {prob.expert.split(' ').map(n=>n[0]).join('')}
+                      </div>
+                      <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{prob.expert}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-tighter">
+                      <MessageSquare className="h-3 w-3" /> {prob.solutions} Solutions
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
         </section>
 
-        {/* --- CTA --- */}
-        <section className="px-4 py-20 text-center relative overflow-hidden" ref={proximityContainerRef} style={{position: 'relative'}}>
-             {/* Glow effect */}
-             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none -z-10" />
-             
-              <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-                  <h2 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-500 tracking-tight" style={{ lineHeight: '1.2', paddingBottom: '0.1em' /* Prevent clipping */ }}>
-                    <VariableProximity
-                      label={'Ready to Fix It?'}
-                      className={'variable-proximity-demo cursor-default'}
-                      fromFontVariationSettings="'wght' 400, 'opsz' 9"
-                      toFontVariationSettings="'wght' 900, 'opsz' 40"
-                      containerRef={proximityContainerRef}
-                      radius={150}
-                      falloff='linear'
-                      style={{ display: 'inline-block' }}
-                    />
-                  </h2>
-                  <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">
-                    Join the fastest growing electronics community in Algeria today. It&apos;s free and always will be for technicians.
-                 </p>
-                 <Link href="/register">
-                    <Button size="lg" className="rounded-full h-16 px-12 text-lg font-bold bg-zinc-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 shadow-xl">
-                       Get Started Now
-                    </Button>
-                 </Link>
-             </div>
+        {/* ==================== EXPERT ADVANTAGE ==================== */}
+        <section className="py-32 px-4 relative overflow-hidden">
+            <div className="max-w-7xl mx-auto relative z-10">
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="text-center mb-24"
+                >
+                    <h2 className="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white mb-6">The Expert Advantage</h2>
+                    <p className="text-lg text-zinc-500 max-w-2xl mx-auto font-medium">Why thousands of Algerian professionals trust PassToFix with their livelihood.</p>
+                </motion.div>
+                
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    {[
+                        { icon: Users, title: "Verified Network", desc: "Connect with the most elite technicians in the country." },
+                        { icon: ShieldCheck, title: "Fraud Protection", desc: "No more fake parts. We verify every listing for quality." },
+                        { icon: Zap, title: "Instant Support", desc: "Get technical answers in minutes, not days." },
+                        { icon: Cpu, title: "Hard-to-find Inventory", desc: "Exclusive access to the largest component dump." }
+                    ].map((feat, i) => (
+                        <motion.div key={i} variants={fadeInUp} initial="initial" whileInView="animate" viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="group p-10 bg-zinc-100/50 dark:bg-zinc-900/30 border border-zinc-200 dark:border-white/5 rounded-[2.5rem] hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all">
+                            <div className="w-14 h-14 bg-zinc-900 dark:bg-white text-white dark:text-black rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform shadow-xl">
+                                <feat.icon className="h-7 w-7" />
+                            </div>
+                            <h3 className="text-xl font-bold mb-4">{feat.title}</h3>
+                            <p className="text-sm text-zinc-500 leading-relaxed font-medium">{feat.desc}</p>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ==================== PRICING ==================== */}
+        <section className="py-40 px-4 bg-zinc-900 dark:bg-black text-white rounded-[4rem] mx-4 relative overflow-hidden">
+            <div className="max-w-7xl mx-auto relative z-10">
+                <div className="text-center mb-24">
+                    <span className="text-xs font-black tracking-[0.4em] uppercase text-zinc-500 mb-6 block">Tier Structure</span>
+                    <h2 className="text-4xl md:text-7xl font-black mb-6">Scale Your Operations</h2>
+                    <p className="text-xl text-zinc-400 max-w-2xl mx-auto font-medium">Professional infrastructure for modern technical departments.</p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+                    {[
+                        { name: "Free", price: "0", features: ["Unlimited Consultations", "Basic Profile", "Community Support"] },
+                        { name: "Pro", price: "1,500", popular: true, features: ["Verified Expert Badge", "Unlimited Listings", "Priority Search Boost", "Sales Analytics"] },
+                        { name: "Business", price: "3,500", features: ["Custom Storefront", "Inventory Management", "Bulk Upload Tools", "Dedicated Manager"] }
+                    ].map((plan, i) => (
+                        <motion.div 
+                            key={i} 
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: i * 0.1 }}
+                            className={`p-10 rounded-[3rem] border ${plan.popular ? 'bg-white text-black border-white' : 'bg-zinc-900/50 text-white border-white/10'} flex flex-col`}
+                        >
+                            <div className="mb-10">
+                                <h3 className={`text-xl font-black mb-2 uppercase tracking-widest ${plan.popular ? 'text-black' : 'text-zinc-400'}`}>{plan.name}</h3>
+                                <div className="flex items-end gap-1">
+                                    <span className="text-5xl font-black">{plan.price} DA</span>
+                                    <span className={`mb-1 text-sm font-bold ${plan.popular ? 'text-zinc-600' : 'text-zinc-500'}`}>/MO</span>
+                                </div>
+                            </div>
+                            <ul className="space-y-5 mb-12 flex-grow">
+                                {plan.features.map((f, idx) => (
+                                    <li key={idx} className="flex items-center gap-3 text-sm font-bold opacity-80">
+                                        <CheckCircle className={`h-4 w-4 ${plan.popular ? 'text-zinc-900' : 'text-zinc-400'}`} /> {f}
+                                    </li>
+                                ))}
+                            </ul>
+                            <Button asChild size="lg" className={`w-full h-14 rounded-2xl font-black shadow-xl ${plan.popular ? 'bg-black text-white hover:bg-zinc-800' : 'bg-white text-black hover:bg-zinc-200'}`}>
+                                <Link href="/register">Initialize {plan.name}</Link>
+                            </Button>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* ==================== TESTIMONIALS ==================== */}
+        {testimonials.length > 0 && (
+            <section className="py-40 px-4">
+                 <div className="max-w-7xl mx-auto text-center mb-24">
+                    <h2 className="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white mb-6 uppercase tracking-tighter italic">Trusted by <br /><span className="text-zinc-400">Professionals</span></h2>
+                </div>
+                <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    {testimonials.slice(0, 3).map((item) => (
+                        <div key={item.id} className="bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/5 p-10 rounded-[2.5rem] shadow-sm italic font-medium leading-relaxed group hover:scale-[1.02] transition-transform">
+                            &quot;{item.content}&quot;
+                            <div className="mt-8 flex items-center gap-4 not-italic">
+                                <div className="w-12 h-12 relative bg-zinc-200 dark:bg-zinc-800 rounded-full flex items-center justify-center font-black overflow-hidden">
+                                    {item.reviewer.image ? (
+                                        <Image 
+                                            src={item.reviewer.image} 
+                                            alt={item.reviewer.name} 
+                                            fill
+                                            className="object-cover" 
+                                        />
+                                    ) : (
+                                        item.reviewer.name[0]
+                                    )}
+                                </div>
+                                <div>
+                                    <div className="font-black text-sm">{item.reviewer.name}</div>
+                                    <div className="text-[10px] uppercase font-bold text-zinc-400 tracking-widest">{item.reviewer.role}</div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </section>
+        )}
+
+        {/* ==================== FINAL CTA ==================== */}
+        <section className="py-40 px-4 relative overflow-hidden bg-white dark:bg-black transition-colors">
+            <div className="max-w-4xl mx-auto text-center relative z-10">
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                >
+                    <h2 className="text-6xl md:text-8xl lg:text-9xl font-black text-zinc-900 dark:text-white mb-10 tracking-tighter leading-[0.9]">
+                        Ready to<br />Join?
+                    </h2>
+                    <p className="text-xl text-zinc-500 dark:text-zinc-400 mb-16 max-w-xl mx-auto font-bold uppercase tracking-[0.2em]">
+                        Algeria&apos;s digital infrastructure for hardware repair.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                        <Button asChild size="lg" className="rounded-full h-20 px-16 text-xl font-black bg-zinc-900 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-zinc-200 shadow-2xl transition-all hover:scale-105">
+                            <Link href="/register">JOIN NOW</Link>
+                        </Button>
+                        <Button asChild variant="outline" size="lg" className="rounded-full h-20 px-16 text-xl font-black border-zinc-300 dark:border-white/10 dark:bg-white/5 transition-all hover:scale-105">
+                            <Link href="/login">LOG IN</Link>
+                        </Button>
+                    </div>
+                </motion.div>
+            </div>
+            
+            <div className="absolute left-[-5%] bottom-[-5%] text-[20rem] font-black text-zinc-100 dark:text-zinc-900/10 pointer-events-none select-none z-0">
+                PASS
+            </div>
         </section>
 
       </div>

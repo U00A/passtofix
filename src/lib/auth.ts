@@ -59,6 +59,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             name: user.name,
             image: user.image,
+            role: user.role,
+            isExpert: user.isExpert,
+            onboardingCompleted: user.onboardingCompleted,
+            subscriptionTier: user.subscriptionTier,
           };
         } catch (error) {
           console.error("Auth error:", error);
@@ -73,28 +77,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Initial sign in
       if (user) {
         token.id = user.id;
-        
-        // Fetch full user data from database
-        try {
-          const dbUser = await prisma.user.findUnique({
-            where: { id: user.id },
-            select: {
-              id: true,
-              role: true,
-              isExpert: true,
-              onboardingCompleted: true,
-              subscriptionTier: true,
-            },
-          });
-          
-          if (dbUser) {
-            token.role = dbUser.role;
-            token.isExpert = dbUser.isExpert;
-            token.onboardingCompleted = dbUser.onboardingCompleted;
-          }
-        } catch (error) {
-          console.error("Error fetching user data in JWT callback:", error);
-        }
+        token.role = user.role;
+        token.isExpert = user.isExpert;
+        token.onboardingCompleted = user.onboardingCompleted;
+        token.subscriptionTier = user.subscriptionTier;
       }
       
       // Handle token updates
@@ -141,11 +127,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user && token) {
         session.user.id = token.id as string;
-        (session.user as any).role = token.role;
-        (session.user as any).isExpert = token.isExpert;
-        (session.user as any).onboardingCompleted = token.onboardingCompleted;
-        (session.user as any).onboardingCompleted = token.onboardingCompleted;
-        (session.user as any).subscriptionTier = token.subscriptionTier;
+        session.user.role = token.role;
+        session.user.isExpert = token.isExpert;
+        session.user.onboardingCompleted = token.onboardingCompleted;
+        session.user.subscriptionTier = token.subscriptionTier;
         if (token.picture) session.user.image = token.picture;
         if (token.name) session.user.name = token.name;
       }

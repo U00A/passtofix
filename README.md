@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PassToFix 🛠️
 
-## Getting Started
+**PassToFix** is Algeria's premier digital infrastructure for electronics repair. It connects skilled technicians, hardware enthusiasts, and component suppliers at the wilaya level, fostering a circular economy for hardware.
 
-First, run the development server:
+![License](https://img.shields.io/badge/license-MIT-black.svg)
+![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)
+![Prisma](https://img.shields.io/badge/Prisma-7-black.svg)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-black.svg)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🌟 Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 👨‍🔧 Expert Protocol
+- **Verified Technician Badges**: High-trust ecosystem for professional repair shops.
+- **Advanced Diagnostic Feed**: Post complex technical cases and get solutions from specialized experts.
+- **AI-Enhanced Feed Algorithm**: Personalized content based on your technical specialty and location.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 📦 Marketplace Hierarchy
+- **Hard-to-find Inventory**: Algeria's largest dump for rare chips, screens, and salvaged components.
+- **Wilaya-Level Trading**: Filter parts and experts by your specific location (58 Wilayas covered).
+- **Direct Sourcing**: Secure direct communication between buyers and sellers.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### ⚡ Technical Excellence
+- **Monochrome Design System**: High-performance, minimalist UI optimized for clarity and speed.
+- **Optimized Performance**: Progressive rendering using Next.js Suspense and optimized asset loading.
+- **Secure Authentication**: Robust session management via NextAuth.js.
 
-## Learn More
+## 🚀 Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Frontend**: Next.js 15 (App Router), React, Tailwind CSS, Framer Motion
+- **Backend**: Next.js Server Actions, Prisma ORM
+- **Database**: PostgreSQL
+- **Auth**: NextAuth.js
+- **Styling**: Shadcn UI + Custom Monochrome Design System
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🛠️ Getting Started
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Prerequisites
+- Node.js 20+ 
+- PostgreSQL database
+- Environment variables configured (see `env.example.md`)
 
-## Deploy on Vercel
+### Installation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/SGMHA.git
+   cd passtofix
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Database Setup**:
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+
+4. **Run Development Server**:
+   ```bash
+   npm run dev
+   ```
+
+## 📈 Current Roadmap
+- [x] High-conversion monochrome landing page
+- [x] Optimized feed performance with Suspense
+- [x] Enhanced expert verification workflow
+- [ ] Wallet integration for secure transactions
+- [ ] Mobile app for on-the-go diagnostics
+
+## 📄 License
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+*Built with ❤️ for the Algerian Hardware Community.*
