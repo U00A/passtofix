@@ -124,7 +124,7 @@ export default function MobileNav() {
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 pb-safe">
         <div className="mx-4 mb-4">
           <div className="h-[72px] bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl border border-zinc-200/50 dark:border-white/10 rounded-[28px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex items-center justify-around px-3">
-            {navItems.map((item, index) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               
               // Post button (center, elevated)
