@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { createChargilyCheckout } from '@/lib/chargily';
 import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -111,8 +112,22 @@ export async function POST(req: NextRequest) {
       return newSubscription;
     });
 
-    // TODO: Create Chargily Pay checkout session
-    // const checkoutUrl = await createChargilyCheckout(subscription.id, amount);
+    // Create Chargily Pay checkout session
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const checkoutData = await createChargilyCheckout({
+      amount: amount / 100, // Convert cents to DZD
+      currency: 'DZD',
+      successUrl: `${baseUrl}/subscription/success?id=${subscription.id}`,
+      failureUrl: `${baseUrl}/subscription/failed?id=${subscription.id}`,
+      metadata: {
+        subscription_id: subscription.id,
+        user_id: userId,
+        tier,
+        billing_cycle: billingCycle,
+      },
+    });
+
+    const checkoutUrl = checkoutData.checkout_url;
 
     return NextResponse.json({
       success: true,
@@ -122,7 +137,7 @@ export async function POST(req: NextRequest) {
         amount: amount / 100, // Convert to DA
         billingCycle: subscription.billingCycle,
         currentPeriodEnd: subscription.currentPeriodEnd,
-        // checkoutUrl, // Uncomment when Chargily integration is ready
+        checkoutUrl,
       }
     }, { status: 201 });
 
