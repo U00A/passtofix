@@ -3,7 +3,6 @@
 import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import NextImage from "next/image";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Wrench, Users, Monitor, Cpu, ShieldCheck } from "lucide-react";
@@ -15,7 +14,7 @@ import Stepper, { Step } from "@/components/ui/Stepper";
 import DarkVeil from "@/components/ui/DarkVeil";
 
 // New Components
-import Stack from "@/components/ui/Stack";
+import { TestimonialsCard, type TestimonialItem } from "@/components/ui/testimonials-card";
 import Carousel from "@/components/ui/Carousel";
 import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
 import TrueFocus from "@/components/ui/TrueFocus";
@@ -81,20 +80,20 @@ export default function Home() {
     fetchData();
   }, []);
 
-  // Map featured items to gallery format
-  const galleryItems = featuredItems.map(item => ({
-      image: item.images[0]?.url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop',
-      text: item.title
-  }));
-
-  // Fallback gallery items if none
-  const defaultGalleryItems = [
-      { image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Motherboards' },
-      { image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Workstations' },
-      { image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Components' },
-      { image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Tools' },
-      { image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd90f9?q=80&w=1000&auto=format&fit=crop&grayscale', text: 'Schematics' },
-  ];
+  // Map featured items to testimonial format
+  const testimonialItems: TestimonialItem[] = featuredItems.length > 0 
+    ? featuredItems.map(item => ({
+        id: item.id,
+        image: item.images[0]?.url || 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1000&auto=format&fit=crop',
+        title: item.title,
+        description: `Featured item in our marketplace for ${item.price} DZD. Verified by our community.`
+    }))
+    : [
+        { id: 1, title: 'Professional Motherboards', description: 'Advanced diagnostics and precision repair for modern mainboards.', image: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?q=80&w=1000&auto=format&fit=crop' },
+        { id: 2, title: 'Precision Workstations', description: 'Powerful computing solutions for industrial and creative professionals.', image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop' },
+        { id: 3, title: 'Genuine Components', description: 'Sourced directly from manufacturers for guaranteed performance.', image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=1000&auto=format&fit=crop' },
+        { id: 4, title: 'Specialized Tools', description: 'Equip your laboratory with tools designed for electronics micro-soldering.', image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?q=80&w=1000&auto=format&fit=crop' },
+    ];
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden bg-background text-foreground transition-colors duration-300">
@@ -186,46 +185,38 @@ export default function Home() {
            </motion.div>
         </section>
 
-        {/* --- VISUAL SHOWCASE (Responsive & Fast) --- */}
-        <section className="w-full h-[400px] md:h-[600px] relative overflow-hidden px-4">
-             <div className="absolute top-10 left-0 w-full flex justify-center z-20">
-                 <div className="text-center">
+        {/* --- FEATURED SHOWCASE (TestimonialsCard) --- */}
+        <section className="w-full relative overflow-hidden px-4 py-20">
+             <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
+                 <div className="max-w-xl text-center md:text-left">
                     <motion.h2 
-                       initial={{ opacity: 0, scale: 0.95 }}
-                       whileInView={{ opacity: 1, scale: 1 }}
-                       transition={{ duration: 0.2 }}
-                       className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-white mb-2 uppercase tracking-tighter"
+                       initial={{ opacity: 0, x: -20 }}
+                       whileInView={{ opacity: 1, x: 0 }}
+                       transition={{ duration: 0.4 }}
+                       className="text-4xl md:text-6xl font-black text-zinc-900 dark:text-white mb-6 uppercase tracking-tighter"
                     >
-                       Visual Showcase
+                       Community <br /> <span className="text-primary italic">Favorites</span>
                     </motion.h2>
-                    <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm md:text-lg font-medium">Explore popular components and repairs</p>
+                    <p className="text-zinc-600 dark:text-zinc-400 text-lg md:text-xl font-medium leading-relaxed mb-8">
+                       Discover the most verified components and specialized repair services trending in our community across Algeria.
+                    </p>
+                    <div className="flex flex-wrap gap-4 justify-center md:justify-start">
+                        <div className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-white/5 rounded-full text-sm font-bold text-zinc-600 dark:text-zinc-400">
+                           <CheckCircle className="w-4 h-4 text-primary" /> Verified Sellers
+                        </div>
+                        <div className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-white/5 rounded-full text-sm font-bold text-zinc-600 dark:text-zinc-400">
+                           <ShieldCheck className="w-4 h-4 text-primary" /> Escrow Protection
+                        </div>
+                    </div>
                  </div>
-             </div>
-             <div className="flex items-center justify-center h-full">
-                 <div className="w-[300px] h-[300px] md:w-[450px] md:h-[450px] mt-24">
-                     <Stack
-                        key={galleryItems.length}
-                        randomRotation={true}
-                        sensitivity={100} // More responsive drag
-                        sendToBackOnClick={true}
-                        animationConfig={{ stiffness: 400, damping: 30 }} // Snappier springs
-                        cards={(galleryItems.length > 0 ? galleryItems : defaultGalleryItems).map((item, i) => (
-                          <div key={i} className="relative w-full h-full group touch-none select-none">
-                            <NextImage 
-                                src={item.image} 
-                                alt={item.text} 
-                                fill
-                                className="object-cover rounded-2xl" 
-                                draggable={false}
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10">
-                                <span className="text-white font-bold text-lg">{item.text}</span>
-                            </div>
-                          </div>
-                        ))}
-                        autoplay={true}
-                        autoplayDelay={3000}
-                        pauseOnHover={true}
+                 
+                 <div className="w-full md:w-auto">
+                    <TestimonialsCard 
+                        items={testimonialItems}
+                        width={600}
+                        autoPlay={true}
+                        autoPlayInterval={5000}
+                        className="p-0 shadow-none bg-transparent"
                     />
                  </div>
              </div>
