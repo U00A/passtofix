@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
+import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,10 +9,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // This is a stub for file upload. In a real app, we would process multipart/form-data
-    // and upload to Cloudinary/S3, then return the URL.
-    
-    // For now, checks if we have FormData
     const formData = await req.formData();
     const file = formData.get('file') as File;
 
@@ -20,22 +16,50 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
     }
 
-    // MOCK UPLOAD - In production, replace with Cloudinary upload
-    // For local dev without keys, we could return a fake URL or fail gracefully
-    // Let's check environment vars just in case
-    
-    if (!process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME) {
+    // Check for Cloudinary credentials
+    if (!process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
+        !process.env.CLOUDINARY_API_KEY ||
+        !process.env.CLOUDINARY_API_SECRET) {
+       console.warn('Cloudinary credentials missing, using mock upload');
        return NextResponse.json({ 
          url: 'https://via.placeholder.com/300?text=Uploaded+File+Mock', 
          type: 'image' 
        });
     }
 
-    // TODO: Implement actual Cloudinary upload here
-    
+    // Configure Cloudinary
+    cloudinary.config({
+      cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+    });
+
+    // Convert file to buffer
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    // Upload to Cloudinary
+    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        {
+          folder: 'passtofix/chat',
+          resource_type: 'auto',
+        },
+        (error, result) => {
+          if (error || !result) {
+            reject(error || new Error('Upload failed'));
+          } else {
+            resolve(result);
+          }
+        }
+      );
+      uploadStream.end(buffer);
+    });
+
     return NextResponse.json({ 
-      error: 'Upload service not configured (Cloudinary missing)' 
-    }, { status: 501 });
+      url: result.secure_url,
+      type: result.resource_type === 'image' ? 'image' : 'file'
+    });
 
   } catch (error) {
     console.error('Error uploading file:', error);
