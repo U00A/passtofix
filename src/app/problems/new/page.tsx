@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import FileUpload from '@/components/ui/FileUpload';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import { 
   AlertCircle, CheckCircle2, HelpCircle,
   Smartphone, Laptop, Home, Gamepad2, Zap, Wrench, Headphones, Package, type LucideIcon
@@ -242,7 +243,9 @@ export default function NewProblemPage() {
   if (!session) return null;
 
   return (
-    <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1200px] animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <>
+      <MobilePageHeader title="New Post" fallbackHref="/problems" />
+      <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1200px] animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -465,6 +468,7 @@ export default function NewProblemPage() {
       </div>
       )}
     </div>
+    </>
   );
 }
 

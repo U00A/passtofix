@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import ExpertsClient from '@/components/expert/ExpertsClient';
 import Link from 'next/link';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 // Helper to get experts directly (Server Component pattern)
 async function getExpertsData() {
@@ -82,7 +83,9 @@ export default async function ExpertsPage() {
   });
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <>
+      <MobilePageHeader title="Experts" />
+      <div className="container mx-auto px-4 py-12">
       {/* Header */}
       <div className="mb-12 text-center">
         <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60 mb-4">
@@ -113,5 +116,6 @@ export default async function ExpertsPage() {
         categories={categories}
       />
     </div>
+    </>
   );
 }

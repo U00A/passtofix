@@ -8,6 +8,7 @@ import { User, Lock, Bell, Shield, Camera, Mail, Phone, MapPin, AtSign } from 'l
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface UserProfile {
   id: string;
@@ -246,7 +247,9 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 lg:px-8 py-12 max-w-6xl text-zinc-900 dark:text-zinc-50">
+    <>
+      <MobilePageHeader title="Settings" />
+      <div className="container mx-auto px-4 lg:px-8 py-12 max-w-6xl text-zinc-900 dark:text-zinc-50">
       <div className="mb-10">
         <h1 className="text-3xl font-bold mb-2 tracking-tight">Settings</h1>
         <p className="text-muted-foreground">Manage your account settings and preferences.</p>
@@ -682,5 +685,6 @@ export default function SettingsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

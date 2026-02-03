@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 
 interface UserProfile {
@@ -84,7 +85,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-[900px]">
+    <>
+      <MobilePageHeader fallbackHref="/" />
+      <div className="container mx-auto px-4 py-8 max-w-[900px]">
       {/* Profile Header */}
       <div className="bg-card border border-border rounded-xl overflow-hidden mb-6">
         <div className="h-[150px] bg-gradient-to-br from-primary-500 to-primary-700 relative">
@@ -220,5 +223,6 @@ export default function ProfilePage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import prisma from '@/lib/prisma';
-
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import ProblemDetailClient from './ProblemDetailClient';
 
 interface PageProps {
@@ -87,7 +87,9 @@ export default async function ProblemDetailPage({ params }: PageProps) {
   }, 0);
 
   return (
-    <div className="max-w-[1400px] mx-auto p-4 lg:p-8">
+    <>
+      <MobilePageHeader fallbackHref="/problems" />
+      <div className="max-w-[1400px] mx-auto p-4 lg:p-8">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -211,5 +213,6 @@ export default async function ProblemDetailPage({ params }: PageProps) {
         </aside>
       </div>
     </div>
+    </>
   );
 }

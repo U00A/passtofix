@@ -4,6 +4,7 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import Header from "@/components/layout/Header";
 import { prisma } from "@/lib/prisma";
 import { ProfileTradeStats } from "@/components/ProfileTradeStats";
+import MobilePageHeader from "@/components/layout/MobilePageHeader";
 
 export default async function ProfilePage() {
   const session = await auth();
@@ -37,7 +38,9 @@ export default async function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <>
+      <MobilePageHeader title="Profile" />
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Header />
       
       <main className="pb-12">
@@ -66,6 +69,7 @@ export default async function ProfilePage() {
         </div>
       </main>
     </div>
+    </>
   );
 }
 

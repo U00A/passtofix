@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import BookConsultationButton from '@/components/expert/BookConsultationButton';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface ExpertProfilePageProps {
   params: { id: string };
@@ -99,7 +100,9 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const accountAgeMonths = Math.floor((now.getTime() - expert.createdAt.getTime()) / (1000 * 60 * 60 * 24 * 30));
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-6xl">
+    <>
+      <MobilePageHeader fallbackHref="/experts" />
+      <div className="container mx-auto px-4 py-12 max-w-6xl">
       {/* Header */}
       <div className="bg-card border border-border rounded-xl overflow-hidden mb-8">
         {/* Cover */}
@@ -305,5 +308,6 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         </div>
       </div>
     </div>
+    </>
   );
 }

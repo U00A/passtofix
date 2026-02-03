@@ -1,5 +1,5 @@
 import Link from 'next/link';
-
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import NewListingForm from './NewListingForm';
 import prisma from '@/lib/prisma';
 import { auth } from '@/lib/auth';
@@ -40,7 +40,9 @@ export default async function NewListingPage() {
   ]);
 
   return (
-    <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1200px] animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <>
+      <MobilePageHeader title="New Listing" fallbackHref="/marketplace" />
+      <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1200px] animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
         <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -90,5 +92,6 @@ export default async function NewListingPage() {
         <NewListingForm categories={categories} wilayas={wilayas} />
       )}
     </div>
+    </>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from '@/lib/actions/feed-sidebar';
 import { Suspense } from 'react';
 import { ProblemsSkeleton } from '@/components/ui/Skeletons';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 // --- Data Fetching Components ---
 
@@ -87,7 +88,9 @@ export default async function FeedPage() {
   }
 
   return (
-    <PageWithSidebars
+    <>
+      <MobilePageHeader title="Feed" />
+      <PageWithSidebars
       leftSidebar={
         <Suspense fallback={<SidebarSkeleton />}>
           <FeedSidebarData />
@@ -128,5 +131,6 @@ export default async function FeedPage() {
         </Suspense>
       </div>
     </PageWithSidebars>
+    </>
   );
 }

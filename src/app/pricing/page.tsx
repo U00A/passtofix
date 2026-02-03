@@ -1,6 +1,7 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import PricingPageClient from '@/components/pricing/PricingPageClient';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 export default async function PricingPage() {
   const session = await auth();
@@ -16,7 +17,9 @@ export default async function PricingPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-16">
+    <>
+      <MobilePageHeader title="Pricing" />
+      <div className="container mx-auto px-4 py-16">
       {/* Header */}
       <div className="text-center mb-16">
         <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60 mb-4">
@@ -46,5 +49,6 @@ export default async function PricingPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

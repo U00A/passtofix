@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import ChatList from '@/components/chat/ChatList';
 import ChatWindow from '@/components/chat/ChatWindow';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface ChatPageProps {
   params: Promise<{ id: string }>;
@@ -113,22 +114,25 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   }));
 
   return (
-    <div className="container mx-auto max-w-6xl h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] py-6 px-4 md:px-6">
-      <div className="grid md:grid-cols-3 h-full bg-card border border-border rounded-xl overflow-hidden shadow-lg">
-        {/* Thread List - hidden on mobile when chat open */}
-        <div className="hidden md:block md:col-span-1 h-full border-r border-border">
-          <ChatList threads={transformedThreads} />
-        </div>
-        
-        {/* Chat Window */}
-        <div className="col-span-1 md:col-span-2 h-full">
-          <ChatWindow 
-            threadId={threadId}
-            recipient={recipient}
-            initialMessages={formattedMessages}
-          />
+    <>
+      <MobilePageHeader fallbackHref="/chat" />
+      <div className="container mx-auto max-w-6xl h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] py-6 px-4 md:px-6">
+        <div className="grid md:grid-cols-3 h-full bg-card border border-border rounded-xl overflow-hidden shadow-lg">
+          {/* Thread List - hidden on mobile when chat open */}
+          <div className="hidden md:block md:col-span-1 h-full border-r border-border">
+            <ChatList threads={transformedThreads} />
+          </div>
+          
+          {/* Chat Window */}
+          <div className="col-span-1 md:col-span-2 h-full">
+            <ChatWindow 
+              threadId={threadId}
+              recipient={recipient}
+              initialMessages={formattedMessages}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 
 interface Listing {
@@ -59,7 +60,9 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-[1000px]">
+    <>
+      <MobilePageHeader title="My Listings" fallbackHref="/marketplace" />
+      <div className="container mx-auto px-4 py-8 max-w-[1000px]">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold mb-1">My Listings</h1>
@@ -137,5 +140,6 @@ export default function MyListingsPage() {
         </div>
       )}
     </div>
+    </>
   );
 }
