@@ -289,7 +289,8 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                    <button className="hover:text-green-500 transition-colors">Mark Solution</button>
                  )}
 
-                 <div className="ml-auto">
+                 {session?.user?.id === comment.author.id && (
+                   <div className="ml-auto">
                       <Dropdown>
                           <DropdownTrigger>
                               <Button
@@ -302,34 +303,29 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                               </Button>
                           </DropdownTrigger>
                           <DropdownMenu aria-label="Comment actions">
-                              {session?.user?.id === comment.author.id ? (
-                                  <DropdownItem
-                                     key="edit"
-                                     startContent={<Edit2 size={14} />}
-                                     onPress={() => {
-                                         setEditingCommentId(comment.id);
-                                         setEditText(comment.content);
-                                     }}
-                                  >
-                                     Edit
-                                  </DropdownItem>
-                              ) : (
-                                 <DropdownItem key="report" className="hidden">Report</DropdownItem>
-                              )}
-                               {session?.user?.id === comment.author.id ? (
-                                  <DropdownItem
-                                     key="delete"
-                                     className="text-danger"
-                                     color="danger"
-                                     startContent={<Trash2 size={14} />}
-                                     onPress={() => handleDeleteComment(comment.id)}
-                                  >
-                                     Delete
-                                  </DropdownItem>
-                               ) : null}
+                              <DropdownItem
+                                 key="edit"
+                                 startContent={<Edit2 size={14} />}
+                                 onPress={() => {
+                                     setEditingCommentId(comment.id);
+                                     setEditText(comment.content);
+                                 }}
+                              >
+                                 Edit
+                              </DropdownItem>
+                              <DropdownItem
+                                 key="delete"
+                                 className="text-danger"
+                                 color="danger"
+                                 startContent={<Trash2 size={14} />}
+                                 onPress={() => handleDeleteComment(comment.id)}
+                              >
+                                 Delete
+                              </DropdownItem>
                           </DropdownMenu>
                       </Dropdown>
-                  </div>
+                   </div>
+                 )}
               </div>
 
               {replyingToId === comment.id && (
