@@ -24,31 +24,31 @@ export async function POST(req: NextRequest) {
       return 'desktop';
     };
 
-    // Create or update session
-    const session = await prisma.analyticsSession.upsert({
-      where: { sessionId },
-      create: {
-        sessionId,
-        storefrontId,
-        pageViews: 1,
-        interactions: 0
-      },
-      update: {
-        pageViews: { increment: 1 }
-      }
-    });
-
-    // Track view
-    await prisma.storefrontView.create({
-      data: {
-        storefrontId,
-        sessionId,
-        ipAddress: ipAddress || undefined,
-        userAgent,
-        referrer: referrer || undefined,
-        device: getDeviceType(userAgent)
-      }
-    });
+    // Create or update session and track view in parallel
+    const [session] = await Promise.all([
+      prisma.analyticsSession.upsert({
+        where: { sessionId },
+        create: {
+          sessionId,
+          storefrontId,
+          pageViews: 1,
+          interactions: 0
+        },
+        update: {
+          pageViews: { increment: 1 }
+        }
+      }),
+      prisma.storefrontView.create({
+        data: {
+          storefrontId,
+          sessionId,
+          ipAddress: ipAddress || undefined,
+          userAgent,
+          referrer: referrer || undefined,
+          device: getDeviceType(userAgent)
+        }
+      })
+    ]);
 
     return NextResponse.json({ success: true, sessionId: session.sessionId });
 

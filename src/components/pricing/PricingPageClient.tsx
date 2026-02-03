@@ -67,9 +67,13 @@ function PricingCard({
         throw new Error(data.error || 'Failed to create subscription');
       }
 
-      // TODO: Redirect to Chargily Pay checkout
-      alert('Subscription created! Payment integration coming soon.');
-      router.refresh();
+      // Redirect to Chargily Pay checkout
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        alert('Subscription created! Payment integration coming soon.');
+        router.refresh();
+      }
     } catch (error: unknown) {
       if (error instanceof Error) {
         alert(error.message);
