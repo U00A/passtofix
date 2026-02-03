@@ -17,9 +17,6 @@
     PenTool, 
     Search, 
     Handshake, 
-    Smartphone, 
-    Laptop, 
-    Check,
     MessageSquare,
     PlayCircle
   } from "lucide-react";
@@ -28,10 +25,10 @@
   import Image from "next/image";
   import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
   import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
-  import DecryptedText from "@/components/ui/DecryptedText";
   import { ShaderBackground } from "@/components/ui/neural-network-hero";
   import ProfileCard from "@/components/ui/profile-card";
   import DisplayCards from "@/components/ui/display-cards";
+  import Stepper, { Step } from "@/components/ui/Stepper";
   
   // --- Types ---
   interface Stats {
@@ -208,121 +205,106 @@
   
         {/* ==================== HOW IT WORKS ==================== */}
         <section id="how-it-works" className="py-24 relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
-                <div className="text-center mb-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-12">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
                     <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
                 </div>
                 
-                <div className="grid md:grid-cols-2 gap-16 mb-16">
-                    {/* Problem Solving Flow */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="relative"
-                    >
-                        <h3 className="text-2xl font-bold text-black dark:text-white mb-8 flex items-center gap-3">
-                            <span className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
-                                <Wrench size={20} />
-                            </span>
-                            Fix Your Problem
-                        </h3>
-                        <div className="space-y-6">
-                            {[
-                                { title: "1. Post Your Problem", desc: "Describe your device issue with photos and details", icon: <PenTool size={20} /> },
-                                { title: "2. Community Answers", desc: "Certified experts from across Algeria respond", icon: <Users size={20} /> },
-                                { title: "3. Get It Fixed", desc: "Follow the solution and repair your device", icon: <CheckCircle size={20} /> }
-                            ].map((step, idx) => (
-                                <div key={idx} className="flex gap-4 relative">
-                                    <div className="flex-shrink-0 w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300">
-                                        {step.icon}
+                <div className="grid lg:grid-cols-2 gap-8 items-start">
+                    {/* Left - Fix Your Problem Stepper */}
+                    <div className="bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg rounded-[20px] overflow-hidden">
+                        <div className="px-6 pt-6 pb-2">
+                            <h3 className="text-xl font-bold text-black dark:text-white flex items-center gap-3">
+                                <span className="w-8 h-8 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
+                                    <Wrench size={16} />
+                                </span>
+                                Fix Your Problem
+                            </h3>
+                        </div>
+                        <Stepper
+                            initialStep={1}
+                            backButtonText="Previous"
+                            nextButtonText="Next"
+                            onFinalStepCompleted={() => console.log("Problem solving flow completed!")}
+                        >
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <PenTool className="text-zinc-700 dark:text-zinc-300" size={28} />
                                     </div>
-                                    <div>
-                                        <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
-                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
-                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">Post Your Problem</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Describe your device issue with photos and detailed specifications.</p>
                                 </div>
-                            ))}
-                        </div>
-                    </motion.div>
-                    
-                    {/* Marketplace Flow */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="relative"
-                    >
-                        <h3 className="text-2xl font-bold text-black dark:text-white mb-8 flex items-center gap-3">
-                            <span className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
-                                <Package size={20} />
-                            </span>
-                            Buy & Sell Parts
-                        </h3>
-                        <div className="space-y-6">
-                            {[
-                                { title: "1. List or Browse", desc: "Post parts for sale or find what you need", icon: <Search size={20} /> },
-                                { title: "2. Filter by Location", desc: "Find parts in your Wilaya for easy pickup", icon: <MapPin size={20} /> },
-                                { title: "3. Trade Securely", desc: "Complete safe transactions with verified sellers", icon: <Handshake size={20} /> }
-                            ].map((step, idx) => (
-                                <div key={idx} className="flex gap-4 relative">
-                                    <div className="flex-shrink-0 w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300">
-                                        {step.icon}
+                            </Step>
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <Users className="text-zinc-700 dark:text-zinc-300" size={28} />
                                     </div>
-                                    <div>
-                                        <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
-                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
-                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">Community Answers</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Certified experts from across Algeria respond with verified solutions.</p>
                                 </div>
-                            ))}
-                        </div>
-                    </motion.div>
-                </div>
-                
-                {/* Visual Flow Diagram */}
-                <motion.div 
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="relative bg-white dark:bg-zinc-900 rounded-2xl p-8 shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden"
-                >
-                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-                        <div className="text-center p-4">
-                            <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl text-zinc-700 dark:text-white">
-                                <Smartphone size={32} />
-                            </div>
-                            <p className="font-semibold text-sm text-black dark:text-white">Device Broken</p>
-                        </div>
-                        <div className="hidden md:flex justify-center">
-                            <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
-                        </div>
-                        <div className="text-center p-4 bg-black dark:bg-white text-white dark:text-black rounded-2xl transform hover:scale-105 transition-transform">
-                            <div className="w-16 h-16 bg-white/10 dark:bg-black/10 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
-                                <Laptop size={32} />
-                            </div>
-                            <p className="font-semibold text-sm">
-                                <DecryptedText 
-                                    text="SGMHA" 
-                                    speed={100}
-                                    maxIterations={10}
-                                    animateOn="view"
-                                    className="font-semibold"
-                                />
-                            </p>
-                        </div>
-                        <div className="hidden md:flex justify-center">
-                            <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
-                        </div>
-                        <div className="text-center p-4">
-                            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
-                                <Check className="text-green-600 dark:text-green-400" size={32} />
-                            </div>
-                            <p className="font-semibold text-sm text-black dark:text-white">Problem Solved</p>
-                        </div>
+                            </Step>
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <CheckCircle className="text-green-600 dark:text-green-400" size={28} />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">Get It Fixed</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Follow the solution and repair your device successfully!</p>
+                                </div>
+                            </Step>
+                        </Stepper>
                     </div>
-                </motion.div>
+                    
+                    {/* Right - Buy & Sell Parts Stepper */}
+                    <div className="bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg rounded-[20px] overflow-hidden">
+                        <div className="px-6 pt-6 pb-2">
+                            <h3 className="text-xl font-bold text-black dark:text-white flex items-center gap-3">
+                                <span className="w-8 h-8 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
+                                    <Package size={16} />
+                                </span>
+                                Buy & Sell Parts
+                            </h3>
+                        </div>
+                        <Stepper
+                            initialStep={1}
+                            backButtonText="Previous"
+                            nextButtonText="Next"
+                            onFinalStepCompleted={() => console.log("Marketplace flow completed!")}
+                        >
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <Search className="text-zinc-700 dark:text-zinc-300" size={28} />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">List or Browse</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Post parts for sale or find exactly what you need.</p>
+                                </div>
+                            </Step>
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <MapPin className="text-zinc-700 dark:text-zinc-300" size={28} />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">Filter by Location</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Find parts in your Wilaya for easy local pickup.</p>
+                                </div>
+                            </Step>
+                            <Step>
+                                <div className="text-center py-4">
+                                    <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                        <Handshake className="text-green-600 dark:text-green-400" size={28} />
+                                    </div>
+                                    <h4 className="text-lg font-bold text-black dark:text-white mb-2">Trade Securely</h4>
+                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm">Complete safe transactions with verified sellers.</p>
+                                </div>
+                            </Step>
+                        </Stepper>
+                    </div>
+                </div>
             </div>
         </section>
   
