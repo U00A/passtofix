@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { NotificationType } from '@prisma/client';
 
 // POST /api/installments/[id]/reject
 export async function POST(
@@ -20,7 +21,16 @@ export async function POST(
 
     const plan = await prisma.installmentPlan.findUnique({
       where: { id },
-      select: { sellerId: true, status: true }
+      select: {
+        sellerId: true,
+        status: true,
+        buyerId: true,
+        marketplaceItem: {
+          select: {
+            title: true
+          }
+        }
+      }
     });
 
     if (!plan) {
@@ -43,7 +53,16 @@ export async function POST(
       }
     });
 
-    // TODO: Notify Buyer
+    // Notify Buyer
+    await prisma.notification.create({
+      data: {
+        userId: plan.buyerId,
+        type: NotificationType.TRANSACTION,
+        title: 'Installment Plan Rejected',
+        content: `Your installment plan for "${plan.marketplaceItem.title}" has been rejected by the seller.`,
+        link: `/installments/${id}`,
+      }
+    });
 
     return NextResponse.json({ success: true });
 
