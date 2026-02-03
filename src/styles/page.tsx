@@ -26,10 +26,10 @@
   import { Button } from "@/components/ui/button";
   import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
   import Image from "next/image";
-  import DarkVeil from "@/components/ui/DarkVeil";
   import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
   import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
   import DecryptedText from "@/components/ui/DecryptedText";
+  import { ShaderBackground } from "@/components/ui/neural-network-hero";
   
   // --- Types ---
   interface Stats {
@@ -105,17 +105,9 @@
         
         {/* ==================== HERO SECTION ==================== */}
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      {/* --- DARK VEIL BACKGROUND (Restored) --- */}
-      <div className="fixed inset-0 z-0 pointer-events-auto opacity-30 dark:opacity-100 transition-opacity duration-500" style={{ width: '100vw', height: '100vh' }}>
-        <DarkVeil
-          hueShift={0}
-          noiseIntensity={0}
-          scanlineIntensity={0}
-          speed={0.5}
-          scanlineFrequency={0}
-          warpAmount={0}
-          className="pointer-events-auto"
-        />
+      {/* --- NEURAL NETWORK BACKGROUND --- */}
+      <div className="fixed inset-0 z-0 pointer-events-auto opacity-100" style={{ width: '100vw', height: '100vh' }}>
+        <ShaderBackground />
       </div>
 
             {/* Glow Effects */}
@@ -181,10 +173,9 @@
             </div>
         </section>
   
-        {/* ==================== STATS BAR ==================== */}
-        <section className="bg-white/80 dark:bg-zinc-900/40 backdrop-blur-md border-y border-zinc-200/50 dark:border-zinc-800/50 py-12 relative z-20">
+        <section className="relative z-20 py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-zinc-200 dark:divide-zinc-800">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-zinc-200/20 dark:divide-zinc-800/20 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                     <div className="text-center group px-4">
                         <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
                             <AnimatedNumbers value={stats.userCount} />+
@@ -214,8 +205,8 @@
         </section>
   
         {/* ==================== HOW IT WORKS ==================== */}
-        <section id="how-it-works" className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="how-it-works" className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
@@ -334,8 +325,8 @@
         </section>
   
         {/* ==================== PROBLEM FORUM PREVIEW ==================== */}
-        <section className="py-24 bg-white/50 dark:bg-transparent backdrop-blur-sm relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
                     <div>
                         <span className="inline-block px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-semibold mb-4">Community</span>
@@ -384,8 +375,8 @@
         </section>
   
         {/* ==================== MARKETPLACE PREVIEW ==================== --> */}
-        <section className="py-24 bg-zinc-50/50 dark:bg-black/20 backdrop-blur-sm relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12">
                     <div>
                         <span className="inline-block px-4 py-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-full text-sm font-semibold mb-4">Marketplace</span>
@@ -460,8 +451,8 @@
         </section>
   
         {/* ==================== WHY SGMHA ==================== */}
-        <section className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Why Choose SGMHA?</h2>
@@ -600,8 +591,8 @@
         </section>
   
         {/* ==================== SUBSCRIPTION PLANS ==================== */}
-        <section className="py-24 gradient-mesh dark:bg-transparent backdrop-blur-sm relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full text-sm font-semibold mb-4">Pricing</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Choose Your Plan</h2>
@@ -644,8 +635,8 @@
   
         {/* ==================== TESTIMONIALS ==================== */}
         {testimonials.length > 0 && (
-             <section className="py-24 bg-white/50 dark:bg-transparent backdrop-blur-sm relative z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+             <section className="py-24 relative z-10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
                     <div className="text-center mb-16">
                         <span className="inline-block px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-sm font-semibold mb-4">Testimonials</span>
                         <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">What Our Community Says</h2>
