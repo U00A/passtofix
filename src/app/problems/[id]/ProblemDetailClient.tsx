@@ -12,14 +12,20 @@ import {
   CheckCircle2, 
   Bookmark, 
   MoreHorizontal, 
-  X 
+  X,
+  Edit2,
+  Trash2
 } from 'lucide-react';
 import { 
   Modal, 
   ModalContent, 
   ModalBody, 
   useDisclosure, 
-  Button 
+  Button,
+  Dropdown,
+  DropdownTrigger,
+  DropdownMenu,
+  DropdownItem
 } from "@heroui/react";
 
 interface Comment {
@@ -78,6 +84,9 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
   const [replyingToId, setReplyingToId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
 
   const isAuthor = session?.user?.id === problem.author.id;
 
@@ -166,6 +175,47 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
     }
   };
 
+  const handleDeleteComment = async (commentId: string) => {
+    if (!confirm('Are you sure you want to delete this comment?')) return;
+
+    try {
+      const res = await fetch(`/api/comments/${commentId}`, {
+        method: 'DELETE',
+      });
+
+      if (!res.ok) throw new Error('Failed to delete comment');
+
+      setLocalComments(localComments.filter(c => c.id !== commentId));
+    } catch (error) {
+      console.error('Delete failed:', error);
+      alert('Failed to delete comment');
+    }
+  };
+
+  const handleEditComment = async (commentId: string) => {
+    if (!editText.trim()) return;
+
+    try {
+      const res = await fetch(`/api/comments/${commentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: editText }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      setLocalComments(localComments.map(c =>
+        c.id === commentId ? { ...c, content: data.content } : c
+      ));
+      setEditingCommentId(null);
+      setEditText('');
+    } catch (error) {
+      console.error('Edit failed:', error);
+      alert('Failed to update comment');
+    }
+  };
+
   const CommentItem = ({ comment, depth = 0 }: { comment: ThreadedComment, depth?: number }) => {
      return (
         <div className={`flex gap-4 ${depth > 0 ? 'mt-6 relative' : 'mt-0'}`}>
@@ -201,9 +251,34 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                  </div>
               </div>
 
-              <div className="text-sm text-foreground/90 leading-relaxed mb-3 whitespace-pre-wrap">
-                 {comment.content}
-              </div>
+              {editingCommentId === comment.id ? (
+                  <div className="mb-3">
+                      <textarea
+                          value={editText}
+                          onChange={(e) => setEditText(e.target.value)}
+                          className="w-full p-3 bg-black/20 border border-white/10 rounded-xl focus:border-primary/50 outline-none text-sm min-h-[80px]"
+                          autoFocus
+                      />
+                      <div className="flex justify-end gap-2 mt-2">
+                          <button
+                              onClick={() => { setEditingCommentId(null); setEditText(''); }}
+                              className="px-3 py-1.5 text-xs rounded-lg hover:bg-white/5"
+                          >
+                              Cancel
+                          </button>
+                          <button
+                              onClick={() => handleEditComment(comment.id)}
+                              className="px-3 py-1.5 text-xs bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-semibold"
+                          >
+                              Save
+                          </button>
+                      </div>
+                  </div>
+              ) : (
+                  <div className="text-sm text-foreground/90 leading-relaxed mb-3 whitespace-pre-wrap">
+                     {comment.content}
+                  </div>
+              )}
 
               <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground pt-2 border-t border-white/5">
                  <button onClick={() => setReplyingToId(replyingToId === comment.id ? null : comment.id)} className="hover:text-foreground flex items-center gap-1.5 transition-colors">
@@ -213,7 +288,43 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                  {isAuthor && !comment.isSolution && (
                    <button className="hover:text-green-500 transition-colors">Mark Solution</button>
                  )}
-                 <button className="hover:text-foreground transition-colors ml-auto"><MoreHorizontal size={14} /></button>
+
+                 <div className="ml-auto">
+                     <Dropdown>
+                         <DropdownTrigger>
+                             <button className="hover:text-foreground transition-colors outline-none">
+                                 <MoreHorizontal size={14} />
+                             </button>
+                         </DropdownTrigger>
+                         <DropdownMenu aria-label="Comment actions">
+                             {session?.user?.id === comment.author.id ? (
+                                 <DropdownItem
+                                    key="edit"
+                                    startContent={<Edit2 size={14} />}
+                                    onPress={() => {
+                                        setEditingCommentId(comment.id);
+                                        setEditText(comment.content);
+                                    }}
+                                 >
+                                    Edit
+                                 </DropdownItem>
+                             ) : (
+                                <DropdownItem key="report" className="hidden">Report</DropdownItem>
+                             )}
+                              {session?.user?.id === comment.author.id && (
+                                 <DropdownItem
+                                    key="delete"
+                                    className="text-danger"
+                                    color="danger"
+                                    startContent={<Trash2 size={14} />}
+                                    onPress={() => handleDeleteComment(comment.id)}
+                                 >
+                                    Delete
+                                 </DropdownItem>
+                              )}
+                         </DropdownMenu>
+                     </Dropdown>
+                 </div>
               </div>
 
               {replyingToId === comment.id && (
