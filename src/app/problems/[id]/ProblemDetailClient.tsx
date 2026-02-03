@@ -311,7 +311,7 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                              ) : (
                                 <DropdownItem key="report" className="hidden">Report</DropdownItem>
                              )}
-                              {session?.user?.id === comment.author.id && (
+                              {session?.user?.id === comment.author.id ? (
                                  <DropdownItem
                                     key="delete"
                                     className="text-danger"
@@ -321,7 +321,7 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                                  >
                                     Delete
                                  </DropdownItem>
-                              )}
+                              ) : null}
                          </DropdownMenu>
                      </Dropdown>
                  </div>
