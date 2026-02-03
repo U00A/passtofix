@@ -6,6 +6,7 @@ import { getCachedCategories, getCachedPopularTags } from '@/lib/cache';
 import { Users, Plus, Flame, Clock, TrendingUp, MessageSquare, Zap, Search } from 'lucide-react';
 import { Suspense } from 'react';
 import { getInitials } from '@/lib/utils';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 // --- Fetch Top Contributors ---
 async function getTopContributors() {
@@ -155,6 +156,9 @@ export default async function CommunityPage({ searchParams }: CommunityPageProps
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      {/* Mobile Back Header */}
+      <MobilePageHeader title="Community" />
+      
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         {/* Header */}
         <div className="mb-8">

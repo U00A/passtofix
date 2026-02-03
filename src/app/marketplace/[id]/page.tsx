@@ -10,6 +10,7 @@ import SellerControls from '@/components/marketplace/SellerControls';
 import { SellerTrustBadge } from '@/components/SellerTrustBadge';
 import ContactSellerButton from '@/components/marketplace/ContactSellerButton';
 import InstallmentRequestDialog from '@/components/marketplace/InstallmentRequestDialog';
+import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -112,6 +113,9 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      {/* Mobile Back Header */}
+      <MobilePageHeader fallbackHref="/marketplace" />
+      
       <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1400px]">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6 overflow-x-auto whitespace-nowrap pb-2 scrollbar-none">
