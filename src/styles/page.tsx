@@ -21,8 +21,7 @@
     Laptop, 
     Check,
     MessageSquare,
-    PlayCircle,
-    Zap
+    PlayCircle
   } from "lucide-react";
   import { Button } from "@/components/ui/button";
   import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
@@ -106,377 +105,224 @@
       <div className="relative w-full min-h-screen overflow-x-hidden bg-transparent text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
         {/* ==================== HERO SECTION ==================== */}
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-          {/* --- ANIMATED GRADIENT ORBS --- */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <motion.div 
-              animate={{ 
-                x: [0, 100, -50, 0],
-                y: [0, -80, 50, 0],
-                scale: [1, 1.2, 0.9, 1]
-              }}
-              transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[10%] left-[15%] w-[500px] h-[500px] bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-transparent rounded-full blur-[80px]"
-            />
-            <motion.div 
-              animate={{ 
-                x: [0, -80, 60, 0],
-                y: [0, 60, -40, 0],
-                scale: [1, 0.8, 1.1, 1]
-              }}
-              transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[40%] right-[10%] w-[600px] h-[600px] bg-gradient-to-br from-cyan-500/25 via-blue-500/15 to-transparent rounded-full blur-[100px]"
-            />
-            <motion.div 
-              animate={{ 
-                x: [0, 50, -30, 0],
-                y: [0, -50, 80, 0],
-                scale: [1, 1.1, 0.95, 1]
-              }}
-              transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-[10%] left-[30%] w-[400px] h-[400px] bg-gradient-to-br from-emerald-500/20 via-lime-500/10 to-transparent rounded-full blur-[70px]"
-            />
-          </div>
+        <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+      {/* --- NEURAL NETWORK BACKGROUND --- */}
+      <div className="fixed inset-0 z-0 pointer-events-auto opacity-100" style={{ width: '100vw', height: '100vh' }}>
+        <ShaderBackground />
+      </div>
 
-          {/* Noise/Grain Overlay */}
-          <div className="absolute inset-0 opacity-[0.015] dark:opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")' }} />
-
-          {/* Content */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
-            <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-              
-              {/* Left Column - Text Content */}
-              <div className="text-left">
+            {/* Glow Effects */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-zinc-500/5 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
+            
+            {/* Content */}
+            <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
                 <motion.div 
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-gradient-to-r from-violet-500/10 via-fuchsia-500/10 to-cyan-500/10 border border-violet-500/20 dark:border-violet-400/20 mb-8"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8 }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border border-zinc-200 dark:border-zinc-800 mb-8 shadow-sm"
                 >
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                  </span>
-                  <span className="text-sm font-semibold bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-400 dark:to-fuchsia-400 bg-clip-text text-transparent">Now serving all 58 Wilayas</span>
+                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">Now serving all 58 Wilayas</span>
                 </motion.div>
                 
                 <motion.h1 
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.9] mb-8"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.8, delay: 0.2 }}
+                    className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-black to-zinc-600 dark:from-white dark:to-zinc-400"
                 >
-                  <span className="block text-black dark:text-white">Fix.</span>
-                  <span className="block bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 bg-clip-text text-transparent">Trade.</span>
-                  <span className="block text-black dark:text-white">Connect.</span>
+                    Fix. Trade.<br />Connect.
                 </motion.h1>
                 
                 <motion.p 
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-lg sm:text-xl text-zinc-600 dark:text-zinc-300 max-w-xl mb-10 leading-relaxed"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.4 }}
+                    className="text-xl md:text-2xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto mb-12 leading-relaxed"
                 >
-                  Algeria&apos;s premier platform for electronics repair. Get help from certified experts, buy verified parts, and grow your repair business.
+                    Algeria&apos;s premier platform for electronics repair. <br className="hidden md:block" />
+                    Get help from certified experts, buy verified parts, grow your repair business.
                 </motion.p>
                 
                 <motion.div 
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col sm:flex-row gap-4"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.6 }}
+                    className="flex flex-col sm:flex-row gap-4 justify-center items-center"
                 >
-                  <Button asChild className="group relative h-14 px-8 rounded-2xl text-base font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-500/25 hover:shadow-xl hover:shadow-violet-500/30 transition-all duration-300 hover:-translate-y-0.5">
-                    <Link href="/register">
-                      Get Started Free
-                      <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" className="group h-14 px-8 rounded-2xl text-base font-bold border-2 border-zinc-200 dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm hover:bg-white dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all duration-300">
-                    <Link href="#how-it-works">
-                      <PlayCircle className="mr-2 h-5 w-5" /> Watch Demo
-                    </Link>
-                  </Button>
+                    <Button asChild className="group h-auto px-8 py-4 rounded-full text-lg font-bold bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                        <Link href="/register">
+                             Get Started <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="h-auto px-8 py-4 rounded-full text-lg font-bold bg-white/80 dark:bg-zinc-900/50 backdrop-blur-sm border-zinc-300 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-all">
+                        <Link href="#how-it-works">
+                             <PlayCircle className="mr-2" /> See How It Works
+                        </Link>
+                    </Button>
                 </motion.div>
-
-                {/* Trust Badges */}
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.7, delay: 0.5 }}
-                  className="mt-12 flex flex-wrap items-center gap-6 text-sm text-zinc-500 dark:text-zinc-400"
-                >
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                    <span>Verified Experts</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-violet-500" />
-                    <span><AnimatedNumbers value={stats.userCount} />+ Users</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-cyan-500" />
-                    <span><AnimatedNumbers value={stats.solvedCount} />+ Solved</span>
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* Right Column - Bento Grid Preview */}
-              <motion.div 
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="relative hidden lg:block"
-              >
-                <div className="grid grid-cols-2 gap-4">
-                  {/* Card 1 - Large */}
-                  <motion.div 
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="col-span-2 p-6 rounded-3xl bg-gradient-to-br from-white/80 to-white/40 dark:from-zinc-800/80 dark:to-zinc-900/40 backdrop-blur-xl border border-white/50 dark:border-zinc-700/50 shadow-xl"
-                  >
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
-                        <MessageSquare className="h-6 w-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-black dark:text-white">Community Forum</h3>
-                        <p className="text-sm text-zinc-500 dark:text-zinc-400">Post problems, get solutions</p>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-3 w-full rounded-full bg-zinc-200 dark:bg-zinc-700" />
-                      <div className="h-3 w-3/4 rounded-full bg-zinc-200 dark:bg-zinc-700" />
-                    </div>
-                  </motion.div>
-
-                  {/* Card 2 */}
-                  <motion.div 
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="p-5 rounded-3xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/10 dark:from-emerald-500/10 dark:to-cyan-500/5 backdrop-blur-xl border border-emerald-500/20 dark:border-emerald-500/10"
-                  >
-                    <Package className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mb-3" />
-                    <h4 className="font-bold text-black dark:text-white mb-1">Marketplace</h4>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">Buy & sell parts locally</p>
-                  </motion.div>
-
-                  {/* Card 3 */}
-                  <motion.div 
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="p-5 rounded-3xl bg-gradient-to-br from-amber-500/20 to-orange-500/10 dark:from-amber-500/10 dark:to-orange-500/5 backdrop-blur-xl border border-amber-500/20 dark:border-amber-500/10"
-                  >
-                    <Star className="h-8 w-8 text-amber-600 dark:text-amber-400 mb-3" />
-                    <h4 className="font-bold text-black dark:text-white mb-1">Expert Network</h4>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">Certified technicians</p>
-                  </motion.div>
-
-                  {/* Card 4 - Stats */}
-                  <motion.div 
-                    whileHover={{ y: -8, scale: 1.02 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                    className="col-span-2 p-5 rounded-3xl bg-gradient-to-r from-black to-zinc-800 dark:from-white dark:to-zinc-200"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="text-center">
-                        <div className="text-2xl font-black text-white dark:text-black">58</div>
-                        <div className="text-xs text-zinc-400 dark:text-zinc-600">Wilayas</div>
-                      </div>
-                      <div className="h-10 w-px bg-zinc-700 dark:bg-zinc-300" />
-                      <div className="text-center">
-                        <div className="text-2xl font-black text-white dark:text-black"><AnimatedNumbers value={stats.itemsCount} />+</div>
-                        <div className="text-xs text-zinc-400 dark:text-zinc-600">Parts</div>
-                      </div>
-                      <div className="h-10 w-px bg-zinc-700 dark:bg-zinc-300" />
-                      <div className="text-center">
-                        <div className="text-2xl font-black text-white dark:text-black">24/7</div>
-                        <div className="text-xs text-zinc-400 dark:text-zinc-600">Support</div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-
-                {/* Floating Elements */}
-                <motion.div 
-                  animate={{ y: [-10, 10, -10] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute -top-8 -right-8 w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 shadow-lg shadow-violet-500/30 flex items-center justify-center"
-                >
-                  <Wrench className="h-10 w-10 text-white" />
-                </motion.div>
-              </motion.div>
             </div>
-          </div>
+            
+            {/* Wave Divider (SVG) */}
+            <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-[0]">
+                <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-[calc(100%+1.3px)] h-[60px]">
+                    <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" className="fill-[#F8F9FA] dark:fill-[#0F1419] opacity-25"></path>
+                    <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" className="fill-[#F8F9FA] dark:fill-[#0F1419] opacity-50"></path>
+                    <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" className="fill-[#F8F9FA] dark:fill-[#0F1419]"></path>
+                </svg>
+            </div>
+        </section>
+  
+        <section className="relative z-20 py-12">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-zinc-200/20 dark:divide-zinc-800/20 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+                    <div className="text-center group px-4">
+                        <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
+                            <AnimatedNumbers value={stats.userCount} />+
+                        </div>
+                        <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">Active Users</div>
+                    </div>
+                    <div className="text-center group px-4">
+                        <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
+                            <AnimatedNumbers value={stats.solvedCount} />+
+                        </div>
+                        <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">Problems Solved</div>
+                    </div>
+                    <div className="text-center group px-4">
+                        <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
+                            58
+                        </div>
+                        <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">Wilayas Covered</div>
+                    </div>
+                    <div className="text-center group px-4">
+                        <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
+                             <AnimatedNumbers value={stats.itemsCount} />+
+                        </div>
+                        <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">Parts Listed</div>
+                    </div>
+                </div>
+            </div>
         </section>
   
         {/* ==================== HOW IT WORKS ==================== */}
-        <section id="how-it-works" className="py-32 relative overflow-hidden">
-          {/* Background Elements */}
-          <div className="absolute inset-0 pointer-events-none">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-gradient-to-b from-violet-500/5 via-transparent to-transparent rounded-full blur-3xl" />
-          </div>
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Section Header */}
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-20"
-            >
-              <motion.span 
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500/10 to-blue-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-sm font-semibold mb-6"
-              >
-                <Zap className="h-4 w-4" />
-                Simple & Powerful
-              </motion.span>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-black dark:text-white mb-6">
-                How It <span className="bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent">Works</span>
-              </h2>
-              <p className="text-xl text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto">
-                Get your devices fixed and find the parts you need in three simple steps
-              </p>
-            </motion.div>
-
-            {/* Steps Grid - Bento Style */}
-            <div className="grid lg:grid-cols-3 gap-6 mb-16">
-              {[
-                { 
-                  step: "01", 
-                  title: "Post Your Problem", 
-                  desc: "Describe your device issue with photos and detailed specifications. Our AI helps categorize and tag your post for maximum visibility.",
-                  icon: <PenTool className="h-7 w-7" />,
-                  gradient: "from-violet-500 to-fuchsia-500",
-                  bgGradient: "from-violet-500/10 to-fuchsia-500/10"
-                },
-                { 
-                  step: "02", 
-                  title: "Get Expert Answers", 
-                  desc: "Certified technicians from across Algeria respond with verified solutions. Vote on the best answers and build community trust.",
-                  icon: <Users className="h-7 w-7" />,
-                  gradient: "from-cyan-500 to-blue-500",
-                  bgGradient: "from-cyan-500/10 to-blue-500/10"
-                },
-                { 
-                  step: "03", 
-                  title: "Fix & Trade", 
-                  desc: "Follow the solution to repair your device, or find the exact parts you need in our marketplace with local pickup options.",
-                  icon: <CheckCircle className="h-7 w-7" />,
-                  gradient: "from-emerald-500 to-green-500",
-                  bgGradient: "from-emerald-500/10 to-green-500/10"
-                }
-              ].map((item, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  whileHover={{ y: -8 }}
-                  className={`group relative p-8 rounded-3xl bg-gradient-to-br ${item.bgGradient} dark:from-zinc-800/50 dark:to-zinc-900/50 backdrop-blur-xl border border-white/50 dark:border-zinc-700/50 shadow-xl hover:shadow-2xl transition-all duration-300`}
+        <section id="how-it-works" className="py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+                <div className="text-center mb-16">
+                    <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
+                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
+                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-16 mb-16">
+                    {/* Problem Solving Flow */}
+                    <motion.div 
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        className="relative"
+                    >
+                        <h3 className="text-2xl font-bold text-black dark:text-white mb-8 flex items-center gap-3">
+                            <span className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
+                                <Wrench size={20} />
+                            </span>
+                            Fix Your Problem
+                        </h3>
+                        <div className="space-y-6">
+                            {[
+                                { title: "1. Post Your Problem", desc: "Describe your device issue with photos and details", icon: <PenTool size={20} /> },
+                                { title: "2. Community Answers", desc: "Certified experts from across Algeria respond", icon: <Users size={20} /> },
+                                { title: "3. Get It Fixed", desc: "Follow the solution and repair your device", icon: <CheckCircle size={20} /> }
+                            ].map((step, idx) => (
+                                <div key={idx} className="flex gap-4 relative">
+                                    <div className="flex-shrink-0 w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300">
+                                        {step.icon}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
+                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </motion.div>
+                    
+                    {/* Marketplace Flow */}
+                    <motion.div 
+                        initial={{ opacity: 0, x: 20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        className="relative"
+                    >
+                        <h3 className="text-2xl font-bold text-black dark:text-white mb-8 flex items-center gap-3">
+                            <span className="w-10 h-10 bg-black dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center">
+                                <Package size={20} />
+                            </span>
+                            Buy & Sell Parts
+                        </h3>
+                        <div className="space-y-6">
+                            {[
+                                { title: "1. List or Browse", desc: "Post parts for sale or find what you need", icon: <Search size={20} /> },
+                                { title: "2. Filter by Location", desc: "Find parts in your Wilaya for easy pickup", icon: <MapPin size={20} /> },
+                                { title: "3. Trade Securely", desc: "Complete safe transactions with verified sellers", icon: <Handshake size={20} /> }
+                            ].map((step, idx) => (
+                                <div key={idx} className="flex gap-4 relative">
+                                    <div className="flex-shrink-0 w-12 h-12 bg-zinc-100 dark:bg-zinc-800 rounded-xl flex items-center justify-center text-zinc-700 dark:text-zinc-300">
+                                        {step.icon}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
+                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </motion.div>
+                </div>
+                
+                {/* Visual Flow Diagram */}
+                <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="relative bg-white dark:bg-zinc-900 rounded-2xl p-8 shadow-sm border border-zinc-200 dark:border-zinc-800 overflow-hidden"
                 >
-                  {/* Step Number */}
-                  <div className={`absolute -top-4 -right-4 w-16 h-16 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-lg`}>
-                    <span className="text-2xl font-black text-white">{item.step}</span>
-                  </div>
-
-                  {/* Icon */}
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-6 text-white shadow-lg shadow-${item.gradient.split('-')[1]}/25`}>
-                    {item.icon}
-                  </div>
-
-                  {/* Content */}
-                  <h3 className="text-xl font-bold text-black dark:text-white mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:${item.gradient} transition-all">
-                    {item.title}
-                  </h3>
-                  <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {item.desc}
-                  </p>
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
+                        <div className="text-center p-4">
+                            <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl text-zinc-700 dark:text-white">
+                                <Smartphone size={32} />
+                            </div>
+                            <p className="font-semibold text-sm text-black dark:text-white">Device Broken</p>
+                        </div>
+                        <div className="hidden md:flex justify-center">
+                            <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
+                        </div>
+                        <div className="text-center p-4 bg-black dark:bg-white text-white dark:text-black rounded-2xl transform hover:scale-105 transition-transform">
+                            <div className="w-16 h-16 bg-white/10 dark:bg-black/10 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <Laptop size={32} />
+                            </div>
+                            <p className="font-semibold text-sm">
+                                <DecryptedText 
+                                    text="SGMHA" 
+                                    speed={100}
+                                    maxIterations={10}
+                                    animateOn="view"
+                                    className="font-semibold"
+                                />
+                            </p>
+                        </div>
+                        <div className="hidden md:flex justify-center">
+                            <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
+                        </div>
+                        <div className="text-center p-4">
+                            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <Check className="text-green-600 dark:text-green-400" size={32} />
+                            </div>
+                            <p className="font-semibold text-sm text-black dark:text-white">Problem Solved</p>
+                        </div>
+                    </div>
                 </motion.div>
-              ))}
             </div>
-
-            {/* Visual Flow */}
-            <motion.div 
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="relative p-8 lg:p-12 rounded-3xl bg-gradient-to-br from-white/80 to-white/40 dark:from-zinc-800/80 dark:to-zinc-900/40 backdrop-blur-xl border border-white/50 dark:border-zinc-700/50 shadow-xl overflow-hidden"
-            >
-              {/* Background Pattern */}
-              <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '32px 32px' }} />
-              
-              <div className="relative grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
-                {/* Device Broken */}
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="text-center p-6"
-                >
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-red-500/20 to-orange-500/20 dark:from-red-500/10 dark:to-orange-500/10 flex items-center justify-center">
-                    <Smartphone className="h-10 w-10 text-red-500 dark:text-red-400" />
-                  </div>
-                  <p className="font-bold text-black dark:text-white">Device Broken</p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Need help?</p>
-                </motion.div>
-
-                {/* Arrow */}
-                <div className="hidden md:flex justify-center">
-                  <motion.div 
-                    animate={{ x: [0, 8, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  >
-                    <ArrowRight className="h-8 w-8 text-zinc-300 dark:text-zinc-600" />
-                  </motion.div>
-                </div>
-
-                {/* SGMHA Platform */}
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="text-center p-6 rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-600 shadow-xl shadow-violet-500/25"
-                >
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-white/20 flex items-center justify-center">
-                    <Laptop className="h-10 w-10 text-white" />
-                  </div>
-                  <p className="font-bold text-white">
-                    <DecryptedText 
-                      text="SGMHA" 
-                      speed={100}
-                      maxIterations={10}
-                      animateOn="view"
-                      className="font-bold"
-                    />
-                  </p>
-                  <p className="text-xs text-white/70 mt-1">Your solution hub</p>
-                </motion.div>
-
-                {/* Arrow */}
-                <div className="hidden md:flex justify-center">
-                  <motion.div 
-                    animate={{ x: [0, 8, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: 0.5 }}
-                  >
-                    <ArrowRight className="h-8 w-8 text-zinc-300 dark:text-zinc-600" />
-                  </motion.div>
-                </div>
-
-                {/* Problem Solved */}
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="text-center p-6"
-                >
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-emerald-500/20 to-green-500/20 dark:from-emerald-500/10 dark:to-green-500/10 flex items-center justify-center">
-                    <Check className="h-10 w-10 text-emerald-500 dark:text-emerald-400" />
-                  </div>
-                  <p className="font-bold text-black dark:text-white">Problem Solved</p>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Back to work!</p>
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
         </section>
   
         {/* ==================== PROBLEM FORUM PREVIEW ==================== */}
