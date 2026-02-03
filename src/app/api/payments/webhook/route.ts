@@ -72,12 +72,22 @@ export async function POST(req: NextRequest) {
 
         // Update Consultation
         if (payment.consultationId) {
-          await prisma.consultation.update({
+          const updatedConsultation = await prisma.consultation.update({
             where: { id: payment.consultationId },
             data: { status: 'PAID' } // Or 'ACCEPTED' / 'SCHEDULED' depending on flow
           });
 
-          // TODO: Create Notification for Expert
+          // Create Notification for Expert
+          await prisma.notification.create({
+            data: {
+              userId: updatedConsultation.expertId,
+              type: 'BOOKING',
+              title: 'New Consultation Confirmed',
+              content: `Payment received for consultation: ${updatedConsultation.topic}`,
+              link: '/expert/dashboard',
+              read: false,
+            },
+          });
         }
 
         console.log(`Payment ${paymentId} marked as PAID`);
