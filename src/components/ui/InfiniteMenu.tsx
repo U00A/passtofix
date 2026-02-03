@@ -730,6 +730,19 @@ class InfiniteGridMenu {
   public smoothRotationVelocity = 0;
   public scaleFactor = 1.0;
 
+  // Scratch variables
+  private scratchPos = vec3.create();
+  private scratchMatrix = mat4.create();
+  private scratchTargetTo = mat4.create();
+  private scratchScaling = mat4.create();
+  private scratchTranslation = mat4.create();
+  private scratchVec = vec3.create();
+  private scaleVec = vec3.create();
+  private transVec = vec3.create();
+
+  private static readonly origin = vec3.fromValues(0, 0, 0);
+  private static readonly up = vec3.fromValues(0, 1, 0);
+
   constructor(
     private canvas: HTMLCanvasElement,
     private items: MenuItem[],
@@ -917,21 +930,35 @@ class InfiniteGridMenu {
     if (!this.gl) return;
     this.control.update(deltaTime, this.TARGET_FRAME_DURATION);
 
-    const positions = this.instancePositions.map(p => vec3.transformQuat(vec3.create(), p, this.control.orientation));
     const scale = 0.25;
     const SCALE_INTENSITY = 0.6;
 
-    positions.forEach((p, ndx) => {
+    this.instancePositions.forEach((originalP, ndx) => {
+      vec3.transformQuat(this.scratchPos, originalP, this.control.orientation);
+      const p = this.scratchPos;
+
       const s = (Math.abs(p[2]) / this.SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
       const finalScale = s * scale;
-      const matrix = mat4.create();
 
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), vec3.negate(vec3.create(), p)));
-      mat4.multiply(matrix, matrix, mat4.targetTo(mat4.create(), [0, 0, 0], p, [0, 1, 0]));
-      mat4.multiply(matrix, matrix, mat4.fromScaling(mat4.create(), [finalScale, finalScale, finalScale]));
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), [0, 0, -this.SPHERE_RADIUS]));
+      // Start with first transformation (Translate by -p)
+      vec3.negate(this.scratchVec, p);
+      mat4.fromTranslation(this.scratchMatrix, this.scratchVec);
 
-      mat4.copy(this.discInstances.matrices[ndx], matrix);
+      // Multiply by TargetTo
+      mat4.targetTo(this.scratchTargetTo, InfiniteGridMenu.origin, p, InfiniteGridMenu.up);
+      mat4.multiply(this.scratchMatrix, this.scratchMatrix, this.scratchTargetTo);
+
+      // Multiply by Scaling
+      vec3.set(this.scaleVec, finalScale, finalScale, finalScale);
+      mat4.fromScaling(this.scratchScaling, this.scaleVec);
+      mat4.multiply(this.scratchMatrix, this.scratchMatrix, this.scratchScaling);
+
+      // Multiply by Final Translation
+      vec3.set(this.transVec, 0, 0, -this.SPHERE_RADIUS);
+      mat4.fromTranslation(this.scratchTranslation, this.transVec);
+      mat4.multiply(this.scratchMatrix, this.scratchMatrix, this.scratchTranslation);
+
+      mat4.copy(this.discInstances.matrices[ndx], this.scratchMatrix);
     });
 
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.discInstances.buffer);
