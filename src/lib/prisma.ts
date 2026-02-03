@@ -10,7 +10,7 @@ const basePrisma = new PrismaClient({
 });
 
 // Apply trade counter extension
-export const prisma = basePrisma.$extends(createTradeCounterExtension()) as unknown as PrismaClient;
+export const prisma = basePrisma.$extends(createTradeCounterExtension(basePrisma)) as unknown as PrismaClient;
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 

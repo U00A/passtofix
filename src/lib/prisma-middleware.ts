@@ -4,7 +4,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
  * Creates a Prisma Client extension that automatically updates trade counters and ratings
  * when transactions complete or reviews are created/updated/deleted.
  */
-export function createTradeCounterExtension() {
+export function createTradeCounterExtension(prisma: PrismaClient) {
   return Prisma.defineExtension({
     name: 'tradeCounter',
     query: {
@@ -15,34 +15,28 @@ export function createTradeCounterExtension() {
 
           // Check if status was changed to COMPLETED
           if (args.data?.status === 'COMPLETED') {
-            const prisma = new PrismaClient();
-            
-            try {
-              const transaction = await prisma.transaction.findUnique({
-                where: args.where,
-                select: { 
-                  id: true,
-                  status: true, 
-                  buyerId: true, 
-                  sellerId: true 
-                }
+            const transaction = await prisma.transaction.findUnique({
+              where: args.where,
+              select: {
+                id: true,
+                status: true,
+                buyerId: true,
+                sellerId: true
+              }
+            });
+
+            if (transaction && transaction.status === 'COMPLETED') {
+              // Increment buyer's purchase count
+              await prisma.user.update({
+                where: { id: transaction.buyerId },
+                data: { completedPurchases: { increment: 1 } }
               });
 
-              if (transaction && transaction.status === 'COMPLETED') {
-                // Increment buyer's purchase count
-                await prisma.user.update({
-                  where: { id: transaction.buyerId },
-                  data: { completedPurchases: { increment: 1 } }
-                });
-
-                // Increment seller's sales count
-                await prisma.user.update({
-                  where: { id: transaction.sellerId },
-                  data: { completedSales: { increment: 1 } }
-                });
-              }
-            } finally {
-              await prisma.$disconnect();
+              // Increment seller's sales count
+              await prisma.user.update({
+                where: { id: transaction.sellerId },
+                data: { completedSales: { increment: 1 } }
+              });
             }
           }
 
@@ -55,58 +49,40 @@ export function createTradeCounterExtension() {
 
           // Recalculate ratings for the reviewee
           if (args.data.revieweeId) {
-            const prisma = new PrismaClient();
-            
-            try {
-              await recalculateUserRating(prisma, args.data.revieweeId as string);
-            } finally {
-              await prisma.$disconnect();
-            }
+            await recalculateUserRating(prisma, args.data.revieweeId as string);
           }
 
           return result;
         },
         async update({ args, query }) {
           // Get the review first to find revieweeId
-          const prisma = new PrismaClient();
-          
-          try {
-            const review = await prisma.review.findUnique({
-              where: args.where,
-              select: { revieweeId: true }
-            });
+          const review = await prisma.review.findUnique({
+            where: args.where,
+            select: { revieweeId: true }
+          });
 
-            const result = await query(args);
+          const result = await query(args);
 
-            if (review?.revieweeId) {
-              await recalculateUserRating(prisma, review.revieweeId);
-            }
-
-            return result;
-          } finally {
-            await prisma.$disconnect();
+          if (review?.revieweeId) {
+            await recalculateUserRating(prisma, review.revieweeId);
           }
+
+          return result;
         },
         async delete({ args, query }) {
           // Get the review before deletion
-          const prisma = new PrismaClient();
-          
-          try {
-            const review = await prisma.review.findUnique({
-              where: args.where,
-              select: { revieweeId: true }
-            });
+          const review = await prisma.review.findUnique({
+            where: args.where,
+            select: { revieweeId: true }
+          });
 
-            const result = await query(args);
+          const result = await query(args);
 
-            if (review?.revieweeId) {
-              await recalculateUserRating(prisma, review.revieweeId);
-            }
-
-            return result;
-          } finally {
-            await prisma.$disconnect();
+          if (review?.revieweeId) {
+            await recalculateUserRating(prisma, review.revieweeId);
           }
+
+          return result;
         },
       },
     },
@@ -131,4 +107,3 @@ async function recalculateUserRating(prisma: PrismaClient, revieweeId: string) {
     }
   });
 }
-
