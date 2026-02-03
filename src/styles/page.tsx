@@ -378,9 +378,9 @@ export default function Home() {
 
                 <div className="grid md:grid-cols-3 gap-10 max-w-6xl mx-auto">
                     {[
-                        { name: "Free", price: "0", features: ["Unlimited Consultations", "Basic Profile", "Community Support"] },
-                        { name: "Pro", price: "1,500", popular: true, features: ["Verified Expert Badge", "Unlimited Listings", "Priority Search Boost", "Sales Analytics"] },
-                        { name: "Business", price: "3,500", features: ["Custom Storefront", "Inventory Management", "Bulk Upload Tools", "Dedicated Manager"] }
+                        { name: "Free", price: "0", features: ["Browse all Problems", "3 Active Listings", "Ask Unlimited Questions", "Basic Profile"] },
+                        { name: "Pro", price: "1,999", popular: true, features: ["Verified Expert Badge", "Unlimited Listings", "Zero Selling Fees", "Priority Support"] },
+                        { name: "Business", price: "4,999", features: ["Storefront Builder", "Advanced Inventory", "E-commerce Analytics", "Facility Management"] }
                     ].map((plan, i) => (
                         <motion.div 
                             key={i} 
