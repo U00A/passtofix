@@ -20,7 +20,7 @@ export default function GlobalMobileDrawer() {
 
   const navLinks = [
     { href: "/feed", label: "Smart Feed", icon: LayoutDashboard },
-    { href: "/problems", label: "Community", icon: Users },
+    { href: "/community", label: "Community", icon: Users },
     { href: "/marketplace", label: "Marketplace", icon: Store },
     { href: "/experts", label: "Experts", icon: Zap },
   ];
