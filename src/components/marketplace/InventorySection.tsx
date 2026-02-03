@@ -15,7 +15,7 @@ interface InventorySectionProps {
   lowStockThreshold: number | null;
   stockStatus: string;
   trackInventory: boolean;
-  userTier?: 'FREE' | 'PRO' | 'EXPERT' | 'BUSINESS';
+  userTier?: 'FREE' | 'PRO' | 'EXPERT';
   onChange: (values: {
     sku?: string | null;
     barcode?: string | null;
@@ -36,7 +36,7 @@ export const InventorySection = ({
   userTier = 'FREE',
   onChange,
 }: InventorySectionProps) => {
-  const isBusinessTier = userTier === 'BUSINESS';
+  const isBusinessTier = userTier === 'EXPERT';
   
   const isLowStock = stockQuantity !== null && 
     lowStockThreshold !== null && 
