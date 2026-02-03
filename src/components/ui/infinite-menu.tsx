@@ -1129,7 +1129,8 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
           transform
           -translate-y-1/2
           transition-all
-          text-black dark:text-white
+          text-white
+          drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]
           ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
           ${
             isMoving
@@ -1149,7 +1150,8 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
           text-sm md:text-lg lg:text-xl
           top-1/2
           right-4 md:right-8
-          text-zinc-600 dark:text-zinc-300
+          text-white/90
+          drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]
           transition-all
           ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
           ${
@@ -1172,11 +1174,12 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
           h-[50px] md:h-[60px]
           grid
           place-items-center
-          bg-cyan-400 dark:bg-cyan-500
+          bg-cyan-400
           border-4 md:border-[5px]
-          border-black dark:border-white
+          border-white
           rounded-full
           cursor-pointer
+          shadow-lg
           transition-all
           ease-[cubic-bezier(0.25,0.1,0.25,1.0)]
           ${
@@ -1186,7 +1189,7 @@ const InfiniteMenu: FC<InfiniteMenuProps> = ({ items = [], scale = 1.0 }) => {
           }
         `}
           >
-            <p className="select-none relative text-black dark:text-black top-[2px] text-[22px] md:text-[26px]">&#x2197;</p>
+            <p className="select-none relative text-black top-[2px] text-[22px] md:text-[26px]">&#x2197;</p>
           </div>
         </>
       )}
