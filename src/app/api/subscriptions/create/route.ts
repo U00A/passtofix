@@ -111,18 +111,55 @@ export async function POST(req: NextRequest) {
       return newSubscription;
     });
 
-    // TODO: Create Chargily Pay checkout session
-    // const checkoutUrl = await createChargilyCheckout(subscription.id, amount);
+    // Create Chargily Pay checkout session
+    const apiKey = process.env.CHARGILY_SECRET_KEY;
+    let checkoutUrl = null;
+
+    if (apiKey) {
+      const chargilyPayload = {
+        amount: amount / 100, // Convert cents to DA
+        currency: 'dzd',
+        success_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/pricing?payment=success`,
+        failure_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/pricing?payment=failed`,
+        metadata: {
+          subscription_id: subscription.id,
+          user_id: userId,
+          type: 'subscription'
+        },
+        webhook_endpoint: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/payments/webhook`,
+      };
+
+      try {
+        const baseUrl = process.env.CHARGILY_API_URL || 'https://pay.chargily.net/test/api/v2';
+        const response = await fetch(`${baseUrl}/checkouts`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(chargilyPayload),
+        });
+
+        if (response.ok) {
+          const chargilyData = await response.json();
+          checkoutUrl = chargilyData.checkout_url;
+        } else {
+          console.error('Chargily Subscription Error:', await response.text());
+        }
+      } catch (chargilyError) {
+        console.error('Chargily Network Error:', chargilyError);
+      }
+    }
 
     return NextResponse.json({
       success: true,
+      checkoutUrl,
       subscription: {
         id: subscription.id,
         tier: subscription.tier,
         amount: amount / 100, // Convert to DA
         billingCycle: subscription.billingCycle,
         currentPeriodEnd: subscription.currentPeriodEnd,
-        // checkoutUrl, // Uncomment when Chargily integration is ready
       }
     }, { status: 201 });
 
