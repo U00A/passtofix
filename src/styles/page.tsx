@@ -27,8 +27,8 @@
   import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
   import { ShaderBackground } from "@/components/ui/neural-network-hero";
   import ProfileCard from "@/components/ui/profile-card";
-  import DisplayCards from "@/components/ui/display-cards";
   import Stepper, { Step } from "@/components/ui/Stepper";
+  import InfiniteMenu from "@/components/ui/infinite-menu";
   
   // --- Types ---
   interface Stats {
@@ -435,65 +435,46 @@
         </section>
   
         {/* ==================== WHY SGMHA ==================== */}
-        <section className="py-24 relative z-10">
+        <section className="py-24 relative z-10 bg-zinc-50 dark:bg-zinc-900">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid lg:grid-cols-2 gap-12 items-center">
-                    {/* Left side - Text content */}
-                    <div>
-                        <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
-                        <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
-                        <p className="text-xl text-zinc-600 dark:text-zinc-300 mb-8 leading-relaxed">
-                            What makes us different from just googling your problem. We bring together Algeria&apos;s best repair technicians, verified parts, and a community that understands local devices.
-                        </p>
-                        <div className="space-y-4">
-                            {[
-                                { icon: Users, title: "Community-Driven", desc: "Get answers from real Algerian technicians" },
-                                { icon: MapPin, title: "Parts Nearby", desc: "Find parts in your local area" },
-                                { icon: ShieldCheck, title: "Trusted Experts", desc: "All experts are verified" },
-                                { icon: Package, title: "All in One Place", desc: "Problems, parts, experts unified" }
-                            ].map((feat, i) => (
-                                <div key={i} className="flex items-start gap-4">
-                                    <div className="w-10 h-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
-                                        <feat.icon className="text-cyan-600 dark:text-cyan-400" size={20} />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold text-black dark:text-white">{feat.title}</h4>
-                                        <p className="text-sm text-zinc-600 dark:text-zinc-400">{feat.desc}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    
-                    {/* Right side - Display Cards */}
-                    <div className="flex items-center justify-center">
-                        <DisplayCards cards={[
+                <div className="text-center mb-12">
+                    <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
+                    <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
+                    <p className="text-xl text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto">
+                        Explore our features - drag the sphere to discover what makes us different
+                    </p>
+                </div>
+                
+                <div className="h-[500px] md:h-[600px] relative rounded-2xl overflow-hidden bg-black/5 dark:bg-white/5">
+                    <InfiniteMenu
+                        items={[
                             {
-                                icon: <Users className="size-4 text-violet-300" />,
-                                title: "Community",
-                                description: "Real technicians helping you",
-                                date: "Active now",
-                                titleClassName: "text-violet-500",
-                                className: "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+                                image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=600&fit=crop',
+                                link: '/problems',
+                                title: 'Community',
+                                description: 'Real Algerian technicians helping you solve problems'
                             },
                             {
-                                icon: <MapPin className="size-4 text-fuchsia-300" />,
-                                title: "Local Parts",
-                                description: "Find parts in your Wilaya",
-                                date: "58 Wilayas",
-                                titleClassName: "text-fuchsia-500",
-                                className: "[grid-area:stack] translate-x-12 translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+                                image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&h=600&fit=crop',
+                                link: '/marketplace',
+                                title: 'Parts',
+                                description: 'Find verified parts in your local Wilaya'
                             },
                             {
-                                icon: <ShieldCheck className="size-4 text-cyan-300" />,
-                                title: "Verified",
-                                description: "Trusted experts only",
-                                date: "100% checked",
-                                titleClassName: "text-cyan-500",
-                                className: "[grid-area:stack] translate-x-24 translate-y-20 hover:translate-y-10",
+                                image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=600&h=600&fit=crop',
+                                link: '/experts',
+                                title: 'Experts',
+                                description: 'Connect with certified repair professionals'
+                            },
+                            {
+                                image: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&h=600&fit=crop',
+                                link: '/about',
+                                title: 'All-in-One',
+                                description: 'Problems, parts, and experts unified'
                             }
-                        ]} />
-                    </div>
+                        ]}
+                        scale={1}
+                    />
                 </div>
             </div>
         </section>
