@@ -1,4 +1,5 @@
 import { auth } from '@/lib/auth';
+import { createChargilyCheckout } from '@/lib/chargily';
 import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -112,44 +113,21 @@ export async function POST(req: NextRequest) {
     });
 
     // Create Chargily Pay checkout session
-    const apiKey = process.env.CHARGILY_SECRET_KEY;
-    let checkoutUrl = null;
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const checkoutData = await createChargilyCheckout({
+      amount: amount / 100, // Convert cents to DZD
+      currency: 'DZD',
+      successUrl: `${baseUrl}/subscription/success?id=${subscription.id}`,
+      failureUrl: `${baseUrl}/subscription/failed?id=${subscription.id}`,
+      metadata: {
+        subscription_id: subscription.id,
+        user_id: userId,
+        tier,
+        billing_cycle: billingCycle,
+      },
+    });
 
-    if (apiKey) {
-      const chargilyPayload = {
-        amount: amount / 100, // Convert cents to DA
-        currency: 'dzd',
-        success_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/pricing?payment=success`,
-        failure_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/pricing?payment=failed`,
-        metadata: {
-          subscription_id: subscription.id,
-          user_id: userId,
-          type: 'subscription'
-        },
-        webhook_endpoint: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/payments/webhook`,
-      };
-
-      try {
-        const baseUrl = process.env.CHARGILY_API_URL || 'https://pay.chargily.net/test/api/v2';
-        const response = await fetch(`${baseUrl}/checkouts`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(chargilyPayload),
-        });
-
-        if (response.ok) {
-          const chargilyData = await response.json();
-          checkoutUrl = chargilyData.checkout_url;
-        } else {
-          console.error('Chargily Subscription Error:', await response.text());
-        }
-      } catch (chargilyError) {
-        console.error('Chargily Network Error:', chargilyError);
-      }
-    }
+    const checkoutUrl = checkoutData.checkout_url;
 
     return NextResponse.json({
       success: true,
@@ -160,6 +138,7 @@ export async function POST(req: NextRequest) {
         amount: amount / 100, // Convert to DA
         billingCycle: subscription.billingCycle,
         currentPeriodEnd: subscription.currentPeriodEnd,
+        checkoutUrl,
       }
     }, { status: 201 });
 

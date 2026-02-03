@@ -44,56 +44,95 @@ export async function POST(req: NextRequest) {
     // Find payment by checkout ID or metadata
     // We stored chargilyCheckoutId in Payment, or we sent payment_id in metadata
     const paymentId = checkout.metadata?.payment_id;
+    const subscriptionId = checkout.metadata?.subscription_id;
     
-    if (!paymentId) {
-      console.error('No payment_id in metadata');
-      return NextResponse.json({ received: true });
-    }
-
-    const payment = await prisma.payment.findUnique({
-      where: { id: paymentId },
-      include: { consultation: true }
-    });
-
-    if (!payment) {
-      console.error('Payment not found:', paymentId);
-      return NextResponse.json({ error: 'Payment not found' }, { status: 404 });
-    }
-
-    if (eventType === 'checkout.paid') {
-      // Update Payment
-      await prisma.payment.update({
+    if (paymentId) {
+      const payment = await prisma.payment.findUnique({
         where: { id: paymentId },
-        data: {
-          status: 'PAID',
-          chargilyCheckoutId: checkout.id,
-          chargilyEventId: body.id,
-          paidAt: new Date(),
-          metadata: JSON.stringify(body),
-        }
+        include: { consultation: true }
       });
 
-      // Update Consultation
-      if (payment.consultationId) {
-        await prisma.consultation.update({
-          where: { id: payment.consultationId },
-          data: { status: 'PAID' } // Or 'ACCEPTED' / 'SCHEDULED' depending on flow
-        });
-        
-        // TODO: Create Notification for Expert
+      if (!payment) {
+        console.error('Payment not found:', paymentId);
+        return NextResponse.json({ error: 'Payment not found' }, { status: 404 });
       }
 
-      console.log(`Payment ${paymentId} marked as PAID`);
-    } else if (eventType === 'checkout.failed') {
-      await prisma.payment.update({
-        where: { id: paymentId },
-        data: {
-          status: 'FAILED',
-          chargilyEventId: body.id,
-          metadata: JSON.stringify(body),
+      if (eventType === 'checkout.paid') {
+        // Update Payment
+        await prisma.payment.update({
+          where: { id: paymentId },
+          data: {
+            status: 'PAID',
+            chargilyCheckoutId: checkout.id,
+            chargilyEventId: body.id,
+            paidAt: new Date(),
+            metadata: JSON.stringify(body),
+          }
+        });
+
+        // Update Consultation
+        if (payment.consultationId) {
+          await prisma.consultation.update({
+            where: { id: payment.consultationId },
+            data: { status: 'PAID' } // Or 'ACCEPTED' / 'SCHEDULED' depending on flow
+          });
+
+          // TODO: Create Notification for Expert
         }
+
+        console.log(`Payment ${paymentId} marked as PAID`);
+      } else if (eventType === 'checkout.failed') {
+        await prisma.payment.update({
+          where: { id: paymentId },
+          data: {
+            status: 'FAILED',
+            chargilyEventId: body.id,
+            metadata: JSON.stringify(body),
+          }
+        });
+        console.log(`Payment ${paymentId} marked as FAILED`);
+      }
+    } else if (subscriptionId) {
+      // Handle Subscription Payment
+      const subscription = await prisma.subscription.findUnique({
+        where: { id: subscriptionId }
       });
-      console.log(`Payment ${paymentId} marked as FAILED`);
+
+      if (!subscription) {
+        console.error('Subscription not found:', subscriptionId);
+        return NextResponse.json({ error: 'Subscription not found' }, { status: 404 });
+      }
+
+      if (eventType === 'checkout.paid') {
+        // Update Subscription
+        await prisma.subscription.update({
+          where: { id: subscriptionId },
+          data: {
+            status: 'ACTIVE',
+            chargilySubId: checkout.id, // Storing checkout ID here as reference
+            // Also update user tier
+            user: {
+              update: {
+                subscriptionTier: subscription.tier,
+                subscriptionEndsAt: subscription.currentPeriodEnd,
+              }
+            }
+          }
+        });
+
+        console.log(`Subscription ${subscriptionId} marked as ACTIVE`);
+      } else if (eventType === 'checkout.failed') {
+        await prisma.subscription.update({
+          where: { id: subscriptionId },
+          data: {
+            status: 'CANCELED', // Or keep PENDING? CANCELED seems safer if payment failed.
+          }
+        });
+        console.log(`Subscription ${subscriptionId} marked as FAILED`);
+      }
+    } else {
+      console.error('No payment_id or subscription_id in metadata');
+      return NextResponse.json({ received: true });
     }
 
     return NextResponse.json({ received: true });
