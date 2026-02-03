@@ -129,14 +129,13 @@ export const CardItem = ({
   }, [isMouseEntered]);
 
   return (
-    // @ts-expect-error: Suppress children prop type conflict with dynamic Tag behavior
-    <Tag
+    <div
       ref={ref}
       className={cn("w-fit transition duration-200 ease-linear", className)}
       {...rest}
     >
       {children}
-    </Tag>
+    </div>
   );
 };
 
