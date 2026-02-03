@@ -31,6 +31,7 @@
   import DecryptedText from "@/components/ui/DecryptedText";
   import { ShaderBackground } from "@/components/ui/neural-network-hero";
   import ProfileCard from "@/components/ui/profile-card";
+  import DisplayCards from "@/components/ui/display-cards";
   
   // --- Types ---
   interface Stats {
@@ -453,47 +454,64 @@
   
         {/* ==================== WHY SGMHA ==================== */}
         <section className="py-24 relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
-                <div className="text-center mb-16">
-                    <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
-                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Why Choose SGMHA?</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">What makes us different from just googling your problem</p>
-                </div>
-                
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {[
-                        { icon: Users, title: "Community-Driven", desc: "Get answers from real Algerian technicians who understand local devices.", color: "violet" },
-                        { icon: MapPin, title: "Parts Nearby", desc: "Find parts in your local area. No more waiting weeks for shipping.", color: "fuchsia" },
-                        { icon: ShieldCheck, title: "Trusted Experts", desc: "All experts are verified with their credentials checked.", color: "cyan" },
-                        { icon: Package, title: "All in One Place", desc: "Problems, parts, experts, and schematics in one platform.", color: "green" }
-                    ].map((feat, i) => (
-                        <CardContainer key={i} className="inter-var w-full h-full p-0" containerClassName="py-0">
-                            <CardBody className="bg-white dark:bg-zinc-900/40 relative group/card border-zinc-200 dark:border-zinc-800 w-auto h-auto rounded-2xl border p-8 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
-                                <CardItem
-                                    translateZ="50"
-                                    className={`w-14 h-14 bg-${feat.color}-100 dark:bg-${feat.color}-900/30 rounded-2xl flex items-center justify-center mb-6`}
-                                >
-                                    <feat.icon className={`text-2xl text-${feat.color}-600 dark:text-${feat.color}-400`} size={28} />
-                                </CardItem>
-                                
-                                <CardItem
-                                    as="h3"
-                                    translateZ="40"
-                                    className="text-xl font-bold text-black dark:text-white mb-3"
-                                >
-                                    {feat.title}
-                                </CardItem>
-                                
-                                <CardItem
-                                    as="p"
-                                    translateZ="30"
-                                    className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed"
-                                >
-                                    {feat.desc}
-                                </CardItem>
-                            </CardBody>
-                        </CardContainer>
-                    ))}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid lg:grid-cols-2 gap-12 items-center">
+                    {/* Left side - Text content */}
+                    <div>
+                        <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
+                        <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
+                        <p className="text-xl text-zinc-600 dark:text-zinc-300 mb-8 leading-relaxed">
+                            What makes us different from just googling your problem. We bring together Algeria&apos;s best repair technicians, verified parts, and a community that understands local devices.
+                        </p>
+                        <div className="space-y-4">
+                            {[
+                                { icon: Users, title: "Community-Driven", desc: "Get answers from real Algerian technicians" },
+                                { icon: MapPin, title: "Parts Nearby", desc: "Find parts in your local area" },
+                                { icon: ShieldCheck, title: "Trusted Experts", desc: "All experts are verified" },
+                                { icon: Package, title: "All in One Place", desc: "Problems, parts, experts unified" }
+                            ].map((feat, i) => (
+                                <div key={i} className="flex items-start gap-4">
+                                    <div className="w-10 h-10 bg-cyan-100 dark:bg-cyan-900/30 rounded-xl flex items-center justify-center flex-shrink-0">
+                                        <feat.icon className="text-cyan-600 dark:text-cyan-400" size={20} />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold text-black dark:text-white">{feat.title}</h4>
+                                        <p className="text-sm text-zinc-600 dark:text-zinc-400">{feat.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    {/* Right side - Display Cards */}
+                    <div className="flex items-center justify-center">
+                        <DisplayCards cards={[
+                            {
+                                icon: <Users className="size-4 text-violet-300" />,
+                                title: "Community",
+                                description: "Real technicians helping you",
+                                date: "Active now",
+                                titleClassName: "text-violet-500",
+                                className: "[grid-area:stack] hover:-translate-y-10 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+                            },
+                            {
+                                icon: <MapPin className="size-4 text-fuchsia-300" />,
+                                title: "Local Parts",
+                                description: "Find parts in your Wilaya",
+                                date: "58 Wilayas",
+                                titleClassName: "text-fuchsia-500",
+                                className: "[grid-area:stack] translate-x-12 translate-y-10 hover:-translate-y-1 before:absolute before:w-[100%] before:outline-1 before:rounded-xl before:outline-border before:h-[100%] before:content-[''] before:bg-blend-overlay before:bg-background/50 grayscale-[100%] hover:before:opacity-0 before:transition-opacity before:duration-700 hover:grayscale-0 before:left-0 before:top-0",
+                            },
+                            {
+                                icon: <ShieldCheck className="size-4 text-cyan-300" />,
+                                title: "Verified",
+                                description: "Trusted experts only",
+                                date: "100% checked",
+                                titleClassName: "text-cyan-500",
+                                className: "[grid-area:stack] translate-x-24 translate-y-20 hover:translate-y-10",
+                            }
+                        ]} />
+                    </div>
                 </div>
             </div>
         </section>
