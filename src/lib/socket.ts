@@ -142,23 +142,24 @@ export function initializeSocket(httpServer: HTTPServer) {
 
         if (!participant) return;
 
-        const message = await prisma.message.create({
-          data: {
-            threadId,
-            senderId: userId,
-            content,
-            attachments: attachments || [],
-            type: 'TEXT',
-          },
-          include: {
-            sender: { select: { id: true, name: true, image: true, username: true } }
-          }
-        });
-
-        await prisma.chatThread.update({
-          where: { id: threadId },
-          data: { lastMessageAt: new Date() }
-        });
+        const [message] = await Promise.all([
+          prisma.message.create({
+            data: {
+              threadId,
+              senderId: userId,
+              content,
+              attachments: attachments || [],
+              type: 'TEXT',
+            },
+            include: {
+              sender: { select: { id: true, name: true, image: true, username: true } }
+            }
+          }),
+          prisma.chatThread.update({
+            where: { id: threadId },
+            data: { lastMessageAt: new Date() }
+          })
+        ]);
 
         io?.to(`thread:${threadId}`).emit('new_message', message);
       } catch (error) {

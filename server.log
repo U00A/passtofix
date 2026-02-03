@@ -1,0 +1,82 @@
+
+> passtofix@0.1.0 dev
+> nodemon --exec ts-node --project tsconfig.server.json src/server.ts
+
+[33m[nodemon] 3.1.11[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: json,json[39m
+[32m[nodemon] starting `ts-node --project tsconfig.server.json src/server.ts`[39m
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+> Ready on http://localhost:3000
+> Socket.IO ready at /api/socket
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+ GET / 307 in 20.3s (compile: 11.4s, proxy.ts: 118ms, render: 8.8s)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+ GET /feed 307 in 2.6s (compile: 1134ms, proxy.ts: 9ms, render: 1462ms)
+ GET /login 200 in 1411ms (compile: 988ms, proxy.ts: 6ms, render: 417ms)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/node_modules_@auth_core_9bb9cdfc._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/node_modules_@auth_core_9bb9cdfc._.js:5257:212)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async AppRouteRouteModule.do (/app/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.dev.js:5:37866)
+ GET /api/auth/session 500 in 15.1s (compile: 15.0s, render: 67ms)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/node_modules_@auth_core_9bb9cdfc._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/node_modules_@auth_core_9bb9cdfc._.js:5257:212)
+    at async AppRouteRouteModule.do (/app/node_modules/next/dist/compiled/next-server/app-route-turbo.runtime.dev.js:5:37866)
+ GET /api/auth/session 500 in 74ms (compile: 60ms, render: 14ms)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+ GET / 307 in 186ms (compile: 20ms, proxy.ts: 7ms, render: 158ms)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+[31m[auth][error][0m MissingSecret: Please define a `secret`. Read more at https://errors.authjs.dev#missingsecret
+    at assertConfig (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:521:24)
+    at Auth (/app/.next/dev/server/chunks/ssr/node_modules_@auth_core_45e80d55._.js:5257:210)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at listOnTimeout (node:internal/timers:549:9)
+    at process.processTimers (node:internal/timers:523:7)
+ GET / 307 in 158ms (compile: 12ms, proxy.ts: 5ms, render: 140ms)
