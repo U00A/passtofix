@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { Search, X, User, LogOut, Settings, Package, Bell, MessageSquarePlus, Menu, ArrowRight, Store, Eye, CreditCard, Zap, BarChart3, ChevronDown } from 'lucide-react';
+import { Search, X, User, LogOut, Settings, Package, Bell, MessageSquarePlus, Menu, ArrowRight, Store, Eye, CreditCard, Zap, BarChart3, ChevronDown, LucideIcon } from 'lucide-react';
 import { getUserRole, UserRole } from '@/types/roles';
 import { cn, getInitials } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -361,7 +361,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
   );
 }
 
-function MenuItem({ href, icon: Icon, label, className }: { href: string; icon: React.ElementType; label: string; className?: string }) {
+function MenuItem({ href, icon: Icon, label, className }: { href: string; icon: LucideIcon; label: string; className?: string }) {
     return (
         <Link 
             href={href} 
