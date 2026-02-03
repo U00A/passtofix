@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useSidebarCollapse } from "@/components/layout/CollapsibleSidebar";
 import Link from 'next/link';
 
 export default function MarketplaceToolbar() {
@@ -10,6 +11,7 @@ export default function MarketplaceToolbar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const { toggleDrawer } = useSidebarCollapse();
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const debouncedSearch = useDebounce(search, 300);
@@ -61,7 +63,10 @@ export default function MarketplaceToolbar() {
       </div>
       
       <div className="flex items-center gap-3 w-full md:w-auto">
-        <button className="lg:hidden flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-secondary-foreground bg-secondary/50 rounded-lg h-9">
+        <button
+          onClick={toggleDrawer}
+          className="lg:hidden flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-secondary-foreground bg-secondary/50 rounded-lg h-9 active:scale-95 transition-transform"
+        >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
           </svg>

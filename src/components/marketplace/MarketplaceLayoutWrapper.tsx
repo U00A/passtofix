@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { useSidebarCollapse, SidebarToggleButton } from "@/components/layout/CollapsibleSidebar";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,15 @@ interface MarketplaceLayoutWrapperProps {
 }
 
 export function MarketplaceLayoutWrapper({ sidebar, children }: MarketplaceLayoutWrapperProps) {
-  const { isCollapsed } = useSidebarCollapse();
+  const { isCollapsed, setSidebarContent } = useSidebarCollapse();
+
+  // Sync sidebar content to context for global mobile drawer
+  useEffect(() => {
+    if (sidebar) {
+      setSidebarContent(sidebar);
+    }
+    return () => setSidebarContent(null);
+  }, [sidebar, setSidebarContent]);
 
   return (
     <div className="w-full min-h-screen">
