@@ -166,6 +166,7 @@
   }
 }
 
+
 @layer utilities {
   .animate-scroll {
     animation: scroll 40s linear infinite;
@@ -175,3 +176,85 @@
     100% { transform: translateX(-50%); }
   }
 }
+
+/* Circuit Background Animations */
+@keyframes circuitMove {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100vw); }
+}
+
+@keyframes pulseNode {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+.circuit-line {
+  position: absolute;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.05), transparent);
+  animation: circuitMove 20s linear infinite;
+}
+
+.dark .circuit-line {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+}
+
+.circuit-node {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 50%;
+  animation: pulseNode 3s ease-in-out infinite;
+}
+
+.dark .circuit-node {
+  background: rgba(255,255,255,0.1);
+}
+
+.floating-shape {
+  position: absolute;
+  opacity: 0.05;
+  animation: float 8s ease-in-out infinite;
+}
+
+.dark .floating-shape {
+  opacity: 0.1;
+}
+
+.hover-lift {
+  transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
+}
+
+.gradient-mesh {
+  background: 
+      radial-gradient(at 40% 20%, rgba(0,0,0,0.02) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgba(0,0,0,0.02) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, rgba(0,0,0,0.02) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgba(0,0,0,0.02) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(0,0,0,0.02) 0px, transparent 50%);
+}
+
+.dark .gradient-mesh {
+  background: 
+      radial-gradient(at 40% 20%, rgba(255,255,255,0.02) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgba(255,255,255,0.02) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, rgba(255,255,255,0.02) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgba(255,255,255,0.02) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(255,255,255,0.02) 0px, transparent 50%);
+}
+
+.cta-gradient {
+  background: linear-gradient(135deg, #18181B 0%, #3F3F46 50%, #18181B 100%);
+  background-size: 200% 200%;
+  animation: gradientShift 15s ease infinite;
+}
+
+.dark .cta-gradient {
+  background: linear-gradient(135deg, #000000 0%, #27272A 50%, #000000 100%);
+}
+
