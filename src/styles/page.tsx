@@ -210,7 +210,7 @@
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
+                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
                 </div>
                 
                 <div className="grid md:grid-cols-2 gap-16 mb-16">
@@ -239,7 +239,7 @@
                                     </div>
                                     <div>
                                         <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
-                                        <p className="text-zinc-600 dark:text-zinc-400 text-sm">{step.desc}</p>
+                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
                                     </div>
                                 </div>
                             ))}
@@ -271,7 +271,7 @@
                                     </div>
                                     <div>
                                         <h4 className="font-semibold text-black dark:text-white mb-1">{step.title}</h4>
-                                        <p className="text-zinc-600 dark:text-zinc-400 text-sm">{step.desc}</p>
+                                        <p className="text-zinc-600 dark:text-zinc-200 text-sm">{step.desc}</p>
                                     </div>
                                 </div>
                             ))}
@@ -288,10 +288,10 @@
                 >
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
                         <div className="text-center p-4">
-                            <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl text-zinc-700 dark:text-zinc-300">
+                            <div className="w-16 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl text-zinc-700 dark:text-white">
                                 <Smartphone size={32} />
                             </div>
-                            <p className="font-semibold text-sm">Device Broken</p>
+                            <p className="font-semibold text-sm text-black dark:text-white">Device Broken</p>
                         </div>
                         <div className="hidden md:flex justify-center">
                             <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
@@ -317,7 +317,7 @@
                             <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
                                 <Check className="text-green-600 dark:text-green-400" size={32} />
                             </div>
-                            <p className="font-semibold text-sm">Problem Solved</p>
+                            <p className="font-semibold text-sm text-black dark:text-white">Problem Solved</p>
                         </div>
                     </div>
                 </motion.div>
@@ -351,13 +351,13 @@
                             <h3 className="text-lg font-bold text-black dark:text-white mb-2 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors line-clamp-2">
                                 {prob.title}
                             </h3>
-                            <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-4 line-clamp-2">
+                            <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-4 line-clamp-2">
                                 {prob.desc}
                             </p>
                             <div className="flex items-center justify-between pt-4 border-t border-zinc-100 dark:border-zinc-800">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold text-xs">{prob.user[0]}</div>
-                                    <span className="text-sm text-zinc-600 dark:text-zinc-400">{prob.user}</span>
+                                    <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold text-xs text-black dark:text-white">{prob.user[0]}</div>
+                                    <span className="text-sm text-zinc-600 dark:text-zinc-300">{prob.user}</span>
                                 </div>
                                 <div className="flex items-center gap-4 text-sm text-zinc-500 dark:text-zinc-500">
                                     <span className="flex items-center gap-1">
@@ -432,7 +432,7 @@
                                             ) : (
                                                 <div className="w-6 h-6 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                                             )}
-                                            <span className="text-xs text-zinc-600 dark:text-zinc-400">{item.seller?.name || "Seller"}</span>
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-300">{item.seller?.name || "Seller"}</span>
                                         </CardItem>
                                         <CardItem translateZ="20" className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
                                             <ShieldCheck size={12} /> Verified
@@ -456,7 +456,7 @@
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Why Choose SGMHA?</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">What makes us different from just googling your problem</p>
+                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">What makes us different from just googling your problem</p>
                 </div>
                 
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -486,7 +486,7 @@
                                 <CardItem
                                     as="p"
                                     translateZ="30"
-                                    className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed"
+                                    className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed"
                                 >
                                     {feat.desc}
                                 </CardItem>
@@ -596,7 +596,7 @@
                 <div className="text-center mb-16">
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full text-sm font-semibold mb-4">Pricing</span>
                     <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Choose Your Plan</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">Flexible plans for every type of user</p>
+                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Flexible plans for every type of user</p>
                 </div>
                 
                 <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
@@ -619,7 +619,7 @@
                             </div>
                             <ul className="space-y-3 mb-8">
                                 {plan.features.map((f, idx) => (
-                                    <li key={idx} className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
+                                    <li key={idx} className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-300">
                                         <CheckCircle size={16} className="text-green-500" /> {f}
                                     </li>
                                 ))}
