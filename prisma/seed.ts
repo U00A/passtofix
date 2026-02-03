@@ -81,13 +81,10 @@ async function main() {
 
   // Seed Wilayas
   console.log("  Creating wilayas...");
-  for (const wilaya of wilayas) {
-    await prisma.wilaya.upsert({
-      where: { id: wilaya.id },
-      update: {},
-      create: wilaya,
-    });
-  }
+  await prisma.wilaya.createMany({
+    data: wilayas,
+    skipDuplicates: true,
+  });
   console.log(`  ✓ Created ${wilayas.length} wilayas`);
 
   // Seed Categories
