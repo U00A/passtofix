@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 
-type BillingCycle = 'MONTHLY' | 'ANNUAL';
+type BillingCycle = 'MONTHLY' | 'YEARLY';
 
 
 interface PricingCardProps {
-  tier: 'FREE' | 'PRO' | 'EXPERT' | 'BUSINESS';
+  tier: 'FREE' | 'PRO' | 'EXPERT';
   name: string;
   description: string;
   monthlyPrice: number;
@@ -36,7 +36,7 @@ function PricingCard({
 
   const price = billingCycle === 'MONTHLY' ? monthlyPrice : annualPrice;
   const displayPrice = billingCycle === 'MONTHLY' ? price : Math.round(price / 12);
-  const savings = billingCycle === 'ANNUAL' ? Math.round(((monthlyPrice * 12 - annualPrice) / (monthlyPrice * 12)) * 100) : 0;
+  const savings = billingCycle === 'YEARLY' ? Math.round(((monthlyPrice * 12 - annualPrice) / (monthlyPrice * 12)) * 100) : 0;
 
   const isCurrentTier = currentTier === tier;
   const isDowngrade = currentTier === 'EXPERT' && tier === 'PRO'; // Logic needs update for BUSINESS but kept simple for now
@@ -107,14 +107,14 @@ function PricingCard({
           <span className="text-4xl font-bold text-foreground">{displayPrice.toLocaleString()} DA</span>
           <span className="text-muted-foreground">/{billingCycle === 'MONTHLY' ? 'month' : 'month'}</span>
         </div>
-        {billingCycle === 'ANNUAL' && (
+        {billingCycle === 'YEARLY' && (
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm text-muted-foreground line-through">{monthlyPrice.toLocaleString()} DA/mo</span>
             <span className="text-sm font-semibold text-green-600 dark:text-green-400">Save {savings}%</span>
           </div>
         )}
         <p className="text-xs text-muted-foreground mt-1">
-          {billingCycle === 'ANNUAL' ? `Billed ${annualPrice.toLocaleString()} DA annually` : 'Billed monthly'}
+          {billingCycle === 'YEARLY' ? `Billed ${annualPrice.toLocaleString()} DA annually` : 'Billed monthly'}
         </p>
       </div>
 
@@ -193,9 +193,9 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
             Monthly
           </button>
           <button
-            onClick={() => setBillingCycle('ANNUAL')}
+            onClick={() => setBillingCycle('YEARLY')}
             className={`px-6 py-2 rounded-md text-sm font-medium transition-all relative ${
-              billingCycle === 'ANNUAL' 
+              billingCycle === 'YEARLY'
                 ? 'bg-primary text-primary-foreground shadow-sm' 
                 : 'text-muted-foreground hover:text-foreground'
             }`}
@@ -237,7 +237,7 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
 
         {/* Tier 3: Business (Vendor) */}
         <PricingCard
-          tier="BUSINESS"
+          tier="EXPERT"
           name="Business"
           description="Repair shops & Parts retailers"
           monthlyPrice={4999}
