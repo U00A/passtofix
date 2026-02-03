@@ -290,41 +290,46 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                  )}
 
                  <div className="ml-auto">
-                     <Dropdown>
-                         <DropdownTrigger>
-                             <button className="hover:text-foreground transition-colors outline-none">
-                                 <MoreHorizontal size={14} />
-                             </button>
-                         </DropdownTrigger>
-                         <DropdownMenu aria-label="Comment actions">
-                             {session?.user?.id === comment.author.id ? (
-                                 <DropdownItem
-                                    key="edit"
-                                    startContent={<Edit2 size={14} />}
-                                    onPress={() => {
-                                        setEditingCommentId(comment.id);
-                                        setEditText(comment.content);
-                                    }}
-                                 >
-                                    Edit
-                                 </DropdownItem>
-                             ) : (
-                                <DropdownItem key="report" className="hidden">Report</DropdownItem>
-                             )}
+                      <Dropdown>
+                          <DropdownTrigger>
+                              <Button
+                                isIconOnly
+                                size="sm"
+                                variant="light"
+                                className="min-w-6 w-6 h-6"
+                              >
+                                  <MoreHorizontal size={14} />
+                              </Button>
+                          </DropdownTrigger>
+                          <DropdownMenu aria-label="Comment actions">
                               {session?.user?.id === comment.author.id ? (
-                                 <DropdownItem
-                                    key="delete"
-                                    className="text-danger"
-                                    color="danger"
-                                    startContent={<Trash2 size={14} />}
-                                    onPress={() => handleDeleteComment(comment.id)}
-                                 >
-                                    Delete
-                                 </DropdownItem>
-                              ) : null}
-                         </DropdownMenu>
-                     </Dropdown>
-                 </div>
+                                  <DropdownItem
+                                     key="edit"
+                                     startContent={<Edit2 size={14} />}
+                                     onPress={() => {
+                                         setEditingCommentId(comment.id);
+                                         setEditText(comment.content);
+                                     }}
+                                  >
+                                     Edit
+                                  </DropdownItem>
+                              ) : (
+                                 <DropdownItem key="report" className="hidden">Report</DropdownItem>
+                              )}
+                               {session?.user?.id === comment.author.id ? (
+                                  <DropdownItem
+                                     key="delete"
+                                     className="text-danger"
+                                     color="danger"
+                                     startContent={<Trash2 size={14} />}
+                                     onPress={() => handleDeleteComment(comment.id)}
+                                  >
+                                     Delete
+                                  </DropdownItem>
+                               ) : null}
+                          </DropdownMenu>
+                      </Dropdown>
+                  </div>
               </div>
 
               {replyingToId === comment.id && (
