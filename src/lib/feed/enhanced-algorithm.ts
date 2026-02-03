@@ -92,10 +92,12 @@ function calculateRelevanceScore(
 ): number {
   if (userInterests.length === 0) return 0.5; // Neutral score
   
-  const isRelevant = userInterests.some(interest => 
-    categoryName.toLowerCase().includes(interest.toLowerCase()) ||
-    interest.toLowerCase().includes(categoryName.toLowerCase())
-  );
+  const categoryLower = categoryName.toLowerCase();
+  const isRelevant = userInterests.some(interest => {
+    const interestLower = interest.toLowerCase();
+    return categoryLower.includes(interestLower) ||
+           interestLower.includes(categoryLower);
+  });
   
   return isRelevant ? 1.0 : 0.3;
 }
