@@ -39,6 +39,11 @@ export async function PATCH(
             subscriptionTier: true,
             consultationsCount: true,
           }
+        },
+        chatThread: {
+          select: {
+            id: true,
+          }
         }
       }
     });
@@ -100,7 +105,19 @@ export async function PATCH(
       })
     ]);
 
-    // TODO: Send notification to customer to leave review
+    // Send notification to customer to leave review
+    if (consultation.chatThread) {
+      await prisma.notification.create({
+        data: {
+          userId: consultation.customerId,
+          type: 'REVIEW',
+          title: 'Consultation Completed',
+          content: 'The consultation has been marked as complete. Please leave a review for the expert.',
+          link: `/chat/${consultation.chatThread.id}`,
+        }
+      });
+    }
+
     // TODO: Process payment release
 
     return NextResponse.json({
