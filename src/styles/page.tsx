@@ -30,6 +30,7 @@
   import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
   import DecryptedText from "@/components/ui/DecryptedText";
   import { ShaderBackground } from "@/components/ui/neural-network-hero";
+  import ProfileCard from "@/components/ui/profile-card";
   
   // --- Types ---
   interface Stats {
@@ -539,52 +540,14 @@
                     </div>
                     
                     <div className="relative">
-                        <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 relative z-10">
-                            {/* Expert Card Preview */}
-                            <div className="bg-gradient-to-br from-black to-zinc-800 rounded-2xl p-6 mb-6 border border-white/10">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-16 h-16 rounded-full border-4 border-white/20 bg-zinc-600" />
-                                    <div>
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <h4 className="font-bold text-white text-lg">Amine Tech</h4>
-                                            <span className="bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
-                                                <CheckCircle size={10} /> Verified
-                                            </span>
-                                        </div>
-                                        <p className="text-zinc-400 text-sm">Mobile Repair Specialist</p>
-                                        <div className="flex items-center gap-1 mt-1">
-                                            <div className="flex text-yellow-400 text-xs">
-                                                <Star fill="currentColor" size={12} />
-                                                <Star fill="currentColor" size={12} />
-                                                <Star fill="currentColor" size={12} />
-                                                <Star fill="currentColor" size={12} />
-                                                <Star fill="currentColor" size={12} />
-                                            </div>
-                                            <span className="text-white text-sm ml-1">4.9</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div className="grid grid-cols-3 gap-4 text-center">
-                                <div className="bg-white/5 rounded-xl p-3">
-                                    <div className="text-2xl font-bold text-white">156</div>
-                                    <div className="text-xs text-zinc-400">Problems</div>
-                                </div>
-                                <div className="bg-white/5 rounded-xl p-3">
-                                    <div className="text-2xl font-bold text-white">89</div>
-                                    <div className="text-xs text-zinc-400">Consultations</div>
-                                </div>
-                                <div className="bg-white/5 rounded-xl p-3">
-                                    <div className="text-2xl font-bold text-white">12K</div>
-                                    <div className="text-xs text-zinc-400">DA Earned</div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        {/* Decorative Elements */}
-                        <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
-                        <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+                        <ProfileCard 
+                            name="Amine Tech"
+                            role="Mobile Repair Specialist"
+                            email="amine.tech@sgmha.dz"
+                            statusText="Available for repairs"
+                            glowText="Expert in Micro-soldering"
+                            className="scale-90 sm:scale-100"
+                        />
                     </div>
                 </div>
             </div>
