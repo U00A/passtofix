@@ -140,7 +140,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
                 
                 <div className="hidden sm:flex items-center gap-1 mr-2">
                      <ThemeToggle />
-                     <Button variant="ghost" size="icon" className="h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors">
+                     <Button variant="ghost" size="icon" aria-label="Search" className="h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors">
                          <Search className="h-4 w-4" />
                      </Button>
                 </div>

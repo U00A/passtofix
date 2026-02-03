@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { createConsultationChat } from '@/lib/chat-service';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface RouteParams {
@@ -56,49 +57,46 @@ export async function PATCH(
       );
     }
 
-    // Update consultation status
-    const updated = await prisma.consultation.update({
-      where: { id },
-      data: {
-        status: 'ACCEPTED',
-        startedAt: new Date(),
-      },
-      include: {
-        customer: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
+    // Use transaction to update consultation, create chat, and notify
+    const { updated } = await prisma.$transaction(async (tx) => {
+      // Update consultation status
+      const updated = await tx.consultation.update({
+        where: { id },
+        data: {
+          status: 'ACCEPTED',
+          startedAt: new Date(),
+        },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            }
           }
         }
-      }
-    });
+      });
 
-    // Create chat thread for consultation
-    const chatThread = await prisma.chatThread.upsert({
-      where: { consultationId: updated.id },
-      create: {
-        type: 'CONSULTATION',
-        consultationId: updated.id,
-        participants: {
-          create: [
-            { userId: updated.customer.id },
-            { userId: session.user.id }
-          ]
+      // Create chat thread for consultation
+      const chatThread = await createConsultationChat(
+        updated.id,
+        updated.customer.id,
+        session.user.id!,
+        tx
+      );
+
+      // Send notification to customer
+      await tx.notification.create({
+        data: {
+          userId: updated.customer.id,
+          type: 'SYSTEM',
+          title: 'Consultation Accepted',
+          content: `Your consultation request has been accepted. You can now start chatting with the expert.`,
+          link: `/messages/${chatThread.id}`,
         }
-      },
-      update: {}
-    });
+      });
 
-    // Send notification to customer
-    await prisma.notification.create({
-      data: {
-        userId: updated.customer.id,
-        type: 'SYSTEM',
-        title: 'Consultation Accepted',
-        content: `Your consultation request has been accepted. You can now start chatting with the expert.`,
-        link: `/messages/${chatThread.id}`,
-      }
+      return { updated, chatThread };
     });
 
     return NextResponse.json({

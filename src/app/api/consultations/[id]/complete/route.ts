@@ -34,6 +34,9 @@ export async function PATCH(
         customerId: true,
         status: true,
         amount: true,
+        payment: {
+          select: { id: true },
+        },
         expert: {
           select: {
             subscriptionTier: true,
@@ -79,29 +82,58 @@ export async function PATCH(
     const platformFee = Math.round((consultation.amount * platformFeePercentage) / 100);
     const expertEarnings = consultation.amount - platformFee;
 
-    // Update consultation and expert stats
-    await prisma.$transaction([
+    // Update consultation, expert stats, payment, and notify customer
+    const transactionOps: any[] = [
       // Mark consultation as completed
       prisma.consultation.update({
         where: { id },
         data: {
           status: 'COMPLETED',
           completedAt: new Date(),
+          platformFee: platformFee,
+          expertEarnings: expertEarnings,
         }
       }),
 
-      // Update expert stats (counter will be incremented by middleware)
+      // Update expert stats
       prisma.user.update({
         where: { id: consultation.expertId },
         data: {
           consultationsCount: { increment: 1 },
           consultationRevenue: { increment: expertEarnings },
         }
-      })
-    ]);
+      }),
 
-    // TODO: Send notification to customer to leave review
-    // TODO: Process payment release
+      // Send notification to customer
+      prisma.notification.create({
+        data: {
+          userId: consultation.customerId,
+          type: 'REVIEW',
+          title: 'Consultation Completed',
+          content: 'Your consultation has been completed. Please rate your experience.',
+          link: `/consultations/${id}`,
+        }
+      })
+    ];
+
+    // Release payment if it exists
+    if (consultation.payment) {
+      transactionOps.push(
+        prisma.payment.update({
+          where: { consultationId: id },
+          data: {
+            status: 'COMPLETED',
+            escrowStatus: 'RELEASED',
+            releasedAt: new Date(),
+            completedAt: new Date(),
+            platformFee: platformFee,
+            netAmount: expertEarnings,
+          }
+        })
+      );
+    }
+
+    await prisma.$transaction(transactionOps);
 
     return NextResponse.json({
       success: true,
