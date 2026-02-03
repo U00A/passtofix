@@ -27,6 +27,9 @@
   import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
   import Image from "next/image";
   import DarkVeil from "@/components/ui/DarkVeil";
+  import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
+  import { CardContainer, CardBody, CardItem } from "@/components/ui/3d-card";
+  import DecryptedText from "@/components/ui/DecryptedText";
   
   // --- Types ---
   interface Stats {
@@ -306,7 +309,15 @@
                             <div className="w-16 h-16 bg-white/10 dark:bg-black/10 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
                                 <Laptop size={32} />
                             </div>
-                            <p className="font-semibold text-sm">SGMHA</p>
+                            <p className="font-semibold text-sm">
+                                <DecryptedText 
+                                    text="SGMHA" 
+                                    speed={100}
+                                    maxIterations={10}
+                                    animateOn="view"
+                                    className="font-semibold"
+                                />
+                            </p>
                         </div>
                         <div className="hidden md:flex justify-center">
                             <ArrowRight className="text-zinc-300 dark:text-zinc-600" size={32} />
@@ -387,40 +398,58 @@
                 
                 <div className="grid md:grid-cols-3 gap-6">
                     {featuredItems.length > 0 ? featuredItems.map((item) => (
-                         <div key={item.id} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden hover-lift cursor-pointer group">
-                            <div className="aspect-[4/3] relative overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                                {item.images[0]?.url ? (
-                                    <Image 
-                                        src={item.images[0].url} 
-                                        alt={item.title} 
-                                        fill
-                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-zinc-400">No Image</div>
-                                )}
-                                <div className="absolute bottom-3 left-3 bg-white dark:bg-zinc-800 px-3 py-1 rounded-lg shadow-md">
-                                    <span className="font-bold text-black dark:text-white">{item.price ? `${item.price} DA` : 'N/A'}</span>
-                                </div>
-                            </div>
-                            <div className="p-4">
-                                <h3 className="font-bold text-black dark:text-white mb-1 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors line-clamp-1">{item.title}</h3>
-                                <p className="text-sm text-zinc-500 mb-3">Professional Seller</p>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        {item.seller?.image ? (
-                                             <Image src={item.seller.image} alt="Seller" width={24} height={24} className="rounded-full" />
-                                        ) : (
-                                            <div className="w-6 h-6 rounded-full bg-zinc-300 dark:bg-zinc-700" />
-                                        )}
-                                        <span className="text-xs text-zinc-600 dark:text-zinc-400">{item.seller?.name || "Seller"}</span>
+                         <CardContainer key={item.id} className="inter-var w-full h-full p-0" containerClassName="py-0">
+                            <CardBody className="bg-white dark:bg-zinc-900/40 relative group/card border-zinc-200 dark:border-zinc-800 w-auto h-auto rounded-xl border p-0 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
+                                <CardItem
+                                    translateZ="50"
+                                    className="w-full aspect-[4/3] relative overflow-hidden rounded-t-xl bg-zinc-100 dark:bg-zinc-800"
+                                >
+                                    {item.images[0]?.url ? (
+                                        <Image 
+                                            src={item.images[0].url} 
+                                            alt={item.title} 
+                                            fill
+                                            className="object-cover group-hover/card:scale-105 transition-transform duration-500"
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-zinc-400">No Image</div>
+                                    )}
+                                    <div className="absolute bottom-3 left-3 bg-white dark:bg-zinc-800 px-3 py-1 rounded-lg shadow-md">
+                                        <span className="font-bold text-black dark:text-white">{item.price ? `${item.price} DA` : 'N/A'}</span>
                                     </div>
-                                    <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
-                                        <ShieldCheck size={12} /> Verified
-                                    </span>
+                                </CardItem>
+                                
+                                <div className="p-4">
+                                    <CardItem
+                                        as="h3"
+                                        translateZ="40"
+                                        className="font-bold text-black dark:text-white mb-1 transition-colors line-clamp-1"
+                                    >
+                                        {item.title}
+                                    </CardItem>
+                                    <CardItem
+                                        as="p"
+                                        translateZ="30"
+                                        className="text-sm text-zinc-500 mb-3"
+                                    >
+                                        Professional Seller
+                                    </CardItem>
+                                    <div className="flex items-center justify-between">
+                                        <CardItem translateZ="20" className="flex items-center gap-2">
+                                            {item.seller?.image ? (
+                                                 <Image src={item.seller.image} alt="Seller" width={24} height={24} className="rounded-full" />
+                                            ) : (
+                                                <div className="w-6 h-6 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+                                            )}
+                                            <span className="text-xs text-zinc-600 dark:text-zinc-400">{item.seller?.name || "Seller"}</span>
+                                        </CardItem>
+                                        <CardItem translateZ="20" className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+                                            <ShieldCheck size={12} /> Verified
+                                        </CardItem>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
+                            </CardBody>
+                         </CardContainer>
                     )) : (
                         <div className="col-span-3 text-center py-12 text-zinc-500">
                             No active listings at the moment.
@@ -446,15 +475,32 @@
                         { icon: ShieldCheck, title: "Trusted Experts", desc: "All experts are verified with their credentials checked.", color: "cyan" },
                         { icon: Package, title: "All in One Place", desc: "Problems, parts, experts, and schematics in one platform.", color: "green" }
                     ].map((feat, i) => (
-                        <div key={i} className="bg-white dark:bg-zinc-900 p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 hover-lift group">
-                            <div className={`w-14 h-14 bg-${feat.color}-100 dark:bg-${feat.color}-900/30 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                                <feat.icon className={`text-2xl text-${feat.color}-600 dark:text-${feat.color}-400`} size={28} />
-                            </div>
-                            <h3 className="text-xl font-bold text-black dark:text-white mb-3">{feat.title}</h3>
-                            <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
-                                {feat.desc}
-                            </p>
-                        </div>
+                        <CardContainer key={i} className="inter-var w-full h-full p-0" containerClassName="py-0">
+                            <CardBody className="bg-white dark:bg-zinc-900/40 relative group/card border-zinc-200 dark:border-zinc-800 w-auto h-auto rounded-2xl border p-8 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
+                                <CardItem
+                                    translateZ="50"
+                                    className={`w-14 h-14 bg-${feat.color}-100 dark:bg-${feat.color}-900/30 rounded-2xl flex items-center justify-center mb-6`}
+                                >
+                                    <feat.icon className={`text-2xl text-${feat.color}-600 dark:text-${feat.color}-400`} size={28} />
+                                </CardItem>
+                                
+                                <CardItem
+                                    as="h3"
+                                    translateZ="40"
+                                    className="text-xl font-bold text-black dark:text-white mb-3"
+                                >
+                                    {feat.title}
+                                </CardItem>
+                                
+                                <CardItem
+                                    as="p"
+                                    translateZ="30"
+                                    className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed"
+                                >
+                                    {feat.desc}
+                                </CardItem>
+                            </CardBody>
+                        </CardContainer>
                     ))}
                 </div>
             </div>
@@ -605,33 +651,13 @@
                         <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">What Our Community Says</h2>
                     </div>
                     
-                    <div className="grid md:grid-cols-3 gap-6">
-                        {testimonials.slice(0, 3).map((item) => (
-                             <div key={item.id} className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border border-zinc-100 dark:border-zinc-800 rounded-2xl p-6 hover-lift shadow-sm">
-                                <div className="flex items-center gap-1 mb-4 text-yellow-400">
-                                    <Star fill="currentColor" size={14} />
-                                    <Star fill="currentColor" size={14} />
-                                    <Star fill="currentColor" size={14} />
-                                    <Star fill="currentColor" size={14} />
-                                    <Star fill="currentColor" size={14} />
-                                </div>
-                                <p className="text-zinc-700 dark:text-zinc-300 mb-6 leading-relaxed">
-                                    &quot;{item.content}&quot;
-                                </p>
-                                <div className="flex items-center gap-3">
-                                    {item.reviewer.image ? (
-                                        <Image src={item.reviewer.image} alt={item.reviewer.name} width={48} height={48} className="rounded-full" />
-                                    ) : (
-                                        <div className="w-12 h-12 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold">{item.reviewer.name[0]}</div>
-                                    )}
-                                    <div>
-                                        <h4 className="font-bold text-black dark:text-white text-sm">{item.reviewer.name}</h4>
-                                        <p className="text-xs text-zinc-500">{item.reviewer.role}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                <div className="h-[20rem] rounded-md flex flex-col antialiased items-center justify-center relative overflow-hidden">
+                    <InfiniteMovingCards
+                        items={testimonials}
+                        direction="right"
+                        speed="slow"
+                    />
+                </div>
                 </div>
             </section>
         )}
