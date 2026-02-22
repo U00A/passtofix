@@ -1,30 +1,23 @@
 "use client";
 
-import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
+import { getHomeStats } from "@/lib/actions/home";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { 
   ArrowRight,
-  CheckCircle,
-  Package, 
+  Users,
   MapPin, 
-  Search, 
-  Handshake, 
   MessageSquare,
   Zap,
   Cpu,
-  ShieldAlert,
   Terminal,
   Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AnimatedNumbers from "@/components/ui/AnimatedNumbers";
-import Image from "next/image";
-import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
 import { ShaderBackground } from "@/components/ui/neural-network-hero";
 import ProfileCard from "@/components/ui/profile-card";
-import InfiniteMenu from "@/components/ui/infinite-menu";
 
 interface Stats {
   userCount: number;
@@ -32,54 +25,15 @@ interface Stats {
   itemsCount: number;
 }
 
-interface Testimonial {
-  id: string;
-  content: string;
-  reviewer: {
-    name: string;
-    role: string;
-    image: string | null;
-  };
-}
-
-interface FeaturedItem {
-  id: string;
-  title: string;
-  price: number | null;
-  images: { url: string }[];
-  seller: { name: string | null; image: string | null } | null;
-}
 
 export default function Home() {
   const [stats, setStats] = useState<Stats>({ userCount: 0, solvedCount: 0, itemsCount: 0 });
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const s = await getHomeStats();
-        const t = await getRecentTestimonials();
-        const f = await getFeaturedMarketplaceItems();
-        
         setStats(s);
-        setTestimonials(t.map((item) => ({
-            id: item.id,
-            content: item.content || "",
-            reviewer: {
-              name: item.reviewer.name || "Anonymous",
-              role: (item.reviewer.role as string) || "Member",
-              image: item.reviewer.image,
-            },
-        })));
-        
-        setFeaturedItems(f.map(item => ({
-           id: item.id,
-           title: item.title,
-           price: (item as any).price || 0,
-           images: item.images,
-           seller: item.seller
-        })));
 
       } catch (err) {
         console.error("Failed to fetch home data", err);
