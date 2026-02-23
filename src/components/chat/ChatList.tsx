@@ -1,11 +1,13 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
-import { Search, MoreVertical, Plus } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import OnlineStatus from './OnlineStatus';
 import { User } from '@/types/chat';
+import { CometChat } from '@cometchat/chat-sdk-javascript';
 
 interface ChatThread {
   id: string;
@@ -26,8 +28,91 @@ interface ChatListProps {
   threads: ChatThread[];
 }
 
-export default function ChatList({ threads }: ChatListProps) {
+export default function ChatList({ threads: initialThreads }: ChatListProps) {
   const pathname = usePathname();
+  const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchConversations = async () => {
+      try {
+        const conversationsRequest = new CometChat.ConversationsRequestBuilder()
+          .setConversationType("group" as any)
+          .setLimit(50)
+          .build();
+        
+        const conversations = await conversationsRequest.fetchNext();
+        if (!isMounted) return;
+
+        setThreads(prevThreads => {
+          return prevThreads.map(thread => {
+            const convo = conversations.find(
+              c => c.getConversationType() === "group" &&
+                   (c.getConversationWith() as CometChat.Group).getGuid() === thread.id
+            );
+            
+            if (convo) {
+              const lastMsg = convo.getLastMessage();
+              let content = 'Message';
+              if (lastMsg instanceof CometChat.TextMessage) {
+                content = lastMsg.getText();
+              } else if (lastMsg instanceof CometChat.MediaMessage) {
+                content = 'Attached a file';
+              }
+
+              return {
+                ...thread,
+                unreadCount: convo.getUnreadMessageCount(),
+                lastMessage: lastMsg ? {
+                  content,
+                  createdAt: new Date(lastMsg.getSentAt() * 1000).toISOString()
+                } : thread.lastMessage
+              };
+            }
+            return thread;
+          });
+        });
+      } catch (err) {
+        console.error("Failed to fetch CometChat conversations", err);
+      }
+    };
+
+    fetchConversations();
+
+    const listenerId = `CHAT_LIST_LISTENER_${Date.now()}`;
+    CometChat.addMessageListener(
+      listenerId,
+      new CometChat.MessageListener({
+        onTextMessageReceived: (textMessage: CometChat.TextMessage) => {
+          if (!isMounted) return;
+          const threadId = textMessage.getReceiverId();
+          
+          setThreads(prev => prev.map(t => {
+            if (t.id === threadId) {
+              // If we are currently viewing this thread, unread count shouldn't increment
+              // But accurate unread counts require marking messages as read in the active ChatWindow
+              const isActive = pathname === `/chat/${threadId}`;
+              return {
+                ...t,
+                unreadCount: isActive ? 0 : t.unreadCount + 1,
+                lastMessage: {
+                  content: textMessage.getText(),
+                  createdAt: new Date(textMessage.getSentAt() * 1000).toISOString()
+                }
+              };
+            }
+            return t;
+          }));
+        }
+      })
+    );
+
+    return () => {
+      isMounted = false;
+      CometChat.removeMessageListener(listenerId);
+    };
+  }, [pathname]);
 
   return (
     <div className="flex flex-col h-full bg-background/50 backdrop-blur-xl border-r border-border/40">

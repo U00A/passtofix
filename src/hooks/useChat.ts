@@ -1,89 +1,182 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useSocket } from '@/providers/SocketProvider';
+import { useState, useEffect, useCallback } from 'react';
+import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { Message } from '@/types/chat';
+import { useSession } from 'next-auth/react';
 
 export function useChat(threadId: string) {
-  const socket = useSocket();
+  const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [typingUser, setTypingUser] = useState<string | null>(null);
 
+  const mapCometChatMessage = useCallback((msg: CometChat.BaseMessage): Message | null => {
+    if (!(msg instanceof CometChat.TextMessage)) return null;
+    
+    return {
+      id: msg.getId().toString(),
+      content: msg.getText(),
+      type: 'TEXT',
+      senderId: msg.getSender().getUid(),
+      threadId: msg.getReceiverId(),
+      createdAt: new Date(msg.getSentAt() * 1000),
+      updatedAt: new Date(msg.getSentAt() * 1000),
+      sender: {
+        id: msg.getSender().getUid(),
+        name: msg.getSender().getName(),
+        image: msg.getSender().getAvatar(),
+        username: msg.getSender().getUid(),
+      }
+    };
+  }, []);
+
   useEffect(() => {
-    if (!socket || !threadId) return;
+    if (!threadId || !session?.user?.id) return;
 
-    // Join thread
-    socket.emit('join_thread', threadId);
+    let isMounted = true;
 
-    // Listen for messages
-    socket.on('new_message', (message) => {
-      setMessages((prev) => [...prev, message]);
-    });
+    const ensureGroupExists = async () => {
+      try {
+        await CometChat.getGroup(threadId);
+      } catch (error: unknown) {
+        const err = error as { code?: string };
+        if (err.code === 'ERR_GUID_NOT_FOUND') {
+          const group = new CometChat.Group(threadId, `Chat-${threadId.slice(-4)}`, CometChat.GROUP_TYPE.PUBLIC, "");
+          try {
+            await CometChat.createGroup(group);
+            await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
+          } catch (e: unknown) {
+            const createErr = e as { code?: string };
+            if (createErr.code !== 'ERR_GROUP_ALREADY_EXISTS' && createErr.code !== 'ERR_ALREADY_JOINED') {
+              console.error('Failed to auto-create CometChat group:', e);
+            }
+          }
+        } else {
+          throw error;
+        }
+      }
+  
+      try {
+         // Make sure we are in it
+         await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
+      } catch(e: unknown) {
+         // Ignore already joined errors
+         const joinErr = e as { code?: string };
+         if (joinErr.code !== 'ERR_ALREADY_JOINED') console.error(e);
+      }
+    };
 
-    // Listen for message updates (edit/delete)
-    socket.on('message_updated', (updatedMessage) => {
-      setMessages((prev) => prev.map(msg => 
-        msg.id === updatedMessage.id ? { ...msg, ...updatedMessage } : msg
-      ));
-    });
+    const initThread = async () => {
+      await ensureGroupExists();
+      
+      const limit = 50;
+      const messagesRequest = new CometChat.MessagesRequestBuilder()
+        .setGUID(threadId)
+        .setLimit(limit)
+        .build();
 
-    // Typing indicators
-    socket.on('user_typing', ({ userId }) => {
-      setTypingUser(userId);
-      setIsTyping(true);
-    });
+      try {
+        const fetchedMessages = await messagesRequest.fetchPrevious();
+        if (!isMounted) return;
+        
+        const mapped = fetchedMessages
+          .map(mapCometChatMessage)
+          .filter((m: Message | null): m is Message => m !== null);
+          
+        setMessages(mapped);
+      } catch (error) {
+        console.error("Message fetching failed", error);
+      }
+    };
 
-    socket.on('user_stopped_typing', () => {
-      setIsTyping(false);
-      setTypingUser(null);
-    });
+    initThread();
+
+    const listenerId = `LISTENER_${threadId}_${Date.now()}`;
+    CometChat.addMessageListener(
+      listenerId,
+      new CometChat.MessageListener({
+        onTextMessageReceived: (textMessage: CometChat.TextMessage) => {
+          if (textMessage.getReceiverId() === threadId) {
+            const mapped = mapCometChatMessage(textMessage);
+            if (mapped && isMounted) {
+              setMessages((prev) => [...prev, mapped]);
+            }
+          }
+        },
+        onTypingStarted: (typingIndicator: CometChat.TypingIndicator) => {
+          if (typingIndicator.getReceiverId() === threadId) {
+            setTypingUser(typingIndicator.getSender().getUid());
+            setIsTyping(true);
+          }
+        },
+        onTypingEnded: (typingIndicator: CometChat.TypingIndicator) => {
+          if (typingIndicator.getReceiverId() === threadId) {
+            setIsTyping(false);
+            setTypingUser(null);
+          }
+        }
+      })
+    );
 
     return () => {
-      socket.emit('leave_thread', threadId);
-      socket.off('new_message');
-      socket.off('message_updated'); // Added cleanup
-      socket.off('user_typing');
-      socket.off('user_stopped_typing');
+      isMounted = false;
+      CometChat.removeMessageListener(listenerId);
     };
-  }, [socket, threadId]);
+  }, [threadId, session?.user?.id, mapCometChatMessage]);
 
-  const sendMessage = (content: string, attachments: string[] = []) => {
-    if (!socket) return;
-    socket.emit('send_message', { threadId, content, attachments });
-  };
+  const sendMessage = async (content: string) => {
+    if (!content.trim()) return;
+    
+    const textMessage = new CometChat.TextMessage(
+      threadId,
+      content,
+      CometChat.RECEIVER_TYPE.GROUP
+    );
 
-  const editMessage = async (messageId: string, newContent: string) => {
     try {
-      await fetch(`/api/chat/messages/${messageId}/edit`, {
-         method: 'PATCH',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ content: newContent })
-      });
-      // Optimistic update could go here, but we rely on socket 'message_updated'
-    } catch (error) {
-      console.error('Edit failed', error);
+      const sentMessage = await CometChat.sendMessage(textMessage);
+      const mapped = mapCometChatMessage(sentMessage);
+      if (mapped) {
+        setMessages((prev) => [...prev, mapped]);
+      }
+    } catch (error: unknown) {
+      console.error("Message sending failed", error);
     }
   };
-
+  
+  const editMessage = async (messageId: string, newContent: string) => {
+    try {
+      const msg = new CometChat.TextMessage(threadId, newContent, CometChat.RECEIVER_TYPE.GROUP);
+      msg.setId(parseInt(messageId));
+      const updatedMsg = await CometChat.editMessage(msg);
+      
+      const mapped = mapCometChatMessage(updatedMsg);
+      if (mapped) {
+        setMessages(prev => prev.map(m => m.id === messageId ? mapped : m));
+      }
+    } catch (e: unknown) {
+      console.error("Failed to edit msg", e);
+    }
+  };
+  
   const deleteMessage = async (messageId: string) => {
-     try {
-       await fetch(`/api/chat/messages/${messageId}`, {
-          method: 'DELETE'
-       });
-     } catch (error) {
-       console.error('Delete failed', error);
-     }
+    try {
+      await CometChat.deleteMessage(messageId);
+      setMessages(prev => prev.filter(m => m.id !== messageId));
+    } catch (e: unknown) {
+      console.error("Failed to delete msg", e);
+    }
   };
-
+  
   const startTyping = () => {
-    if (!socket) return;
-    socket.emit('typing_start', threadId);
+    const typingNotification = new CometChat.TypingIndicator(threadId, CometChat.RECEIVER_TYPE.GROUP);
+    CometChat.startTyping(typingNotification);
   };
-
+  
   const stopTyping = () => {
-    if (!socket) return;
-    socket.emit('typing_stop', threadId);
+    const typingNotification = new CometChat.TypingIndicator(threadId, CometChat.RECEIVER_TYPE.GROUP);
+    CometChat.endTyping(typingNotification);
   };
 
   return {

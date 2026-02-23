@@ -1,6 +1,5 @@
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { getIO } from '@/lib/socket';
 import { NextRequest, NextResponse } from 'next/server';
 
 interface RouteParams {
@@ -65,13 +64,7 @@ export async function PATCH(
       }
     });
 
-    // Notify thread participants
-    try {
-      const io = getIO();
-      io.to(`thread:${message.threadId}`).emit('message_updated', updatedMessage);
-    } catch (e) {
-      console.error('Socket notification failed:', e);
-    }
+    // Notify thread participants (handled client-side by CometChat)
 
     return NextResponse.json(updatedMessage);
   } catch (error) {
@@ -123,14 +116,7 @@ export async function DELETE(
       }
     });
 
-    // Notify thread participants
-    try {
-      const io = getIO();
-      // We can emit 'message_updated' or a specific 'message_deleted'
-      io.to(`thread:${message.threadId}`).emit('message_updated', deletedMessage);
-    } catch (e) {
-      console.error('Socket notification failed:', e);
-    }
+    // Notify thread participants (handled client-side by CometChat)
 
     return NextResponse.json({ success: true, message: deletedMessage });
   } catch (error) {
