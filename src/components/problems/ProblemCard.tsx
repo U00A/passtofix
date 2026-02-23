@@ -34,10 +34,10 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
   const status = statusConfig[problem.status];
 
   return (
-    <div className="w-full bg-card border border-border rounded-xl overflow-hidden hover:border-ring transition-colors duration-200 mb-4 group relative shadow-sm hover:shadow-md">
-       <Link href={`/problems/${problem.id}`} className="flex flex-col p-4">
+    <div className="w-full bg-white/50 dark:bg-zinc-900/40 backdrop-blur-xl border border-white/40 dark:border-zinc-800/60 rounded-2xl overflow-hidden hover:border-amber-500/30 dark:hover:border-amber-400/30 transition-all duration-300 mb-4 group relative shadow-lg shadow-zinc-200/50 dark:shadow-black/50 hover:shadow-amber-500/10 hover:-translate-y-1">
+       <Link href={`/problems/${problem.id}`} className="flex flex-col p-5">
           {/* Header Meta */}
-          <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground mb-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-4">
              <div className="flex items-center gap-1.5">
                 {problem.categoryIcon ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -54,7 +54,7 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
           </div>
 
           {/* Title */}
-          <h3 className="text-lg sm:text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors leading-snug">{problem.title}</h3>
+          <h3 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-3 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors leading-snug">{problem.title}</h3>
           
           {/* Image in the middle (Full Focus) */}
           {problem.image && (
@@ -69,7 +69,7 @@ export default function ProblemCard({ problem }: ProblemCardProps) {
           )}
 
           {/* Body/Excerpt */}
-          <p className="text-muted-foreground text-sm line-clamp-2 leading-relaxed mb-4">
+          <p className="text-zinc-600 dark:text-zinc-400 text-sm line-clamp-2 leading-relaxed mb-5">
             {problem.excerpt}
           </p>
 

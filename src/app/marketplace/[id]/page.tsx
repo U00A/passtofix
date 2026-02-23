@@ -112,11 +112,14 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
   const isOwner = session?.user?.id === item.sellerId;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] relative overflow-hidden font-sans text-zinc-900 dark:text-zinc-100 selection:bg-cyan-500/30">
+      {/* Background ambient light */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[500px] bg-cyan-500/10 dark:bg-cyan-500/10 blur-[120px] pointer-events-none rounded-full opacity-60" />
+
       {/* Mobile Back Header */}
-      <MobilePageHeader fallbackHref="/marketplace" />
+      <MobilePageHeader fallbackHref="/marketplace" className="relative z-10 bg-white/50 dark:bg-zinc-950/50 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-900" />
       
-      <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1400px]">
+      <div className="relative z-10 container mx-auto px-4 lg:px-8 py-6 lg:py-8 max-w-[1400px]">
         {/* Breadcrumbs */}
         <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6 overflow-x-auto whitespace-nowrap pb-2 scrollbar-none">
           <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -147,7 +150,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
           <div className="min-w-0 space-y-6">
             {/* Seller Controls */}
             {isOwner && (
-              <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4">
+              <div className="bg-amber-500/10 dark:bg-amber-500/5 border border-amber-500/20 backdrop-blur-md rounded-2xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-amber-600">
@@ -162,12 +165,12 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             )}
 
             {/* Gallery Card */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+            <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/40 dark:border-zinc-800/60 rounded-3xl overflow-hidden shadow-xl shadow-zinc-200/50 dark:shadow-black/50">
               <MarketplaceClient images={item.images.map(img => img.url)} />
             </div>
 
             {/* Product Details Card */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 md:p-8 shadow-sm">
+            <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/40 dark:border-zinc-800/60 rounded-3xl p-6 md:p-8 shadow-xl shadow-zinc-200/50 dark:shadow-black/50">
               {/* Status Badges */}
               <div className="flex flex-wrap items-center gap-2 mb-4">
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-full ${conditionColors[item.condition] || 'bg-secondary text-secondary-foreground'}`}>
@@ -196,13 +199,13 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
               </div>
 
               {/* Title */}
-              <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 dark:text-white mb-4 leading-tight">
+              <h1 className="text-3xl md:text-4xl font-black text-black dark:text-white mb-4 leading-tight tracking-tight">
                 {item.title}
               </h1>
               
               {/* Price */}
               <div className="flex items-baseline gap-2 mb-6">
-                <div className="text-4xl md:text-5xl font-black text-cyan-600 dark:text-cyan-400 tracking-tight">
+                <div className="text-4xl md:text-5xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 tracking-tight">
                   {formatPrice(item.price)}
                 </div>
               </div>
@@ -300,9 +303,11 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
           </div>
 
           {/* Sidebar */}
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             {/* Quick Price Card */}
-            <div className="hidden lg:block bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+            <div className="hidden lg:block bg-gradient-to-br from-cyan-600 to-blue-700 dark:from-cyan-500/90 dark:to-blue-600/90 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-3xl p-8 text-white shadow-2xl shadow-cyan-900/20 dark:shadow-cyan-900/40 overflow-hidden relative group">
+              {/* Card internal glow */}
+              <div className="absolute -top-24 -right-24 w-48 h-48 bg-white/20 rounded-full blur-3xl group-hover:bg-white/30 transition-colors duration-500"></div>
               <div className="text-sm font-medium text-white/80 mb-1">Price</div>
               <div className="text-3xl font-black mb-4">{formatPrice(item.price)}</div>
               
@@ -326,7 +331,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             </div>
 
             {/* Seller Card */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+            <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/40 dark:border-zinc-800/60 rounded-3xl p-6 shadow-xl shadow-zinc-200/50 dark:shadow-black/50 hover:shadow-2xl transition-shadow duration-300">
               <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Seller</h3>
               
               <div className="flex items-center gap-3 mb-4 pb-4 border-b border-zinc-100 dark:border-zinc-800">
@@ -393,7 +398,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             </div>
 
             {/* Delivery Options */}
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
+            <div className="bg-white/60 dark:bg-zinc-900/40 backdrop-blur-2xl border border-white/40 dark:border-zinc-800/60 rounded-3xl p-6 shadow-xl shadow-zinc-200/50 dark:shadow-black/50 hover:shadow-2xl transition-shadow duration-300">
               <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Delivery</h3>
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3 p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl">
@@ -426,7 +431,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
             </div>
 
             {/* Safety Tips */}
-            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30 border border-blue-200 dark:border-blue-800 rounded-2xl p-5">
+            <div className="bg-gradient-to-br from-blue-50/80 to-cyan-50/80 dark:from-blue-900/20 dark:to-cyan-900/20 backdrop-blur-xl border border-blue-200/50 dark:border-blue-800/50 rounded-3xl p-6 shadow-xl shadow-zinc-200/50 dark:shadow-black/50">
               <h3 className="flex items-center gap-2 text-sm font-bold text-blue-700 dark:text-blue-400 mb-3">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />

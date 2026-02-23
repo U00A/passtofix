@@ -34,7 +34,7 @@ function ExpertCard({ expert }: ExpertCardProps) {
 
   return (
     <Link href={`/expert/${expert.id}`} className="block group">
-      <div className="bg-card border border-border rounded-xl p-6 hover:border-primary transition-all hover:shadow-lg h-full">
+      <div className="bg-white/50 dark:bg-zinc-900/40 backdrop-blur-xl border border-white/40 dark:border-zinc-800/60 rounded-2xl p-6 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300 shadow-lg shadow-zinc-200/50 dark:shadow-black/50 hover:shadow-primary/10 hover:-translate-y-1 h-full relative overflow-hidden group">
         {/* Header */}
         <div className="flex items-start gap-4 mb-4">
           {/* Avatar */}
@@ -155,7 +155,7 @@ export default function ExpertsClient({ initialExperts, initialTotal, categories
   return (
     <div>
       {/* Filters */}
-      <div className="bg-card border border-border rounded-xl p-6 mb-8">
+      <div className="bg-white/50 dark:bg-zinc-900/40 backdrop-blur-xl border border-white/40 dark:border-zinc-800/60 rounded-2xl p-6 mb-8 shadow-lg shadow-zinc-200/50 dark:shadow-black/50">
         <div className="grid md:grid-cols-2 gap-4">
           {/* Search */}
           <div className="relative">
@@ -168,7 +168,7 @@ export default function ExpertsClient({ initialExperts, initialTotal, categories
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search experts..."
-              className="w-full pl-10 pr-4 py-2.5 bg-secondary/50 border border-border rounded-lg text-foreground focus:border-primary focus:bg-background outline-none transition-all"
+              className="w-full pl-10 pr-4 py-3 bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl text-foreground focus:border-primary focus:bg-white dark:focus:bg-zinc-950 outline-none transition-all shadow-sm"
             />
           </div>
 
@@ -176,7 +176,7 @@ export default function ExpertsClient({ initialExperts, initialTotal, categories
           <select
             value={categoryFilter}
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-            className="px-4 py-2.5 bg-secondary/50 border border-border rounded-lg text-foreground focus:border-primary focus:bg-background outline-none transition-all cursor-pointer"
+            className="px-4 py-3 bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl text-foreground focus:border-primary focus:bg-white dark:focus:bg-zinc-950 outline-none transition-all cursor-pointer shadow-sm"
           >
             <option value="">All Categories</option>
             {categories.map(cat => (

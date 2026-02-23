@@ -115,17 +115,20 @@ export default async function ProblemsPage({ searchParams }: ProblemsPageProps) 
       }
     >
       {/* Header */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border">
-        <div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-mono uppercase tracking-tighter text-foreground mb-2">
-            Community<span className="text-muted-foreground">_</span>Problems
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border relative">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-amber-500/10 dark:bg-amber-500/5 blur-3xl pointer-events-none rounded-full" />
+        <div className="relative z-10">
+           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground mb-2">
+            Community<span className="text-amber-600 dark:text-amber-400">_Problems</span>
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base">Find solutions or ask the community for help.</p>
+          <p className="text-muted-foreground text-sm sm:text-base max-w-xl">
+            Find solutions, share your expertise, or ask the community for help with complex electronic repairs.
+          </p>
         </div>
-        <div className="flex gap-3 shrink-0">
+        <div className="flex gap-3 shrink-0 relative z-10">
           <Link 
             href="/problems/new" 
-            className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-amber-500/25 hover:-translate-y-0.5"
           >
             <Plus size={18} />
             <span>Ask Question</span>

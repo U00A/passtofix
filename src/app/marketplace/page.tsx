@@ -132,19 +132,20 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
       }
     >
       {/* Header */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border">
-        <div>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-mono uppercase tracking-tighter text-foreground mb-2">
-            Market<span className="text-muted-foreground">_</span>Place
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border relative">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-cyan-500/10 dark:bg-cyan-500/5 blur-3xl pointer-events-none rounded-full" />
+        <div className="relative z-10">
+           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground mb-2">
+            Market<span className="text-cyan-600 dark:text-cyan-400">Place</span>
           </h1>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Find quality parts from trusted sellers.
+          <p className="text-muted-foreground text-sm sm:text-base max-w-xl">
+            Find quality parts from trusted sellers. Discover, buy, and sell electronics components securely.
           </p>
         </div>
-        <div className="flex gap-3 shrink-0">
+        <div className="flex gap-3 shrink-0 relative z-10">
           <Link 
             href="/marketplace/new" 
-            className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-lg"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-xl transition-all shadow-lg hover:shadow-cyan-500/25 hover:-translate-y-0.5"
           >
             <Plus size={18} />
             <span>Sell Something</span>
