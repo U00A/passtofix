@@ -110,45 +110,66 @@ export default function VendorPortal({
   return (
     <>
       <MobilePageHeader title="Vendor Portal" fallbackHref="/" />
-      <div className="container mx-auto px-4 lg:px-8 py-8 lg:py-12 max-w-7xl text-zinc-900 dark:text-zinc-50">
+      <div className="container mx-auto px-4 lg:px-8 py-6 lg:py-12 max-w-7xl text-zinc-900 dark:text-zinc-50">
         {/* Header */}
-        <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="mb-6 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold tracking-tight">Vendor Portal</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Vendor Portal</h1>
               {businessProfile?.verified && (
                 <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border-0">
                   <CheckCircle className="w-3 h-3 mr-1" /> Verified
                 </Badge>
               )}
             </div>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Manage your store, products, orders, and business performance.
             </p>
           </div>
-          <div className="flex gap-3 shrink-0">
-            <Button variant="outline" asChild className="gap-2">
+          <div className="flex flex-wrap gap-2 sm:gap-3 shrink-0">
+            <Button variant="outline" asChild className="gap-2 text-xs sm:text-sm h-9 sm:h-10">
               <Link href={`/shops/${username}`} target="_blank">
                 <Eye className="w-4 h-4" /> View Shop
                 <ExternalLink className="w-3 h-3 opacity-50" />
               </Link>
             </Button>
-            <Button variant="outline" asChild className="gap-2">
+            <Button variant="outline" asChild className="gap-2 text-xs sm:text-sm h-9 sm:h-10">
               <Link href="/dashboard/business/design">
                 <Paintbrush className="w-4 h-4" /> Edit Storefront
               </Link>
             </Button>
-            <Button className="gap-2" onClick={() => setAddProductOpen(true)}>
+            <Button className="gap-2 text-xs sm:text-sm h-9 sm:h-10" onClick={() => setAddProductOpen(true)}>
               <Plus className="w-4 h-4" /> Add Product
             </Button>
           </div>
         </div>
 
-        {/* Main Grid: Sidebar + Content */}
-        <div className="grid gap-8 lg:gap-12 md:grid-cols-[280px_1fr]">
-          {/* Sidebar Nav */}
-          <nav className="flex flex-col gap-1 w-full overflow-x-auto md:overflow-visible pb-4 md:pb-0">
-            <div className="flex md:flex-col gap-2 min-w-max md:min-w-0">
+        {/* Mobile Tabs (horizontal scroll) */}
+        <div className="md:hidden mb-4 -mx-4 px-4">
+          <div className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                className={cn(
+                  'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap',
+                  activeTab === tab.id
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-black shadow-md'
+                    : 'bg-zinc-100 dark:bg-zinc-800/50 text-zinc-500 dark:text-zinc-400'
+                )}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Main Grid: Sidebar (desktop) + Content */}
+        <div className="grid gap-6 lg:gap-12 md:grid-cols-[260px_1fr]">
+          {/* Sidebar Nav - Desktop only */}
+          <nav className="hidden md:flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
@@ -177,7 +198,7 @@ export default function VendorPortal({
           </nav>
 
           {/* Content Area */}
-          <div className="relative min-h-[600px]">
+          <div className="relative min-h-[400px] md:min-h-[600px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -185,7 +206,7 @@ export default function VendorPortal({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.2 }}
-                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 rounded-3xl p-6 md:p-8 shadow-sm"
+                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-sm"
               >
                 {activeTab === 'overview' && (
                   <OverviewTab
@@ -328,21 +349,21 @@ function InventoryTab({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold mb-1">Inventory Manager</h2>
           <p className="text-sm text-muted-foreground">
             Manage your products, stock, and pricing.
           </p>
         </div>
-        <Button onClick={onAddProduct} className="gap-2">
+        <Button onClick={onAddProduct} className="gap-2 w-full sm:w-auto">
           <Plus className="w-4 h-4" /> Add Product
         </Button>
       </div>
 
       {/* Search & Filter */}
-      <div className="flex items-center gap-4 p-4 rounded-xl border border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-white/[0.02]">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3 sm:p-4 rounded-xl border border-zinc-100 dark:border-white/5 bg-zinc-50/50 dark:bg-white/[0.02]">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search products..."
@@ -512,7 +533,7 @@ function AnalyticsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold mb-1">Analytics</h2>
           <p className="text-sm text-muted-foreground">
@@ -520,29 +541,29 @@ function AnalyticsTab() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button variant="outline" size="sm" className="gap-2 text-xs h-8 sm:h-9">
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Refresh
           </Button>
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button variant="outline" size="sm" className="gap-2 text-xs h-8 sm:h-9">
             <Download className="h-4 w-4" /> Export
           </Button>
         </div>
       </div>
 
       {/* Time Range */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {(['7d', '30d', '90d'] as const).map((range) => (
           <button
             key={range}
             onClick={() => setTimeRange(range)}
             className={cn(
-              'px-4 py-2 text-xs font-semibold rounded-lg transition-all',
+              'px-3 sm:px-4 py-2 text-xs font-semibold rounded-lg transition-all',
               timeRange === range
                 ? 'bg-zinc-900 text-white dark:bg-white dark:text-black'
                 : 'bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-white/10'
             )}
           >
-            {range === '7d' ? 'Last 7 days' : range === '30d' ? 'Last 30 days' : 'Last 90 days'}
+            {range === '7d' ? '7 days' : range === '30d' ? '30 days' : '90 days'}
           </button>
         ))}
       </div>
@@ -567,10 +588,10 @@ function AnalyticsTab() {
       </div>
 
       {/* Traffic Chart (Simple bars) */}
-      <div className="rounded-xl border border-zinc-100 dark:border-white/5 p-6">
+      <div className="rounded-xl border border-zinc-100 dark:border-white/5 p-4 sm:p-6">
         <h3 className="font-semibold mb-1">Traffic Overview</h3>
-        <p className="text-xs text-muted-foreground mb-6">Daily views for the selected period</p>
-        <div className="h-[200px] flex items-end gap-1">
+        <p className="text-xs text-muted-foreground mb-4 sm:mb-6">Daily views for the selected period</p>
+        <div className="h-[160px] sm:h-[200px] flex items-end gap-0.5 sm:gap-1 overflow-x-auto">
           {analytics.traffic.map((day, index) => {
             const maxViews = Math.max(...analytics.traffic.map((d) => d.views));
             const height = (day.views / maxViews) * 100;
@@ -853,8 +874,8 @@ function SettingsTab({
       </div>
 
       {/* Business Logo / Banner */}
-      <div className="flex items-center gap-6 p-6 bg-zinc-50 dark:bg-white/5 rounded-2xl border border-zinc-100 dark:border-white/5">
-        <div className="w-20 h-20 rounded-2xl bg-zinc-200 dark:bg-white/10 flex items-center justify-center overflow-hidden ring-4 ring-white dark:ring-zinc-800 shadow-lg">
+      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 p-4 sm:p-6 bg-zinc-50 dark:bg-white/5 rounded-2xl border border-zinc-100 dark:border-white/5">
+        <div className="w-20 h-20 rounded-2xl bg-zinc-200 dark:bg-white/10 flex items-center justify-center overflow-hidden ring-4 ring-white dark:ring-zinc-800 shadow-lg shrink-0">
           {profile?.logo ? (
             <Image src={profile.logo} alt="Logo" width={80} height={80} className="object-cover w-full h-full" />
           ) : (
