@@ -98,18 +98,19 @@
     return (
       <div className="relative w-full min-h-screen overflow-x-hidden bg-transparent text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
+        {/* --- FULL-PAGE NEURAL NETWORK BACKGROUND --- */}
+        <div className="fixed inset-0 z-0 pointer-events-none" style={{ width: '100vw', height: '100vh' }}>
+          <ShaderBackground />
+        </div>
+
         {/* ==================== HERO SECTION ==================== */}
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      {/* --- NEURAL NETWORK BACKGROUND --- */}
-      <div className="fixed inset-0 z-0 pointer-events-auto opacity-100" style={{ width: '100vw', height: '100vh' }}>
-        <ShaderBackground />
-      </div>
 
             {/* Glow Effects */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-zinc-500/5 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] bg-zinc-500/5 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
             
             {/* Content */}
-            <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
+            <div className="relative z-10 text-center px-4 sm:px-6 max-w-6xl mx-auto">
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -124,7 +125,7 @@
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-black to-zinc-600 dark:from-white dark:to-zinc-400"
+                    className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-4 sm:mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-black to-zinc-600 dark:from-white dark:to-zinc-400"
                 >
                     Fix. Trade.<br />Connect.
                 </motion.h1>
@@ -133,7 +134,7 @@
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="text-xl md:text-2xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto mb-12 leading-relaxed"
+                    className="text-base sm:text-xl md:text-2xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed"
                 >
                     Algeria&apos;s premier platform for electronics repair. <br className="hidden md:block" />
                     Get help from certified experts, buy verified parts, grow your repair business.
@@ -145,12 +146,12 @@
                     transition={{ duration: 0.8, delay: 0.6 }}
                     className="flex flex-col sm:flex-row gap-4 justify-center items-center"
                 >
-                    <Button asChild className="group h-auto px-8 py-4 rounded-full text-lg font-bold bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                    <Button asChild className="group h-auto px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-bold bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
                         <Link href="/register">
                              Get Started <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                         </Link>
                     </Button>
-                    <Button asChild variant="outline" className="h-auto px-8 py-4 rounded-full text-lg font-bold bg-white/80 dark:bg-zinc-900/50 backdrop-blur-sm border-zinc-300 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-all">
+                    <Button asChild variant="outline" className="h-auto px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-bold bg-white/80 dark:bg-zinc-900/50 backdrop-blur-sm border-zinc-300 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-all">
                         <Link href="#how-it-works">
                              <PlayCircle className="mr-2" /> See How It Works
                         </Link>
@@ -159,9 +160,9 @@
             </div>
         </section>
   
-        <section className="relative z-20 py-12">
+        <section className="relative z-20 py-8 sm:py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-zinc-200/20 dark:divide-zinc-800/20 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 divide-x divide-zinc-200/20 dark:divide-zinc-800/20 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
                     {[
                         { label: "Active Users", value: stats.userCount, useAnimated: true },
                         { label: "Problems Solved", value: stats.solvedCount, useAnimated: true },
@@ -176,7 +177,7 @@
                             transition={{ duration: 0.5, delay: i * 0.1 }}
                             className="text-center group px-4"
                         >
-                            <div className="text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
+                            <div className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
                                 {stat.useAnimated ? <><AnimatedNumbers value={stat.value} />+</> : stat.value}
                             </div>
                             <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">{stat.label}</div>
@@ -187,7 +188,7 @@
         </section>
   
         {/* ==================== HOW IT WORKS ==================== */}
-        <section id="how-it-works" className="py-24 relative z-10">
+        <section id="how-it-works" className="py-16 sm:py-24 relative z-10">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -197,7 +198,7 @@
                     className="text-center mb-16"
                 >
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
-                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
+                    <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
                     <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
                 </motion.div>
                 
@@ -247,8 +248,8 @@
         </section>
   
         {/* ==================== PROBLEM FORUM PREVIEW ==================== */}
-        <section className="py-24 relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+        <section className="py-16 sm:py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -258,14 +259,14 @@
                 >
                     <div>
                         <span className="inline-block px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-semibold mb-4">Community</span>
-                        <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white">Recent Problems</h2>
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white">Recent Problems</h2>
                     </div>
                     <Link href="/feed" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
                         View All Problems <ArrowRight size={16} />
                     </Link>
                 </motion.div>
                 
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                     {[
                          { type: "Laptop", brand: "Dell", color: "blue", title: "My laptop won't turn on after update", desc: "After installing the latest Windows update, my Dell XPS 13 won't boot...", user: "Ahmed K.", votes: 24, comments: 8 },
                          { type: "Phone", brand: "iPhone", color: "green", title: "Screen flickering after replacement", desc: "I replaced my iPhone 11 screen with a third-party display. Now it's flickering...", user: "Sarah M.", votes: 42, comments: 15 },
@@ -303,8 +304,8 @@
         </section>
   
         {/* ==================== MARKETPLACE PREVIEW ==================== --> */}
-        <section className="py-24 relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+        <section className="py-16 sm:py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -314,14 +315,14 @@
                 >
                     <div>
                         <span className="inline-block px-4 py-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-full text-sm font-semibold mb-4">Marketplace</span>
-                        <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white">Featured Parts</h2>
+                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white">Featured Parts</h2>
                     </div>
                     <Link href="/marketplace" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
                         Browse Marketplace <ArrowRight size={16} />
                     </Link>
                 </motion.div>
                 
-                <div className="grid md:grid-cols-3 gap-6">
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                     {featuredItems.length > 0 ? featuredItems.map((item) => (
                          <CardContainer key={item.id} className="inter-var w-full h-full p-0" containerClassName="py-0">
                             <CardBody className="bg-white/60 dark:bg-white/5 backdrop-blur-xl relative group/card border-black/10 dark:border-white/10 w-auto h-auto rounded-xl border p-0 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
@@ -385,7 +386,7 @@
         </section>
   
         {/* ==================== WHY SGMHA ==================== */}
-        <section className="py-24 relative z-10">
+        <section className="py-16 sm:py-24 relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -395,13 +396,13 @@
                     className="text-center mb-12"
                 >
                     <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
-                    <h2 className="text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
+                    <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
                     <p className="text-xl text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto">
                         Explore our features - drag the sphere to discover what makes us different
                     </p>
                 </motion.div>
                 
-                <div className="h-[500px] md:h-[600px] relative rounded-2xl overflow-hidden bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10">
+                <div className="h-[400px] sm:h-[500px] md:h-[600px] relative rounded-2xl overflow-hidden bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10">
                     <InfiniteMenu
                         items={[
                             {
@@ -436,19 +437,19 @@
         </section>
   
         {/* ==================== EXPERT / PRO SECTION ==================== */}
-        <section className="py-24 relative overflow-hidden z-10">
+        <section className="py-16 sm:py-24 relative overflow-hidden z-10">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-5 dark:opacity-10 pointer-events-none">
                 <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
             </div>
             
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="grid lg:grid-cols-2 gap-12 items-center">
+                <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
                     <div>
                         <span className="px-4 py-2 bg-black/10 dark:bg-white/10 backdrop-blur-sm rounded-full text-sm font-semibold text-zinc-700 dark:text-white/80 mb-6 flex w-fit items-center gap-2">
                              <Star size={14} /> For Professionals
                         </span>
-                        <h2 className="text-4xl md:text-6xl font-black mb-6 text-black dark:text-white">
+                        <h2 className="text-3xl sm:text-4xl md:text-6xl font-black mb-6 text-black dark:text-white">
                             Are you a repair<br />professional?
                         </h2>
                         <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
@@ -491,8 +492,8 @@
         </section>
   
         {/* ==================== SUBSCRIPTION PLANS ==================== */}
-        <section className="py-24 relative z-10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
+        <section className="py-16 sm:py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -501,11 +502,11 @@
                     className="text-center mb-16"
                 >
                     <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full text-sm font-semibold mb-4">Pricing</span>
-                    <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Choose Your Plan</h2>
+                    <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Choose Your Plan</h2>
                     <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Flexible plans for every type of user</p>
                 </motion.div>
                 
-                <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
                     {[
                          { name: "Free", price: "0", sub: "For casual users", features: ["Browse all problems", "Post 3 active listings", "Ask unlimited questions", "Basic profile"] },
                          { name: "Pro", price: "1,500", sub: "For technicians", popular: true, features: ["Verified Expert badge", "Unlimited listings", "Zero selling fees", "Priority support"] },
@@ -543,11 +544,11 @@
   
         {/* ==================== TESTIMONIALS ==================== */}
         {testimonials.length > 0 && (
-             <section className="py-24 relative z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-8">
-                    <div className="text-center mb-16">
+             <section className="py-16 sm:py-24 relative z-10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
+                    <div className="text-center mb-12 sm:mb-16">
                         <span className="inline-block px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-sm font-semibold mb-4">Testimonials</span>
-                        <h2 className="text-4xl md:text-6xl font-black text-black dark:text-white mb-4">What Our Community Says</h2>
+                        <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">What Our Community Says</h2>
                     </div>
                     
                 <div className="h-[20rem] rounded-md flex flex-col antialiased items-center justify-center relative overflow-hidden">
@@ -562,30 +563,30 @@
         )}
   
         {/* ==================== CALL TO ACTION ==================== */}
-        <section className="py-32 relative overflow-hidden z-10">
+        <section className="py-20 sm:py-32 relative overflow-hidden z-10">
              {/* Glassmorphic CTA background */}
              <div className="absolute inset-0 bg-black/80 dark:bg-black/60 backdrop-blur-xl" />
              {/* Floating Glow Effects */}
-             <motion.div animate={{ x: [0, 30, -20, 0], y: [0, -20, 15, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
-             <motion.div animate={{ x: [0, -25, 15, 0], y: [0, 20, -10, 0] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} className="absolute bottom-0 right-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
+             <motion.div animate={{ x: [0, 30, -20, 0], y: [0, -20, 15, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-1/4 w-48 sm:w-96 h-48 sm:h-96 bg-white/5 rounded-full blur-3xl" />
+             <motion.div animate={{ x: [0, -25, 15, 0], y: [0, 20, -10, 0] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} className="absolute bottom-0 right-1/4 w-32 sm:w-64 h-32 sm:h-64 bg-white/5 rounded-full blur-3xl" />
              
              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                 <h2 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight text-white">
+                 <h2 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight text-white">
                      Ready to fix,<br />trade, and connect?
                  </h2>
                  <p className="text-xl text-zinc-400 mb-12 max-w-2xl mx-auto">
                      Join Algeria&apos;s largest electronics repair community today. It&apos;s free to get started.
                  </p>
                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                     <Button asChild className="h-auto px-10 py-5 bg-white text-black hover:bg-zinc-200 rounded-full text-lg font-bold shadow-2xl hover:shadow-white/20">
+                     <Button asChild className="h-auto px-8 sm:px-10 py-4 sm:py-5 bg-white text-black hover:bg-zinc-200 rounded-full text-base sm:text-lg font-bold shadow-2xl hover:shadow-white/20">
                          <Link href="/register">Get Started Free <ArrowRight className="ml-2" /></Link>
                      </Button>
-                     <Button asChild className="h-auto px-10 py-5 bg-transparent border border-white/20 hover:bg-white/10 text-white rounded-full text-lg font-bold backdrop-blur-sm">
+                     <Button asChild className="h-auto px-8 sm:px-10 py-4 sm:py-5 bg-transparent border border-white/20 hover:bg-white/10 text-white rounded-full text-base sm:text-lg font-bold backdrop-blur-sm">
                          <Link href="/contact">Contact Sales</Link>
                      </Button>
                  </div>
                  
-                 <div className="mt-12 flex items-center justify-center gap-8 text-sm text-zinc-400">
+                 <div className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm text-zinc-400">
                      <div className="flex items-center gap-2">
                          <ShieldCheck className="text-green-400" size={16} /> Secure Platform
                      </div>
