@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { 
   StorefrontSection, 
   HeroBannerProps, 
@@ -7,6 +8,14 @@ import {
   ContentBlockProps
 } from '@/types/storefront';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import HeroBannerInspector from './inspectors/HeroBannerInspector';
 import ProductGridInspector from './inspectors/ProductGridInspector';
 import TestimonialsInspector from './inspectors/TestimonialsInspector';
@@ -38,6 +47,8 @@ const getSectionLabel = (type: string): string => {
 };
 
 const PropertyInspector = ({ section, onUpdate, onDelete, onDuplicate, onClose }: PropertyInspectorProps) => {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   if (!section) {
     return (
       <div className="h-full flex flex-col">
@@ -140,12 +151,38 @@ const PropertyInspector = ({ section, onUpdate, onDelete, onDuplicate, onClose }
         <Button
           variant="destructive"
           className="w-full"
-          onClick={() => onDelete(section.id)}
+          onClick={() => setShowDeleteConfirm(true)}
         >
           <Trash2 className="h-4 w-4 mr-2" />
           Delete Section
         </Button>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {getSectionLabel(section.type)}?</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. The section and all its content will be permanently removed.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setShowDeleteConfirm(false);
+                onDelete(section.id);
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -4,45 +4,16 @@ import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { UserRole, Prisma } from '@prisma/client';
 import { StorefrontConfig } from '@/types/storefront';
-// import { auth } from '@/auth'; // Disabled until auth system is finalized
-
-// Mock auth for now if real auth isn't fully robust yet, or use the real one if available.
-// Based on previous files, I haven't seen the `auth.ts` setup fully, but I see `src/auth` folder.
-// I'll assume we can get the session or use a fixed test user for dev speed if auth fails.
+import { auth } from '@/lib/auth';
 
 async function getSessionUser() {
-  // FAST TRACK: For development content, we hardcode the test user
-  // In production, this would be: const session = await auth(); return session?.user;
-  
-  // Try to find the user
-  let user = await prisma.user.findUnique({
-    where: { username: 'tech-repair-blida' }
+  const session = await auth();
+  if (!session?.user?.id) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
   });
 
-  // If not found, create it (Seed on Demand for easier dev)
-  if (!user) {
-      try {
-        user = await prisma.user.create({
-            data: {
-                username: 'tech-repair-blida',
-                email: 'vendor@sgmha.com',
-                password: 'hashed-password-placeholder', // In real app, hash this
-                role: UserRole.BUSINESS,
-                businessProfile: {
-                    create: {
-                        businessName: 'Tech Repair Blida',
-                        description: 'Expert repair services for all your tech needs.',
-                        // status: 'VERIFIED' - Field does not exist on schema yet
-                    }
-                }
-            }
-        });
-      } catch (e) {
-          // Fallback if race condition or other error
-          console.error("Error creating seed user:", e);
-      }
-  }
-  
   return user;
 }
 

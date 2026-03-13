@@ -10,7 +10,7 @@ import {
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
-import { GripVertical, Plus, Truck, Shield, RotateCcw, Star, Heart, Zap, Clock, Gift, Award, CheckCircle, ThumbsUp, Headphones, CreditCard, Package, Quote, User } from 'lucide-react';
+import { GripVertical, Plus, Truck, Shield, RotateCcw, Star, Heart, Zap, Clock, Gift, Award, CheckCircle, ThumbsUp, Headphones, CreditCard, Package, Quote, User, ChevronUp, ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import BlockRenderer, { hasCustomBlockComponent } from '@/components/builder/BlockRenderer';
 
@@ -26,9 +26,13 @@ interface SortableSectionProps {
   onClick: () => void;
   onDuplicate?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
-const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onDelete }: SortableSectionProps) => {
+const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onDelete, onMoveUp, onMoveDown, isFirst, isLast }: SortableSectionProps) => {
   const {
     attributes,
     listeners,
@@ -434,14 +438,36 @@ const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onD
 
   return (
     <div ref={setNodeRef} style={style} className="relative group">
-      {/* Drag Handle */}
+      {/* Drag Handle + Move Controls */}
       <div
-        {...attributes}
-        {...listeners}
-        className="absolute left-2 top-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
+        className="absolute left-2 top-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity"
       >
-        <div className="bg-background/90 backdrop-blur-sm rounded p-1 shadow-lg">
-          <GripVertical className="h-5 w-5 text-muted-foreground" />
+        <div className="bg-background/90 backdrop-blur-sm rounded p-1 shadow-lg flex flex-col items-center gap-0.5">
+          {!isFirst && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onMoveUp?.(); }}
+              className="p-0.5 rounded hover:bg-muted transition-colors"
+              title="Move up"
+            >
+              <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            </button>
+          )}
+          <div
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing p-0.5"
+          >
+            <GripVertical className="h-5 w-5 text-muted-foreground" />
+          </div>
+          {!isLast && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onMoveDown?.(); }}
+              className="p-0.5 rounded hover:bg-muted transition-colors"
+              title="Move down"
+            >
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -468,9 +494,11 @@ interface PreviewCanvasProps {
   deviceMode: 'desktop' | 'tablet' | 'mobile';
   onDuplicateSection?: (id: string) => void;
   onDeleteSection?: (id: string) => void;
+  onMoveSection?: (id: string, direction: 'up' | 'down') => void;
+  totalSections?: number;
 }
 
-const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode, onDuplicateSection, onDeleteSection }: PreviewCanvasProps) => {
+const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode, onDuplicateSection, onDeleteSection, onMoveSection, totalSections }: PreviewCanvasProps) => {
   const { theme, branding, sections } = config;
 
   const deviceWidths = {
@@ -542,7 +570,7 @@ const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode,
         </header>
       )}
 
-      {sections.map((section) => (
+      {sections.map((section, index) => (
         <SortableSection
           key={section.id}
           section={section}
@@ -551,6 +579,10 @@ const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode,
           onClick={() => onSelectSection(section.id)}
           onDuplicate={onDuplicateSection}
           onDelete={onDeleteSection}
+          onMoveUp={() => onMoveSection?.(section.id, 'up')}
+          onMoveDown={() => onMoveSection?.(section.id, 'down')}
+          isFirst={index === 0}
+          isLast={index === sections.length - 1}
         />
       ))}
     </div>

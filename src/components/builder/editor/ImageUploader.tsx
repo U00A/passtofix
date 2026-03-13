@@ -1,6 +1,4 @@
 import { useState, useRef } from 'react';
-// import { supabase } from '@/integrations/supabase/client'; // Disabled for migration
-import { useAuth } from '@/hooks/useAuth'; // Adjusted import
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,15 +13,13 @@ interface ImageUploaderProps {
 }
 
 const ImageUploader = ({ value, onChange, label = 'Background Image' }: ImageUploaderProps) => {
-  // const { user } = useAuth(); // Mock auth for now
-  const user = { id: 'mock-user' }; 
   const [uploading, setUploading] = useState(false);
   const [urlInput, setUrlInput] = useState(value);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file || !user) return;
+    if (!file) return;
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
@@ -44,30 +40,24 @@ const ImageUploader = ({ value, onChange, label = 'Background Image' }: ImageUpl
     setUploading(true);
 
     try {
-      // MOCK UPLOAD for now
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      const fakeUrl = URL.createObjectURL(file);
-      
-      /* 
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'storefront');
 
-      const { error: uploadError } = await supabase.storage
-        .from('storefront-assets')
-        .upload(fileName, file, {
-          cacheControl: '3600',
-          upsert: false,
-        });
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
 
-      if (uploadError) throw uploadError;
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Upload failed');
+      }
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('storefront-assets')
-        .getPublicUrl(fileName);
-      */
+      const { url } = await response.json();
 
-      onChange(fakeUrl);
-      setUrlInput(fakeUrl);
+      onChange(url);
+      setUrlInput(url);
 
       toast.success('Image uploaded', {
         description: 'Your image has been uploaded successfully',

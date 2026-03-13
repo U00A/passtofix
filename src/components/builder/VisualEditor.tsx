@@ -17,6 +17,7 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-ki
 import { useStorefront } from '@/hooks/useStorefront';
 import { useHistory } from '@/hooks/useHistory';
 import { StorefrontSection, defaultHeroBannerProps, defaultProductGridProps, defaultTestimonialsProps, defaultFeatureCardsProps, defaultContentBlockProps, StorefrontConfig, SectionType, defaultStorefrontConfig } from '@/types/storefront';
+import { LayoutConfig, TypographyScheme, DEFAULT_LAYOUT, DEFAULT_TYPOGRAPHY } from '@/types/theme';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -274,6 +275,18 @@ const VisualEditor = () => {
     }
   };
 
+  const handleMoveSection = (id: string, direction: 'up' | 'down') => {
+    if (!localConfig) return;
+    const index = localConfig.sections.findIndex((s) => s.id === id);
+    if (index === -1) return;
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= localConfig.sections.length) return;
+    updateConfig({
+      ...localConfig,
+      sections: arrayMove(localConfig.sections, index, newIndex),
+    });
+  };
+
   const selectedSection = localConfig?.sections.find((s) => s.id === selectedSectionId) || null;
 
   if (storefrontLoading) {
@@ -439,8 +452,12 @@ const VisualEditor = () => {
                 <ThemePanel
                   theme={localConfig.theme}
                   branding={localConfig.branding}
+                  layout={localConfig.layout || DEFAULT_LAYOUT}
+                  extendedTypography={localConfig.extendedTypography || DEFAULT_TYPOGRAPHY}
                   onUpdateTheme={(theme) => updateConfig({ ...localConfig, theme })}
                   onUpdateBranding={(branding) => updateConfig({ ...localConfig, branding })}
+                  onUpdateLayout={(layout) => updateConfig({ ...localConfig, layout })}
+                  onUpdateExtendedTypography={(extendedTypography) => updateConfig({ ...localConfig, extendedTypography })}
                 />
               </TabsContent>
             </Tabs>
@@ -462,6 +479,8 @@ const VisualEditor = () => {
                   deviceMode={deviceMode}
                   onDuplicateSection={handleDuplicateSection}
                   onDeleteSection={handleDeleteSection}
+                  onMoveSection={handleMoveSection}
+                  totalSections={localConfig.sections.length}
                 />
               </SortableContext>
             </div>

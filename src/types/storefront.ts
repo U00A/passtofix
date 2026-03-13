@@ -176,6 +176,8 @@ export interface StorefrontConfig {
   theme: StorefrontTheme;
   branding: StorefrontBranding;
   sections: StorefrontSection[];
+  layout?: import('@/types/theme').LayoutConfig;
+  extendedTypography?: import('@/types/theme').TypographyScheme;
 }
 
 export interface Storefront {
