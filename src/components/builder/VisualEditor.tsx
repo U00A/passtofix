@@ -29,6 +29,7 @@ import KeyboardShortcutsDialog from '@/components/builder/editor/KeyboardShortcu
 import TemplatePicker from '@/components/builder/TemplatePicker';
 import { applyTemplate } from '@/lib/builder/templateUtils';
 import { StorefrontTemplate } from '@/lib/builder/templates';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
   ArrowLeft,
   Monitor,
@@ -43,6 +44,7 @@ import {
   Undo2,
   Redo2,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
 
 const VisualEditor = () => {
@@ -143,6 +145,13 @@ const VisualEditor = () => {
   const handleRevert = async () => {
     await revertToPublished();
     setHasUnsavedChanges(false);
+  };
+
+  const handleApplyTemplate = (template: StorefrontTemplate) => {
+    if (!localConfig) return;
+    const newConfig = applyTemplate(template, localConfig);
+    updateConfig(newConfig);
+    setShowTemplatePicker(false);
   };
 
   const handleAddSection = (type: string) => {
@@ -367,6 +376,14 @@ const VisualEditor = () => {
             </div>
 
             <div className="h-6 w-px bg-border" />
+
+            {/* Templates */}
+            <Button variant="outline" size="sm" onClick={() => setShowTemplatePicker(true)} className="gap-2">
+              <Sparkles className="h-4 w-4" />
+              Templates
+            </Button>
+
+            <div className="h-6 w-px bg-border" />
             
             {storefront?.username && (
               <Button 
@@ -404,8 +421,8 @@ const VisualEditor = () => {
         <ResizablePanelGroup direction="horizontal" className="flex-1">
           {/* Left Sidebar */}
           <ResizablePanel defaultSize={20} minSize={15} maxSize={30}>
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'sections' | 'theme')} className="h-full flex flex-col">
-              <TabsList className="mx-4 mt-4 grid grid-cols-2">
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'sections' | 'theme')} className="h-[calc(100vh-3.5rem)] flex flex-col">
+              <TabsList className="mx-4 mt-4 grid grid-cols-2 shrink-0">
                 <TabsTrigger value="sections">
                   <Layers className="h-4 w-4 mr-2" />
                   Sections
@@ -415,10 +432,10 @@ const VisualEditor = () => {
                   Theme
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="sections" className="flex-1 mt-0 overflow-hidden">
+              <TabsContent value="sections" className="flex-1 mt-0 overflow-hidden min-h-0">
                 <BlockLibrary onAddSection={handleAddSection} />
               </TabsContent>
-              <TabsContent value="theme" className="flex-1 mt-0">
+              <TabsContent value="theme" className="flex-1 mt-0 overflow-y-auto min-h-0">
                 <ThemePanel
                   theme={localConfig.theme}
                   branding={localConfig.branding}
@@ -468,6 +485,16 @@ const VisualEditor = () => {
       <DragOverlay>
         {/* Overlay for dragging */}
       </DragOverlay>
+
+      {/* Template Picker Dialog */}
+      <Dialog open={showTemplatePicker} onOpenChange={setShowTemplatePicker}>
+        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
+          <TemplatePicker
+            onSelectTemplate={handleApplyTemplate}
+            onClose={() => setShowTemplatePicker(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </DndContext>
   );
 };

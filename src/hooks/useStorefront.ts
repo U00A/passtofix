@@ -45,9 +45,9 @@ export const useStorefront = () => {
             setStorefront({
                 id: 'current-user-store', // Mock ID
                 user_id: 'current-user', // Mock ID
-                username: 'tech-repair-blida', // Content username for linking
+                username: (rawConfig as any)?.username || '', // Dynamic from server response
                 name: loadedConfig.branding?.storeName || 'My Store',
-                slug: 'my-store',
+                slug: loadedConfig.branding?.storeName?.toLowerCase().replace(/\s+/g, '-') || 'my-store',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
                 draft_config: loadedConfig,
