@@ -271,7 +271,7 @@
                          { type: "Phone", brand: "iPhone", color: "green", title: "Screen flickering after replacement", desc: "I replaced my iPhone 11 screen with a third-party display. Now it's flickering...", user: "Sarah M.", votes: 42, comments: 15 },
                          { type: "Console", brand: "PS5", color: "purple", title: "HDMI port no signal - repair advice", desc: "PS5 was working fine yesterday, now no HDMI output. Tried different cables...", user: "Karim B.", votes: 67, comments: 23 }
                     ].map((prob, i) => (
-                        <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }} whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 cursor-pointer group shadow-sm hover:shadow-xl transition-shadow duration-300">
+                        <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }} whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white/60 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-xl p-6 cursor-pointer group shadow-sm hover:shadow-xl transition-shadow duration-300">
                             <div className="flex items-center gap-2 mb-4">
                                 <span className={`px-3 py-1 bg-${prob.color}-100 dark:bg-${prob.color}-900/30 text-${prob.color}-700 dark:text-${prob.color}-300 rounded-full text-xs font-semibold`}>{prob.type}</span>
                                 <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 rounded-full text-xs font-semibold">{prob.brand}</span>
@@ -324,7 +324,7 @@
                 <div className="grid md:grid-cols-3 gap-6">
                     {featuredItems.length > 0 ? featuredItems.map((item) => (
                          <CardContainer key={item.id} className="inter-var w-full h-full p-0" containerClassName="py-0">
-                            <CardBody className="bg-white dark:bg-zinc-900/40 relative group/card border-zinc-200 dark:border-zinc-800 w-auto h-auto rounded-xl border p-0 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
+                            <CardBody className="bg-white/60 dark:bg-white/5 backdrop-blur-xl relative group/card border-black/10 dark:border-white/10 w-auto h-auto rounded-xl border p-0 hover:shadow-2xl hover:shadow-zinc-500/[0.1] transition-all duration-300">
                                 <CardItem
                                     translateZ="50"
                                     className="w-full aspect-[4/3] relative overflow-hidden rounded-t-xl bg-zinc-100 dark:bg-zinc-800"
@@ -385,7 +385,7 @@
         </section>
   
         {/* ==================== WHY SGMHA ==================== */}
-        <section className="py-24 relative z-10 bg-zinc-50 dark:bg-zinc-900">
+        <section className="py-24 relative z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -401,7 +401,7 @@
                     </p>
                 </motion.div>
                 
-                <div className="h-[500px] md:h-[600px] relative rounded-2xl overflow-hidden bg-black/5 dark:bg-white/5">
+                <div className="h-[500px] md:h-[600px] relative rounded-2xl overflow-hidden bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10">
                     <InfiniteMenu
                         items={[
                             {
@@ -436,22 +436,22 @@
         </section>
   
         {/* ==================== EXPERT / PRO SECTION ==================== */}
-        <section className="py-24 bg-black text-white relative overflow-hidden">
+        <section className="py-24 relative overflow-hidden z-10">
             {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-10 pointer-events-none">
-                <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
+            <div className="absolute inset-0 opacity-5 dark:opacity-10 pointer-events-none">
+                <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
             </div>
             
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                     <div>
-                        <span className="px-4 py-2 bg-white/10 rounded-full text-sm font-semibold text-white/80 mb-6 flex w-fit items-center gap-2">
+                        <span className="px-4 py-2 bg-black/10 dark:bg-white/10 backdrop-blur-sm rounded-full text-sm font-semibold text-zinc-700 dark:text-white/80 mb-6 flex w-fit items-center gap-2">
                              <Star size={14} /> For Professionals
                         </span>
-                        <h2 className="text-4xl md:text-6xl font-black mb-6">
+                        <h2 className="text-4xl md:text-6xl font-black mb-6 text-black dark:text-white">
                             Are you a repair<br />professional?
                         </h2>
-                        <p className="text-xl text-zinc-400 mb-8 leading-relaxed">
+                        <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
                             Join our network of certified experts and turn your skills into income. Build your reputation, get bookings, and access exclusive resources.
                         </p>
                         
@@ -463,15 +463,15 @@
                                  { text: "Access premium schematics & tools", color: "purple" },
                              ].map((item, i) => (
                                  <div key={i} className="flex items-center gap-3">
-                                     <div className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center">
+                                     <div className="w-10 h-10 bg-black/5 dark:bg-white/10 rounded-lg flex items-center justify-center">
                                          <CheckCircle size={20} className={`text-${item.color}-400`} />
                                      </div>
-                                     <span className="text-zinc-300">{item.text}</span>
+                                     <span className="text-zinc-600 dark:text-zinc-300">{item.text}</span>
                                  </div>
                              ))}
                         </div>
                         
-                        <Button asChild className="h-auto px-8 py-4 bg-white text-black hover:bg-zinc-200 rounded-full text-lg font-semibold">
+                        <Button asChild className="h-auto px-8 py-4 bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200 rounded-full text-lg font-semibold">
                             <Link href="/expert/apply">Become an Expert <ArrowRight className="ml-2" /></Link>
                         </Button>
                     </div>
@@ -511,26 +511,26 @@
                          { name: "Pro", price: "1,500", sub: "For technicians", popular: true, features: ["Verified Expert badge", "Unlimited listings", "Zero selling fees", "Priority support"] },
                          { name: "Business", price: "3,500", sub: "For repair shops", features: ["Custom storefront", "E-commerce analytics", "Bulk upload tools", "Premium support"] },
                     ].map((plan, i) => (
-                        <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.12 }} whileHover={{ y: plan.popular ? -20 : -6, transition: { duration: 0.2 } }} className={`bg-white dark:bg-zinc-900 border-2 ${plan.popular ? 'border-black dark:border-white transform md:-translate-y-4 shadow-xl' : 'border-zinc-200 dark:border-zinc-800'} rounded-2xl p-8 relative cursor-pointer`}>
+                        <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.12 }} whileHover={{ y: plan.popular ? -20 : -6, transition: { duration: 0.2 } }} className={`backdrop-blur-xl ${plan.popular ? 'bg-black/80 dark:bg-white/10 border-black/40 dark:border-white/30 transform md:-translate-y-4 shadow-xl text-white dark:text-white' : 'bg-white/60 dark:bg-white/5 border-black/10 dark:border-white/10 text-black dark:text-white'} border rounded-2xl p-8 relative cursor-pointer`}>
                             {plan.popular && (
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black dark:bg-white text-white dark:text-black px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Most Popular</div>
                             )}
                             <div className="mb-6">
-                                <h3 className="text-2xl font-bold text-black dark:text-white mb-2">{plan.name}</h3>
-                                <p className="text-zinc-500 text-sm">{plan.sub}</p>
+                                <h3 className={`text-2xl font-bold mb-2 ${plan.popular ? 'text-white' : 'text-black dark:text-white'}`}>{plan.name}</h3>
+                                <p className={`text-sm ${plan.popular ? 'text-zinc-300' : 'text-zinc-500'}`}>{plan.sub}</p>
                             </div>
                             <div className="mb-6">
-                                <span className="text-5xl font-black text-black dark:text-white">{plan.price} DA</span>
-                                <span className="text-zinc-500">/mo</span>
+                                <span className={`text-5xl font-black ${plan.popular ? 'text-white' : 'text-black dark:text-white'}`}>{plan.price} DA</span>
+                                <span className={`${plan.popular ? 'text-zinc-300' : 'text-zinc-500'}`}>/mo</span>
                             </div>
                             <ul className="space-y-3 mb-8">
                                 {plan.features.map((f, idx) => (
-                                    <li key={idx} className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+                                    <li key={idx} className={`flex items-center gap-3 text-sm ${plan.popular ? 'text-zinc-200' : 'text-zinc-600 dark:text-zinc-300'}`}>
                                         <CheckCircle size={16} className="text-green-500" /> {f}
                                     </li>
                                 ))}
                             </ul>
-                            <Button asChild className={`w-full h-auto py-3 rounded-xl font-semibold ${plan.popular ? 'bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200' : 'bg-transparent border border-zinc-300 text-black dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800'}`}>
+                            <Button asChild className={`w-full h-auto py-3 rounded-xl font-semibold ${plan.popular ? 'bg-white text-black hover:bg-zinc-200' : 'bg-transparent border border-black/20 dark:border-white/20 text-black dark:text-white hover:bg-black/5 dark:hover:bg-white/10'}`}>
                                 <Link href={plan.name === "Free" ? "/register" : plan.name === "Pro" ? "/expert/apply" : "/contact"}>
                                     Get Started
                                 </Link>
@@ -562,13 +562,15 @@
         )}
   
         {/* ==================== CALL TO ACTION ==================== */}
-        <section className="py-32 cta-gradient relative overflow-hidden text-white">
+        <section className="py-32 relative overflow-hidden z-10">
+             {/* Glassmorphic CTA background */}
+             <div className="absolute inset-0 bg-black/80 dark:bg-black/60 backdrop-blur-xl" />
              {/* Floating Glow Effects */}
              <motion.div animate={{ x: [0, 30, -20, 0], y: [0, -20, 15, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} className="absolute top-1/2 left-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
              <motion.div animate={{ x: [0, -25, 15, 0], y: [0, 20, -10, 0] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} className="absolute bottom-0 right-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
              
              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                 <h2 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight">
+                 <h2 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight text-white">
                      Ready to fix,<br />trade, and connect?
                  </h2>
                  <p className="text-xl text-zinc-400 mb-12 max-w-2xl mx-auto">
