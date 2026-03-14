@@ -1,5 +1,6 @@
 import { differenceInYears, differenceInHours } from 'date-fns';
 import prisma from "@/lib/prisma";
+import { Prisma } from '@prisma/client';
 
 export type AgeGroup = 'GEN_Z' | 'MILLENNIAL' | 'GEN_X' | 'BOOMER' | 'UNKNOWN';
 
@@ -39,7 +40,7 @@ export type FeedItemType =
   | { type: 'PROBLEM'; data: FeedProblem; score: number }
   | { type: 'MARKETPLACE'; data: FeedMarketplaceItem; score: number };
 
-export type FeedMode = 'for-you' | 'trending' | 'latest' | 'following';
+export type FeedMode = 'for-you' | 'trending' | 'latest' | 'following' | 'bookmarks';
 
 export interface FeedFilters {
   feedMode?: FeedMode;
@@ -154,29 +155,50 @@ export async function getEnhancedFeed(
     followingIds = follows.map(f => f.followingId);
   }
 
-  // Trending mode: restrict to last 48 hours
-  const trendingDateFilter = filters?.feedMode === 'trending'
+  // Bookmarks mode: get list of bookmarked IDs
+  let bookmarkedProblemIds: string[] = [];
+  let bookmarkedItemIds: string[] = [];
+  if (filters?.feedMode === 'bookmarks' && userId) {
+    const interactions = await prisma.feedInteraction.findMany({
+      where: { userId, type: 'bookmark' },
+      select: { problemId: true, itemId: true }
+    });
+    bookmarkedProblemIds = interactions.filter(i => i.problemId).map(i => i.problemId as string);
+    bookmarkedItemIds = interactions.filter(i => i.itemId).map(i => i.itemId as string);
+  }
+
+  // Date and Category Filters (respecting preferences and feed modes)
+  const maxContentAgeDate = preferences?.maxContentAge
+    ? new Date(Date.now() - preferences.maxContentAge * 24 * 60 * 60 * 1000)
+    : undefined;
+
+  const dateFilter = filters?.feedMode === 'trending'
     ? { createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } }
+    : maxContentAgeDate 
+      ? { createdAt: { gte: maxContentAgeDate } }
+      : {};
+
+  const hiddenCategoryFilter = preferences?.hiddenCategories?.length
+    ? { categoryId: { notIn: preferences.hiddenCategories } }
     : {};
 
   // 3. Fetch Problems
   let problems: FeedProblem[] = [];
   if (showProblems && (preferences?.showProblems !== false)) {
-    const problemWhere: any = {
+    const problemWhere: Prisma.ProblemWhereInput = {
+      ...dateFilter,
+      ...hiddenCategoryFilter,
       ...categoryFilter,
       ...wilayaFilter,
-      ...trendingDateFilter,
       deletedAt: null,
       status: { in: ['OPEN', 'ANSWERED'] },
-      ...(filters?.feedMode === 'following' && followingIds.length > 0
-        ? { authorId: { in: followingIds } }
+      ...(filters?.feedMode === 'following'
+        ? { authorId: { in: followingIds.length > 0 ? followingIds : ['NONE'] } }
+        : {}),
+      ...(filters?.feedMode === 'bookmarks'
+        ? { id: { in: bookmarkedProblemIds.length > 0 ? bookmarkedProblemIds : ['NONE'] } }
         : {}),
     };
-
-    // Apply hidden categories from preferences
-    if (preferences?.hiddenCategories?.length) {
-      problemWhere.categoryId = { notIn: preferences.hiddenCategories };
-    }
 
     problems = await prisma.problem.findMany({
       where: problemWhere,
@@ -200,31 +222,35 @@ export async function getEnhancedFeed(
   // 4. Fetch Marketplace Items
   let items: FeedMarketplaceItem[] = [];
   if (showMarketplace && (preferences?.showMarketplace !== false)) {
-    const itemWhere: any = {
+    const itemWhere: Prisma.MarketplaceItemWhereInput = {
+      ...dateFilter,
+      ...hiddenCategoryFilter,
       ...categoryFilter,
       ...wilayaFilter,
-      ...trendingDateFilter,
       status: 'ACTIVE',
       deletedAt: null,
-      ...(filters?.feedMode === 'following' && followingIds.length > 0
-        ? { sellerId: { in: followingIds } }
+      ...(filters?.feedMode === 'following'
+        ? { sellerId: { in: followingIds.length > 0 ? followingIds : ['NONE'] } }
+        : {}),
+      ...(filters?.feedMode === 'bookmarks'
+        ? { id: { in: bookmarkedItemIds.length > 0 ? bookmarkedItemIds : ['NONE'] } }
         : {}),
     };
 
     // Price filter
     if (filters?.minPrice !== undefined) {
-      itemWhere.price = { ...itemWhere.price, gte: filters.minPrice };
+      itemWhere.price = { ...(itemWhere.price as any || {}), gte: filters.minPrice };
     }
     if (filters?.maxPrice !== undefined) {
-      itemWhere.price = { ...itemWhere.price, lte: filters.maxPrice };
+      itemWhere.price = { ...(itemWhere.price as any || {}), lte: filters.maxPrice };
     }
 
     // Apply preferences
     if (preferences?.minPrice !== undefined) {
-      itemWhere.price = { ...itemWhere.price, gte: preferences.minPrice };
+      itemWhere.price = { ...(itemWhere.price as any || {}), gte: preferences.minPrice };
     }
     if (preferences?.maxPrice !== undefined) {
-      itemWhere.price = { ...itemWhere.price, lte: preferences.maxPrice };
+      itemWhere.price = { ...(itemWhere.price as any || {}), lte: preferences.maxPrice };
     }
     if (preferences?.hiddenCategories?.length) {
       itemWhere.categoryId = { notIn: preferences.hiddenCategories };

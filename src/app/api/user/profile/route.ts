@@ -39,6 +39,8 @@ export async function GET(request: NextRequest) {
               problems: true,
               comments: true,
               marketplaceItems: true,
+              followers: true,
+              following: true,
             }
           }
         },
@@ -59,6 +61,21 @@ export async function GET(request: NextRequest) {
         },
       });
 
+      // Check if current user is following
+      const session = await auth();
+      let isFollowing = false;
+      if (session?.user?.id) {
+        const follow = await prisma.follow.findUnique({
+          where: {
+            followerId_followingId: {
+              followerId: session.user.id,
+              followingId: userId
+            }
+          }
+        });
+        isFollowing = !!follow;
+      }
+
       return NextResponse.json({
         ...user,
         stats: {
@@ -66,7 +83,10 @@ export async function GET(request: NextRequest) {
           answers: user._count.comments,
           helpfulVotes: helpfulVotes,
           listings: user._count.marketplaceItems,
+          followers: user._count.followers,
+          following: user._count.following,
         },
+        isFollowing
       });
     }
 
@@ -102,6 +122,8 @@ export async function GET(request: NextRequest) {
             problems: true,
             comments: true,
             marketplaceItems: true,
+            followers: true,
+            following: true,
           }
         }
       },

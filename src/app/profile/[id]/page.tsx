@@ -5,6 +5,8 @@ import { useSession } from 'next-auth/react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
+import { followUser, unfollowUser } from '@/lib/actions/follow-actions';
+import { toast } from 'sonner';
 
 
 interface UserProfile {
@@ -23,10 +25,13 @@ interface UserProfile {
     answers: number;
     helpfulVotes: number;
     listings: number;
+    followers: number;
+    following: number;
   };
+  isFollowing?: boolean;
 }
 
-import { Store, Briefcase } from 'lucide-react';
+import { Store, Briefcase, UserPlus, UserCheck, Users } from 'lucide-react';
 
 export default function ProfilePage() {
   const { id } = useParams();
@@ -34,6 +39,8 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [loadingFollow, setLoadingFollow] = useState(false);
 
   const isOwnProfile = session?.user?.id === id;
 
@@ -44,6 +51,7 @@ export default function ProfilePage() {
         if (res.ok) {
           const data = await res.json();
           setProfile(data);
+          setIsFollowing(!!data.isFollowing);
         } else {
           setError('Profile not found');
         }
@@ -62,6 +70,28 @@ export default function ProfilePage() {
   const getInitials = (name: string | null) => {
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
+
+  const handleFollow = async () => {
+    if (!profile) return;
+    setLoadingFollow(true);
+    try {
+      if (isFollowing) {
+        await unfollowUser(profile.id);
+        setIsFollowing(false);
+        setProfile(prev => prev ? { ...prev, stats: { ...prev.stats, followers: prev.stats.followers - 1 } } : prev);
+        toast.success('Unfollowed');
+      } else {
+        await followUser(profile.id);
+        setIsFollowing(true);
+        setProfile(prev => prev ? { ...prev, stats: { ...prev.stats, followers: prev.stats.followers + 1 } } : prev);
+        toast.success('Following!');
+      }
+    } catch (error) {
+      toast.error('Failed to update follow status');
+    } finally {
+      setLoadingFollow(false);
+    }
   };
 
   if (isLoading) {
@@ -120,6 +150,15 @@ export default function ProfilePage() {
               <p className="text-muted-foreground mb-3 leading-relaxed">{profile.bio}</p>
             )}
             
+            <div className="flex flex-wrap gap-4 mb-4">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                {profile.stats.followers} <span className="text-muted-foreground font-normal">Followers</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                {profile.stats.following} <span className="text-muted-foreground font-normal">Following</span>
+              </span>
+            </div>
+
             <div className="flex flex-wrap gap-4">
               {profile.wilaya && (
                 <span className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -144,7 +183,7 @@ export default function ProfilePage() {
           
           
           <div className="flex flex-col gap-2 mt-auto self-start">
-            {isOwnProfile && (
+            {isOwnProfile ? (
               <Link href="/settings" className="btn btn-secondary flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -152,6 +191,18 @@ export default function ProfilePage() {
                 </svg>
                 Edit Profile
               </Link>
+            ) : (
+              <button 
+                onClick={handleFollow}
+                disabled={loadingFollow}
+                className={`btn flex items-center gap-2 ${isFollowing ? 'btn-secondary text-foreground' : 'btn-primary'}`}
+              >
+                {isFollowing ? (
+                  <><UserCheck className="w-4 h-4" /> Following</>
+                ) : (
+                  <><UserPlus className="w-4 h-4" /> Follow</>
+                )}
+              </button>
             )}
 
             {/* Shop Actions */}
