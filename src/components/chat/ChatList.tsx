@@ -40,7 +40,6 @@ export default function ChatList({ threads: initialThreads }: ChatListProps) {
 
     const fetchConversations = async () => {
       try {
-        // @ts-expect-error CometChat SDK types can be inconsistent for conversation types
         const conversationsRequest = new CometChat.ConversationsRequestBuilder()
           .setConversationType("group")
           .setLimit(50)
