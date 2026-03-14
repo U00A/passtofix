@@ -53,35 +53,37 @@ export function useChat(threadId: string) {
       if (!isMounted) return;
 
       const ensureGroupExists = async () => {
-      try {
-        await CometChat.getGroup(threadId);
-      } catch (error: unknown) {
-        const err = error as { code?: string };
-        if (err.code === 'ERR_GUID_NOT_FOUND') {
-          const group = new CometChat.Group(threadId, `Chat-${threadId.slice(-4)}`, CometChat.GROUP_TYPE.PUBLIC, "");
-          try {
-            await CometChat.createGroup(group);
-            await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
-          } catch (e: unknown) {
-            const createErr = e as { code?: string };
-            if (createErr.code !== 'ERR_GROUP_ALREADY_EXISTS' && createErr.code !== 'ERR_ALREADY_JOINED') {
-              console.error('Failed to auto-create CometChat group:', e);
+        try {
+          await CometChat.getGroup(threadId);
+        } catch (error: unknown) {
+          const err = error as { code?: string };
+          if (err.code === 'ERR_GUID_NOT_FOUND') {
+            const group = new CometChat.Group(threadId, `Chat-${threadId.slice(-4)}`, CometChat.GROUP_TYPE.PUBLIC, "");
+            try {
+              await CometChat.createGroup(group);
+              await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
+            } catch (e: unknown) {
+              const createErr = e as { code?: string };
+              if (createErr.code !== 'ERR_GROUP_ALREADY_EXISTS' && createErr.code !== 'ERR_ALREADY_JOINED') {
+                console.error('Failed to auto-create CometChat group:', e);
+              }
             }
+          } else {
+            console.error('Failed to get CometChat group:', error);
           }
-        } else {
-          throw error;
         }
-      }
-  
-      try {
-         // Make sure we are in it
-         await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
-      } catch(e: unknown) {
-         // Ignore already joined errors
-         const joinErr = e as { code?: string };
-         if (joinErr.code !== 'ERR_ALREADY_JOINED') console.error(e);
-      }
-    };
+    
+        try {
+           // Make sure we are in it
+           await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
+        } catch(e: unknown) {
+           // Ignore already joined errors
+           const joinErr = e as { code?: string };
+           if (joinErr.code !== 'ERR_ALREADY_JOINED' && joinErr.code !== 'ERR_NO_MODIFICATION_IMPLICIT') {
+              console.warn("CometChat joinGroup expected failure:", e);
+           }
+        }
+      };
 
     const initThread = async () => {
       await ensureGroupExists();

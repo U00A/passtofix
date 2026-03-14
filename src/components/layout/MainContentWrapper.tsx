@@ -9,15 +9,22 @@ export default function MainContentWrapper({ children }: { children: ReactNode }
   const isHome = pathname === '/';
   const isChat = pathname.startsWith('/chat');
 
+  if (isChat) {
+    return (
+      <main className="fixed inset-0 flex flex-col overflow-hidden bg-background z-50">
+        {children}
+      </main>
+    );
+  }
+
   return (
     <main 
       className={cn(
         "flex-1 transition-all duration-300",
         // Padding bottom for mobile nav (visible on non-home mobile)
-        !isHome && !isChat ? "pb-24 md:pb-0" : "pb-0",
+        !isHome ? "pb-24 md:pb-0" : "pb-0",
         // Padding top for header (visible on home mobile, and on all desktops)
-        isHome ? "pt-[var(--header-height)]" : isChat ? "pt-0" : "pt-0 md:pt-[var(--header-height)]",
-        isChat && "h-[100dvh] flex flex-col overflow-hidden"
+        isHome ? "pt-[var(--header-height)]" : "pt-0 md:pt-[var(--header-height)]"
       )}
     >
       {children}

@@ -57,7 +57,7 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
       unreadCount: myParticipant?.unreadCount || 0,
       listing: thread.listing ? {
         title: thread.listing.title,
-        images: thread.listing.images.map((img: { url: string }) => img.url),
+        images: Array.isArray(thread.listing.images) ? thread.listing.images.map((img: any) => typeof img === 'string' ? img : img.url || '') : [],
       } : undefined,
       updatedAt: thread.updatedAt.toISOString(),
     };
