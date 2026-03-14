@@ -5,7 +5,8 @@ import CallOverlay from './CallOverlay';
 import { useWebRTC } from '@/hooks/useWebRTC';
 import { useChat } from '@/hooks/useChat';
 import { useSession } from 'next-auth/react';
-import { Phone, Video, MoreVertical, Search, Info } from 'lucide-react';
+import { Phone, Video, MoreVertical, ChevronLeft } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import ChatInput from './ChatInput';
 import MessageBubble from './MessageBubble';
 import TypingIndicator from './TypingIndicator';
@@ -14,6 +15,7 @@ import { ChatWindowProps } from '@/types/chat';
 
 export default function ChatWindow({ threadId, recipient, initialMessages = [] }: ChatWindowProps) {
   const { data: session } = useSession();
+  const router = useRouter();
   const { messages, setMessages, sendMessage, editMessage, deleteMessage, isTyping, typingUser, startTyping, stopTyping } = useChat(threadId);
   
   // WebRTC Hook
@@ -50,7 +52,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
   if (!session?.user) return null;
 
   return (
-    <div className="flex flex-col h-full bg-background/30 backdrop-blur-3xl relative overflow-hidden">
+    <div className="flex flex-col h-full bg-background relative overflow-hidden">
       {/* Call Overlay */}
       {callStatus !== 'idle' && (
         <CallOverlay
@@ -70,72 +72,80 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
         />
       )}
 
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl -z-10" />
+      {/* Subtle Background Gradients */}
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -z-10 animate-pulse duration-[10s]" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-[100px] -z-10" />
 
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border/40 bg-card/40 backdrop-blur-md sticky top-0 z-10">
+      {/* Header - More organized and compact */}
+      <div className="flex items-center justify-between px-6 py-3 border-b border-border/40 bg-background/60 backdrop-blur-xl sticky top-0 z-20 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="relative group cursor-pointer">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 p-0.5">
-              <div className="w-full h-full rounded-full bg-background overflow-hidden relative">
+          <button 
+            onClick={() => router.push('/chat')}
+            className="md:hidden p-2 -ml-2 hover:bg-secondary rounded-full transition-colors"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          
+          <div className="relative">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 to-purple-500/10 p-0.5 shadow-sm">
+              <div className="w-full h-full rounded-full bg-background overflow-hidden">
                 {recipient.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={recipient.image} alt={recipient.name || 'User'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                  <img src={recipient.image} alt={recipient.name || 'User'} className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-secondary text-primary font-bold text-lg">
+                  <div className="w-full h-full flex items-center justify-center bg-secondary text-primary font-bold">
                     {(recipient.name || 'U').charAt(0)}
                   </div>
                 )}
               </div>
             </div>
-            <div className="absolute bottom-0 right-0 ring-2 ring-card rounded-full">
+            <div className="absolute -bottom-0.5 -right-0.5 ring-2 ring-background rounded-full bg-background">
               <OnlineStatus userId={recipient.id} />
             </div>
           </div>
           
           <div>
-            <h2 className="font-semibold text-foreground text-lg leading-tight">{recipient.name}</h2>
-            <div className="flex items-center gap-1.5 opacity-70">
+            <h2 className="font-bold text-foreground leading-tight tracking-tight">{recipient.name}</h2>
+            <div className="flex items-center gap-1.5 opacity-60">
               <OnlineStatus userId={recipient.id} showText />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button 
             onClick={() => startCall(false)}
-            className="p-2.5 hover:bg-secondary/80 border border-border/30 rounded-xl text-muted-foreground hover:text-primary transition-all hover:scale-105 active:scale-95 shadow-sm"
+            className="p-2.5 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95"
             title="Start Voice Call"
           >
             <Phone className="w-4 h-4" />
           </button>
           <button 
             onClick={() => startCall(true)}
-            className="p-2.5 hover:bg-secondary/80 border border-border/30 rounded-xl text-muted-foreground hover:text-primary transition-all hover:scale-105 active:scale-95 shadow-sm"
+            className="p-2.5 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95"
             title="Start Video Call"
           >
             <Video className="w-4 h-4" />
           </button>
-          <div className="w-px h-6 bg-border/40 mx-1" />
-          <button className="p-2.5 hover:bg-secondary/80 border border-border/30 rounded-xl text-muted-foreground hover:text-primary transition-all hover:scale-105 active:scale-95 shadow-sm">
+          <div className="w-px h-5 bg-border/40 mx-2" />
+          <button className="p-2.5 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95">
             <MoreVertical className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-6 scrollbar-thin scrollbar-thumb-secondary">
+      {/* Messages - Increased padding and better scrollbar */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-8 space-y-8 scroll-smooth scrollbar-thin scrollbar-thumb-secondary hover:scrollbar-thumb-muted-foreground/20">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-full flex items-center justify-center mb-2 animate-pulse">
-              <span className="text-3xl">👋</span>
+          <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
+            <div className="w-24 h-24 bg-gradient-to-br from-primary/5 to-purple-500/5 rounded-full flex items-center justify-center mb-2">
+              <span className="text-5xl animate-bounce duration-[2s]">💬</span>
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xl font-semibold">Say hello!</h3>
-              <p className="text-muted-foreground max-w-xs mx-auto">
-                Start the conversation with <span className="font-medium text-foreground">{recipient.name}</span>
+            <div className="space-y-2">
+              <h3 className="text-2xl font-bold tracking-tight">Your conversation begins here</h3>
+              <p className="text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                Connect with <span className="font-semibold text-foreground">{recipient.name}</span>. Professional conversations lead to successful repairs.
               </p>
             </div>
           </div>
@@ -172,16 +182,18 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
         )}
         
         {isTyping && typingUser !== session?.user?.id && (
-          <div className="flex items-center gap-2 mt-2">
-            <div className="w-8 h-8 rounded-full bg-secondary overflow-hidden shrink-0">
+          <div className="flex items-center gap-3 mt-4 animate-in fade-in slide-in-from-left-2">
+            <div className="w-8 h-8 rounded-full bg-secondary overflow-hidden shrink-0 shadow-sm">
                {recipient.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={recipient.image} alt="" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full bg-primary/10" />
+                <div className="w-full h-full bg-primary/10 flex items-center justify-center text-[10px] font-bold">
+                   {recipient.name?.charAt(0)}
+                </div>
               )}
             </div>
-            <div className="bg-secondary/50 rounded-2xl rounded-tl-sm px-3 py-2">
+            <div className="bg-secondary/30 backdrop-blur-sm rounded-2xl rounded-tl-sm px-4 py-3 border border-border/30">
               <TypingIndicator />
             </div>
           </div>

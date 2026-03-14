@@ -39,7 +39,7 @@ export default function MessageBubble({ message, isMe, isContinuous, onEdit, onD
 
   return (
     <div 
-      className={`flex gap-3 mb-1 group max-w-3xl ${isMe ? 'ml-auto flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-0.5' : 'mt-4'}`}
+      className={`flex gap-3 mb-1 group w-full ${isMe ? 'ml-auto flex-row-reverse' : 'flex-row'} ${isContinuous ? 'mt-0.5' : 'mt-4'}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
