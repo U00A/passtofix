@@ -18,25 +18,16 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   // Fetch threads for sidebar
   const threads = await prisma.chatThread.findMany({
     where: {
-      participants: {
-        some: { userId }
-      }
+      participants: { some: { userId } }
     },
     include: {
       participants: {
         include: {
-          user: {
-            select: { id: true, name: true, image: true, username: true }
-          }
+          user: { select: { id: true, name: true, image: true, username: true } }
         }
       },
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        take: 1
-      },
-      listing: {
-        select: { id: true, title: true, images: true }
-      }
+      messages: { orderBy: { createdAt: 'desc' }, take: 1 },
+      listing: { select: { id: true, title: true, images: true } }
     },
     orderBy: { lastMessageAt: 'desc' }
   });
@@ -44,7 +35,6 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   const transformedThreads = threads.map(thread => {
     const otherParticipant = thread.participants.find(p => p.userId !== userId);
     const myParticipant = thread.participants.find(p => p.userId === userId);
-      
     return {
       id: thread.id,
       participant: otherParticipant?.user || { id: 'unknown', name: 'Unknown', image: null, username: null },
@@ -67,33 +57,25 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   const currentThread = await prisma.chatThread.findFirst({
     where: {
       id: threadId,
-      participants: {
-        some: { userId }
-      }
+      participants: { some: { userId } }
     },
     include: {
       participants: {
         include: {
-          user: {
-            select: { id: true, name: true, image: true, username: true }
-          }
+          user: { select: { id: true, name: true, image: true, username: true } }
         }
       },
       messages: {
         orderBy: { createdAt: 'desc' },
         take: 50,
         include: {
-          sender: {
-            select: { id: true, name: true, image: true, username: true }
-          }
+          sender: { select: { id: true, name: true, image: true, username: true } }
         }
       }
     }
   });
 
-  if (!currentThread) {
-    redirect('/chat');
-  }
+  if (!currentThread) redirect('/chat');
 
   const recipient = currentThread.participants.find(p => p.userId !== userId)?.user 
     || { id: 'unknown', name: 'Unknown User', image: null, username: 'unknown' };
@@ -113,22 +95,22 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
     sender: msg.sender
   }));
 
+  // Desktop: sidebar + chat window side by side
+  // Mobile: just the chat window (full screen)
   return (
-    <div className="flex flex-1 min-h-0 w-full overflow-hidden">
-      {/* Thread list sidebar — hidden on mobile, fixed width on desktop */}
-      <div className="hidden md:flex w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card flex-col overflow-hidden">
+    <div style={{ display: 'flex', height: '100dvh', width: '100%', overflow: 'hidden' }}>
+      {/* Sidebar - desktop only */}
+      <div className="hidden md:block" style={{ width: 360, flexShrink: 0, height: '100%', borderRight: '1px solid var(--border)', overflow: 'hidden' }}>
         <ChatList threads={transformedThreads} />
       </div>
       
-      {/* Chat window — takes remaining space */}
-      <div className="relative flex-1 min-w-0">
-        <div className="absolute inset-0 flex flex-col overflow-hidden">
-          <ChatWindow 
-            threadId={threadId}
-            recipient={recipient}
-            initialMessages={formattedMessages}
-          />
-        </div>
+      {/* Chat */}
+      <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+        <ChatWindow 
+          threadId={threadId}
+          recipient={recipient}
+          initialMessages={formattedMessages}
+        />
       </div>
     </div>
   );

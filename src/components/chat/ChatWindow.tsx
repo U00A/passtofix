@@ -40,7 +40,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
   if (!session?.user) return null;
 
   return (
-    <>
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Call Overlay */}
       {callStatus !== 'idle' && (
         <CallOverlay
@@ -61,7 +61,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
       )}
 
       {/* ─── Header ─── */}
-      <div className="shrink-0 flex items-center justify-between px-4 md:px-6 py-3 border-b border-border/40 bg-background/80 backdrop-blur-xl z-20">
+      <div style={{ flexShrink: 0 }} className="flex items-center justify-between px-4 md:px-6 py-3 border-b border-border/40 bg-background/80 backdrop-blur-xl z-20">
         <div className="flex items-center gap-3">
           <button 
             onClick={() => router.push('/chat')}
@@ -97,16 +97,10 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
         </div>
 
         <div className="flex items-center gap-1">
-          <button 
-            onClick={() => startCall(false)}
-            className="p-2 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95"
-          >
+          <button onClick={() => startCall(false)} className="p-2 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95">
             <Phone className="w-4 h-4" />
           </button>
-          <button 
-            onClick={() => startCall(true)}
-            className="p-2 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95"
-          >
+          <button onClick={() => startCall(true)} className="p-2 hover:bg-secondary/80 rounded-xl text-muted-foreground hover:text-primary transition-all active:scale-95">
             <Video className="w-4 h-4" />
           </button>
           <div className="w-px h-5 bg-border/40 mx-1" />
@@ -119,7 +113,8 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
       {/* ─── Messages ─── */}
       <div 
         ref={scrollRef} 
-        className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 py-6 space-y-6 scroll-smooth"
+        style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
+        className="px-4 md:px-6 py-6 space-y-6 scroll-smooth"
       >
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
@@ -185,11 +180,13 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
       </div>
 
       {/* ─── Input ─── */}
-      <ChatInput
-        onSendMessage={sendMessage}
-        onTypingStart={startTyping}
-        onTypingStop={stopTyping}
-      />
-    </>
+      <div style={{ flexShrink: 0 }} className="p-3 md:px-6 md:pb-5 md:pt-3 border-t border-border/30 bg-background">
+        <ChatInput
+          onSendMessage={sendMessage}
+          onTypingStart={startTyping}
+          onTypingStop={stopTyping}
+        />
+      </div>
+    </div>
   );
 }
