@@ -17,11 +17,7 @@ export default function HeroSearchBar() {
     
     if (!searchQuery.trim()) return;
 
-    if (activeTab === 'parts') {
-      router.push(`/marketplace?q=${encodeURIComponent(searchQuery)}`);
-    } else {
-      router.push(`/experts?q=${encodeURIComponent(searchQuery)}`);
-    }
+    router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
   };
 
   const placeholders = {
@@ -75,7 +71,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('iPhone screen');
-                    router.push('/marketplace?q=iPhone+screen');
+                    router.push('/search?q=iPhone+screen');
                   }}
                 >
                   iPhone Screen
@@ -86,7 +82,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('laptop battery');
-                    router.push('/marketplace?q=laptop+battery');
+                    router.push('/search?q=laptop+battery');
                   }}
                 >
                   Laptop Battery
@@ -97,7 +93,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('phone charger');
-                    router.push('/marketplace?q=phone+charger');
+                    router.push('/search?q=phone+charger');
                   }}
                 >
                   Phone Charger
@@ -111,7 +107,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('phone repair');
-                    router.push('/experts?q=phone+repair');
+                    router.push('/search?q=phone+repair');
                   }}
                 >
                   Phone Repair
@@ -122,7 +118,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('laptop repair');
-                    router.push('/experts?q=laptop+repair');
+                    router.push('/search?q=laptop+repair');
                   }}
                 >
                   Laptop Repair
@@ -133,7 +129,7 @@ export default function HeroSearchBar() {
                   className="rounded-full"
                   onClick={() => {
                     setSearchQuery('data recovery');
-                    router.push('/experts?q=data+recovery');
+                    router.push('/search?q=data+recovery');
                   }}
                 >
                   Data Recovery

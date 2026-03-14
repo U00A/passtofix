@@ -21,6 +21,8 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
   const { data: session, status } = useSession();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [hidden, setHidden] = useState(false);
   const { scrollY } = useScroll();
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -37,10 +39,15 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
   });
 
   // Close menus when clicking outside
+  const searchRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setIsUserMenuOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setIsSearchOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -52,6 +59,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
     const handleRouteChange = () => {
        setIsMobileMenuOpen(false);
        setIsUserMenuOpen(false);
+       setIsSearchOpen(false);
     };
     handleRouteChange();
   }, [pathname]);
@@ -138,11 +146,46 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
             {/* Right Actions */}
             <div className="flex items-center gap-2">
                 
-                <div className="hidden sm:flex items-center gap-1 mr-2">
+                <div className="hidden sm:flex items-center gap-1 mr-2 relative" ref={searchRef}>
                      <ThemeToggle />
-                     <Button variant="ghost" size="icon" aria-label="Search" className="h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors">
+                     <Button 
+                       variant="ghost" 
+                       size="icon" 
+                       aria-label="Search" 
+                       className="h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors"
+                       onClick={() => setIsSearchOpen(!isSearchOpen)}
+                     >
                          <Search className="h-4 w-4" />
                      </Button>
+
+                     <AnimatePresence>
+                         {isSearchOpen && (
+                             <motion.div 
+                                 initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                                 animate={{ opacity: 1, scale: 1, y: 0 }}
+                                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                                 transition={{ duration: 0.15 }}
+                                 className="absolute right-0 top-12 w-64 rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-black shadow-2xl p-2 z-50 overflow-hidden"
+                             >
+                                 <form onSubmit={(e) => {
+                                     e.preventDefault();
+                                     if(searchQuery.trim().length > 1) {
+                                         window.location.href = `/search?q=${encodeURIComponent(searchQuery.trim())}`;
+                                     }
+                                 }} className="relative">
+                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+                                     <input 
+                                         type="text" 
+                                         autoFocus
+                                         placeholder="Search problems, items, users..."
+                                         className="w-full bg-zinc-100 dark:bg-zinc-900 rounded-xl py-2 pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary focus:bg-white dark:focus:bg-black transition-all"
+                                         value={searchQuery}
+                                         onChange={(e) => setSearchQuery(e.target.value)}
+                                     />
+                                 </form>
+                             </motion.div>
+                         )}
+                     </AnimatePresence>
                 </div>
 
                 {session?.user && (
