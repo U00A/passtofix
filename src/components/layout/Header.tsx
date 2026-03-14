@@ -64,6 +64,8 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
     handleRouteChange();
   }, [pathname]);
 
+  if (pathname.startsWith('/chat')) return null;
+
   // Get user role using helper function
   const userRole = getUserRole(session?.user);
   

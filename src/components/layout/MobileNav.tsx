@@ -13,8 +13,8 @@ export default function MobileNav() {
   const { toggleDrawer } = useSidebarCollapse();
   const [isPostMenuOpen, setIsPostMenuOpen] = useState(false);
 
-  // Hide on landing page and auth pages
-  if (pathname === '/' || pathname.startsWith('/login') || pathname.startsWith('/register')) return null;
+  // Hide on landing page, auth pages, and chat
+  if (pathname === '/' || pathname.startsWith('/login') || pathname.startsWith('/register') || pathname.startsWith('/chat')) return null;
 
   const navItems = [
     { href: '/', icon: Home, label: 'Home' },

@@ -58,11 +58,13 @@ export default async function ChatPage() {
 
   return (
     <>
-      <MobilePageHeader title="Messages" />
-      <div className="container mx-auto max-w-6xl h-[calc(100vh-64px)] md:h-[calc(100vh-80px)] py-6 px-4 md:px-6">
-        <div className="grid md:grid-cols-3 h-full bg-card border border-border rounded-xl overflow-hidden shadow-lg">
+      <div className="md:hidden">
+         <MobilePageHeader title="Messages" />
+      </div>
+      <div className="w-full h-full flex-1 bg-background select-none">
+        <div className="grid md:grid-cols-3 h-full overflow-hidden">
           {/* Thread List - always visible on mobile if no active chat, split on desktop */}
-          <div className="md:col-span-1 h-full border-r border-border">
+          <div className="md:col-span-1 h-full border-r border-border bg-card">
             <ChatList threads={transformedThreads} />
           </div>
           
