@@ -3,7 +3,6 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import ChatList from '@/components/chat/ChatList';
 import ChatWindow from '@/components/chat/ChatWindow';
-import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface ChatPageProps {
   params: Promise<{ id: string }>;
@@ -14,12 +13,13 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   if (!session?.user?.id) redirect('/login');
 
   const { id: threadId } = await params;
+  const userId = session.user.id;
 
-  // Fetch threads for list
+  // Fetch threads for sidebar
   const threads = await prisma.chatThread.findMany({
     where: {
       participants: {
-        some: { userId: session.user.id }
+        some: { userId }
       }
     },
     include: {
@@ -41,8 +41,6 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
     orderBy: { lastMessageAt: 'desc' }
   });
 
-  const userId = session.user.id;
-
   const transformedThreads = threads.map(thread => {
     const otherParticipant = thread.participants.find(p => p.userId !== userId);
     const myParticipant = thread.participants.find(p => p.userId === userId);
@@ -57,7 +55,9 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
       unreadCount: myParticipant?.unreadCount || 0,
       listing: thread.listing ? {
         title: thread.listing.title,
-        images: Array.isArray(thread.listing.images) ? thread.listing.images.map((img: any) => typeof img === 'string' ? img : img.url || '') : [],
+        images: Array.isArray(thread.listing.images)
+          ? thread.listing.images.map((img: any) => typeof img === 'string' ? img : img?.url || '')
+          : [],
       } : undefined,
       updatedAt: thread.updatedAt.toISOString(),
     };
@@ -68,7 +68,7 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
     where: {
       id: threadId,
       participants: {
-        some: { userId: userId }
+        some: { userId }
       }
     },
     include: {
@@ -114,27 +114,20 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   }));
 
   return (
-    <>
-      <div className="md:hidden shrink-0">
-        <MobilePageHeader fallbackHref="/chat" />
+    <div className="flex h-full w-full overflow-hidden">
+      {/* Thread list sidebar — hidden on mobile, fixed width on desktop */}
+      <div className="hidden md:flex w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card flex-col overflow-hidden">
+        <ChatList threads={transformedThreads} />
       </div>
-      <div className="w-full flex-1 min-h-0 bg-background select-none">
-        <div className="flex h-full overflow-hidden">
-          {/* Thread List - hidden on mobile when chat open */}
-          <div className="hidden md:block w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card">
-            <ChatList threads={transformedThreads} />
-          </div>
-          
-          {/* Chat Window */}
-          <div className="flex-1 relative min-w-0 h-full">
-            <ChatWindow 
-              threadId={threadId}
-              recipient={recipient}
-              initialMessages={formattedMessages}
-            />
-          </div>
-        </div>
+      
+      {/* Chat window — takes remaining space */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <ChatWindow 
+          threadId={threadId}
+          recipient={recipient}
+          initialMessages={formattedMessages}
+        />
       </div>
-    </>
+    </div>
   );
 }

@@ -13,6 +13,7 @@ interface ChatInputProps {
 export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, disabled }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,9 +28,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
         method: 'POST',
         body: formData,
       });
-      
       const data = await res.json();
-      
       if (res.ok) {
         onSendMessage('', [data.url]);
       } else {
@@ -44,27 +43,17 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
     }
   };
 
-  const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
-
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMessage(e.target.value);
-    
-    // Handle typing indicators
     onTypingStart();
-    
     if (typingTimeout) clearTimeout(typingTimeout);
-    
-    const timeout = setTimeout(() => {
-      onTypingStop();
-    }, 1000);
-    
+    const timeout = setTimeout(() => { onTypingStop(); }, 1000);
     setTypingTimeout(timeout);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim() || disabled) return;
-
     onSendMessage(message, []);
     setMessage('');
     onTypingStop();
@@ -79,8 +68,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
   };
 
   return (
-
-    <div className="mt-auto p-3 md:px-8 md:pb-6 md:pt-4 bg-gradient-to-t from-background via-background/95 to-transparent sticky bottom-0 z-10 antialiased">
+    <div className="shrink-0 p-3 md:px-6 md:pb-5 md:pt-3 border-t border-border/30 bg-background">
       <form 
         onSubmit={handleSubmit} 
         className="flex gap-2 md:gap-3 items-end w-full max-w-4xl mx-auto bg-card border border-border/50 shadow-sm md:shadow-lg md:shadow-primary/5 rounded-[2rem] p-1.5 pl-3 transition-all focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50"
@@ -105,7 +93,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder="Type a message..."
-          className="flex-1 bg-transparent border-none py-3 px-2 text-foreground placeholder:text-muted-foreground outline-none resize-none max-h-32 min-h-[44px] overflow-hidden leading-relaxed custom-scrollbar"
+          className="flex-1 bg-transparent border-none py-3 px-2 text-foreground placeholder:text-muted-foreground outline-none resize-none max-h-32 min-h-[44px] overflow-hidden leading-relaxed"
           rows={1}
           disabled={disabled}
           style={{ height: 'auto', minHeight: '44px' }}
