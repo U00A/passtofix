@@ -52,7 +52,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
   if (!session?.user) return null;
 
   return (
-    <div className="flex flex-col h-[100dvh] md:h-full bg-background relative overflow-hidden">
+    <div className="flex flex-col absolute inset-0 bg-background overflow-hidden">
       {/* Call Overlay */}
       {callStatus !== 'idle' && (
         <CallOverlay

@@ -126,7 +126,7 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
           </div>
           
           {/* Chat Window */}
-          <div className="flex-1 min-w-0 h-full">
+          <div className="flex-1 relative min-w-0 h-full">
             <ChatWindow 
               threadId={threadId}
               recipient={recipient}

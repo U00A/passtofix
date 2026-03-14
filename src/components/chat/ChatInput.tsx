@@ -80,7 +80,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
 
   return (
 
-    <div className="p-3 md:px-8 md:pb-8 md:pt-4 bg-gradient-to-t from-background via-background/95 to-transparent sticky bottom-0 z-10 antialiased">
+    <div className="mt-auto p-3 md:px-8 md:pb-6 md:pt-4 bg-gradient-to-t from-background via-background/95 to-transparent sticky bottom-0 z-10 antialiased">
       <form 
         onSubmit={handleSubmit} 
         className="flex gap-2 md:gap-3 items-end w-full max-w-4xl mx-auto bg-card border border-border/50 shadow-sm md:shadow-lg md:shadow-primary/5 rounded-[2rem] p-1.5 pl-3 transition-all focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50"
