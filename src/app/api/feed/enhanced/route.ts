@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
 
     // Parse filters
     const filters: FeedFilters = {
+      feedMode: (searchParams.get('feedMode') as any) || 'for-you',
       categories: searchParams.get('categories')?.split(',').filter(Boolean),
       wilayas: searchParams.get('wilayas')?.split(',').filter(Boolean),
       minPrice: searchParams.get('minPrice') ? parseInt(searchParams.get('minPrice')!) : undefined,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { 
@@ -17,12 +17,17 @@ import {
   Filter,
   Store,
   Crown,
+  UserPlus,
+  UserCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import SubscriptionBadge from "@/components/ui/SubscriptionBadge";
+import { followUser, unfollowUser } from "@/lib/actions/follow-actions";
+import { toast } from "sonner";
 import type { UserFeedStats, TrendingTag, SuggestedUser } from "@/lib/actions/feed-sidebar";
+import type { FeedMode } from "@/lib/feed/enhanced-algorithm";
 
 interface TrendingProblem {
   id: string;
@@ -42,6 +47,7 @@ interface FeedSidebarProps {
   userStats: UserFeedStats | null;
   trendingTags: TrendingTag[];
   suggestedUsers: SuggestedUser[];
+  followStatuses?: Record<string, boolean>;
   activeFilter?: string;
   onFilterChange?: (filter: string) => void;
 }
@@ -51,26 +57,61 @@ interface FeedRightSidebarProps {
   topContributors: TopContributor[];
 }
 
+// Custom event for cross-component communication
+const FEED_MODE_EVENT = 'sgmha:feedModeChange';
+
+export function dispatchFeedModeChange(mode: FeedMode) {
+  window.dispatchEvent(new CustomEvent(FEED_MODE_EVENT, { detail: mode }));
+}
+
+export function useFeedModeListener(callback: (mode: FeedMode) => void) {
+  useEffect(() => {
+    const handler = (e: Event) => callback((e as CustomEvent).detail);
+    window.addEventListener(FEED_MODE_EVENT, handler);
+    return () => window.removeEventListener(FEED_MODE_EVENT, handler);
+  }, [callback]);
+}
+
 export default function FeedSidebar({ 
   userStats,
   trendingTags,
   suggestedUsers,
-  activeFilter = "for-you",
-  onFilterChange,
+  followStatuses = {},
 }: FeedSidebarProps) {
   const { data: session } = useSession();
-  const [filter, setFilter] = useState(activeFilter);
+  const [filter, setFilter] = useState<FeedMode>('for-you');
+  const [following, setFollowing] = useState<Record<string, boolean>>(followStatuses);
+  const [loadingFollow, setLoadingFollow] = useState<string | null>(null);
 
-  const handleFilterChange = (newFilter: string) => {
+  const handleFilterChange = (newFilter: FeedMode) => {
     setFilter(newFilter);
-    onFilterChange?.(newFilter);
+    dispatchFeedModeChange(newFilter);
   };
 
-  const feedFilters = [
-    { id: "for-you", label: "For You", icon: <Sparkles size={18} />, color: "text-violet-500" },
-    { id: "trending", label: "Trending", icon: <Flame size={18} />, color: "text-orange-500" },
-    { id: "latest", label: "Latest", icon: <Clock size={18} />, color: "text-blue-500" },
-    { id: "following", label: "Following", icon: <Users size={18} />, color: "text-emerald-500" },
+  const handleFollow = async (userId: string) => {
+    setLoadingFollow(userId);
+    try {
+      if (following[userId]) {
+        await unfollowUser(userId);
+        setFollowing(prev => ({ ...prev, [userId]: false }));
+        toast.success('Unfollowed');
+      } else {
+        await followUser(userId);
+        setFollowing(prev => ({ ...prev, [userId]: true }));
+        toast.success('Following!');
+      }
+    } catch (error) {
+      toast.error('Failed to update follow status');
+    } finally {
+      setLoadingFollow(null);
+    }
+  };
+
+  const feedFilters: { id: FeedMode; label: string; icon: React.ReactNode; color: string; description: string }[] = [
+    { id: "for-you", label: "For You", icon: <Sparkles size={18} />, color: "text-violet-500", description: "Personalized" },
+    { id: "trending", label: "Trending", icon: <Flame size={18} />, color: "text-orange-500", description: "Hot right now" },
+    { id: "latest", label: "Latest", icon: <Clock size={18} />, color: "text-blue-500", description: "Most recent" },
+    { id: "following", label: "Following", icon: <Users size={18} />, color: "text-emerald-500", description: "Your network" },
   ];
 
   return (
@@ -108,10 +149,10 @@ export default function FeedSidebar({
         </div>
       )}
 
-      {/* Feed Filters */}
+      {/* Feed Mode Selector */}
       <div>
         <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Filter size={12} /> Feed Type
+          <Filter size={12} /> Feed Mode
         </h3>
         <div className="space-y-1">
           {feedFilters.map((item) => (
@@ -128,11 +169,14 @@ export default function FeedSidebar({
               <span className={cn("transition-colors", filter === item.id && item.color)}>
                 {item.icon}
               </span>
-              {item.label}
+              <span className="flex-1 text-left">{item.label}</span>
               {item.id === "trending" && (
-                <span className="ml-auto bg-orange-500/10 text-orange-500 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-orange-500/10 text-orange-500 text-[10px] font-bold px-2 py-0.5 rounded-full">
                   HOT
                 </span>
+              )}
+              {filter === item.id && (
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
               )}
             </button>
           ))}
@@ -169,16 +213,31 @@ export default function FeedSidebar({
           </h3>
           <div className="space-y-3">
             {suggestedUsers.slice(0, 3).map((user) => (
-              <Link key={user.id} href={`/profile/${user.id}`} className="flex items-center gap-3 group">
-                <Avatar className="h-9 w-9">
-                  <AvatarImage src={user.image || undefined} />
-                  <AvatarFallback>{user.name[0]}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{user.name}</p>
-                  <p className="text-xs text-muted-foreground truncate">{user.solutionCount} solutions · {user.expertise}</p>
-                </div>
-              </Link>
+              <div key={user.id} className="flex items-center gap-3">
+                <Link href={`/profile/${user.id}`} className="flex items-center gap-3 flex-1 min-w-0 group">
+                  <Avatar className="h-9 w-9">
+                    <AvatarImage src={user.image || undefined} />
+                    <AvatarFallback>{user.name[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">{user.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.solutionCount} solutions · {user.expertise}</p>
+                  </div>
+                </Link>
+                <button
+                  onClick={() => handleFollow(user.id)}
+                  disabled={loadingFollow === user.id}
+                  className={cn(
+                    "shrink-0 p-1.5 rounded-lg transition-all",
+                    following[user.id]
+                      ? "text-primary bg-primary/10 hover:bg-primary/20"
+                      : "text-muted-foreground hover:text-primary hover:bg-primary/5"
+                  )}
+                  title={following[user.id] ? 'Unfollow' : 'Follow'}
+                >
+                  {following[user.id] ? <UserCheck size={16} /> : <UserPlus size={16} />}
+                </button>
+              </div>
             ))}
           </div>
         </div>
@@ -205,10 +264,8 @@ export default function FeedSidebar({
       {/* Tier-Aware Upgrade Card */}
       {session?.user && (!session.user.subscriptionTier || session.user.subscriptionTier === 'FREE') && (
         <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white overflow-hidden relative">
-          {/* Background decoration */}
           <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-          
           <div className="relative">
             <div className="flex items-center gap-2 mb-2">
               <Zap size={16} className="fill-current" />
@@ -216,18 +273,9 @@ export default function FeedSidebar({
             </div>
             <p className="text-sm font-semibold mb-1">1,999 DA/month</p>
             <ul className="text-xs opacity-90 space-y-1 mb-3">
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Verified Pro Badge
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Unlimited Listings
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Zero Selling Fees
-              </li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Verified Pro Badge</li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Unlimited Listings</li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Zero Selling Fees</li>
             </ul>
             <Button size="sm" variant="secondary" className="w-full rounded-full font-bold text-xs" asChild>
               <Link href="/pricing">Upgrade Now</Link>
@@ -236,13 +284,10 @@ export default function FeedSidebar({
         </div>
       )}
 
-      {/* PRO → Business Upgrade Card */}
       {session?.user?.subscriptionTier === 'PRO' && (
         <div className="bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 text-white overflow-hidden relative">
-          {/* Background decoration */}
           <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-          
           <div className="relative">
             <div className="flex items-center gap-2 mb-2">
               <Store size={16} />
@@ -250,18 +295,9 @@ export default function FeedSidebar({
             </div>
             <p className="text-sm font-semibold mb-1">Launch your business</p>
             <ul className="text-xs opacity-90 space-y-1 mb-3">
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Custom Branded Storefront
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Business Analytics Dashboard
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-current" />
-                Premium Business Badge
-              </li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Custom Branded Storefront</li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Business Analytics Dashboard</li>
+              <li className="flex items-center gap-1.5"><span className="w-1 h-1 rounded-full bg-current" />Premium Business Badge</li>
             </ul>
             <Button size="sm" variant="secondary" className="w-full rounded-full font-bold text-xs" asChild>
               <Link href="/pricing">Go Business</Link>
@@ -270,7 +306,6 @@ export default function FeedSidebar({
         </div>
       )}
 
-      {/* EXPERT/Business → Already at top tier, show status */}
       {session?.user?.subscriptionTier === 'EXPERT' && (
         <div className="bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-2xl p-4 border border-emerald-500/20">
           <div className="flex items-center gap-2 mb-1">
@@ -296,20 +331,29 @@ export function FeedRightSidebar({ trendingProblems, topContributors }: FeedRigh
       {/* Trending Problems Card */}
       {trendingProblems.length > 0 && (
         <div className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-5 shadow-lg">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4">
-            🔥 Trending Problems
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+            <Flame size={14} className="text-orange-500" /> Trending Problems
           </h3>
           <div className="space-y-3">
-            {trendingProblems.map((problem) => (
+            {trendingProblems.map((problem, i) => (
               <Link 
                 key={problem.id} 
                 href={`/problems/${problem.id}`}
-                className="block text-sm text-foreground hover:text-primary transition-colors line-clamp-2"
+                className="block group"
               >
-                {problem.title}
-                <span className="block text-xs text-muted-foreground mt-0.5">
-                  {problem.viewCount} views · {problem._count.comments} comments
-                </span>
+                <div className="flex items-start gap-3">
+                  <span className="shrink-0 w-5 h-5 rounded-full bg-orange-500/10 text-orange-500 text-[10px] font-bold flex items-center justify-center mt-0.5">
+                    {i + 1}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-foreground group-hover:text-primary transition-colors line-clamp-2 font-medium">
+                      {problem.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {problem.viewCount} views · {problem._count.comments} comments
+                    </p>
+                  </div>
+                </div>
               </Link>
             ))}
           </div>
@@ -319,8 +363,8 @@ export function FeedRightSidebar({ trendingProblems, topContributors }: FeedRigh
       {/* Top Contributors */}
       {topContributors.length > 0 && (
         <div className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-5 shadow-lg">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4">
-            ⭐ Top Contributors
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+            <Star size={14} className="text-yellow-500" /> Top Contributors
           </h3>
           <div className="space-y-3">
             {topContributors.map((contributor, i) => (
@@ -351,6 +395,23 @@ export function FeedRightSidebar({ trendingProblems, topContributors }: FeedRigh
           </div>
         </div>
       )}
+
+      {/* Community Stats */}
+      <div className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-5 shadow-lg">
+        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+          <Users size={14} className="text-emerald-500" /> Community
+        </h3>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="text-center p-3 rounded-xl bg-muted/30">
+            <p className="text-lg font-bold text-foreground">24/7</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Support</p>
+          </div>
+          <div className="text-center p-3 rounded-xl bg-muted/30">
+            <p className="text-lg font-bold text-foreground">DZ</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Nationwide</p>
+          </div>
+        </div>
+      </div>
 
       {/* Footer Links */}
       <div className="text-xs text-muted-foreground space-x-2 px-2">

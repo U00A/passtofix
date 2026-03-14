@@ -1,7 +1,6 @@
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { getEnhancedFeed } from '@/lib/feed/enhanced-algorithm';
-import { InfiniteFeedContainer } from '@/components/feed/InfiniteFeedContainer';
 import FeedSidebar, { FeedRightSidebar } from '@/components/feed/FeedSidebar';
 import { PageWithSidebars } from '@/components/layout/PageWithSidebars';
 import Link from 'next/link';
@@ -13,9 +12,11 @@ import {
   getTrendingProblems,
   getTopContributors
 } from '@/lib/actions/feed-sidebar';
+import { isFollowingBatch } from '@/lib/actions/follow-actions';
 import { Suspense } from 'react';
 import { ProblemsSkeleton } from '@/components/ui/Skeletons';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
+import FeedPageClient from '@/components/feed/FeedPageClient';
 
 // --- Data Fetching Components ---
 
@@ -26,11 +27,16 @@ async function FeedSidebarData() {
     getSuggestedExperts(5),
   ]);
 
+  // Get follow status for suggested experts
+  const expertIds = suggestedExperts.map(e => e.id);
+  const followStatuses = await isFollowingBatch(expertIds);
+
   return (
     <FeedSidebar 
       userStats={userStats}
       trendingTags={trendingTags}
       suggestedUsers={suggestedExperts}
+      followStatuses={followStatuses}
     />
   );
 }
@@ -52,7 +58,7 @@ async function FeedRightSidebarData() {
 async function InfiniteFeedData({ userId }: { userId: string }) {
   const { items, nextCursor } = await getEnhancedFeed(userId, 20);
   return (
-    <InfiniteFeedContainer 
+    <FeedPageClient
       initialItems={items}
       initialCursor={nextCursor}
     />

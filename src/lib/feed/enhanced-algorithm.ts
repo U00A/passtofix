@@ -39,7 +39,10 @@ export type FeedItemType =
   | { type: 'PROBLEM'; data: FeedProblem; score: number }
   | { type: 'MARKETPLACE'; data: FeedMarketplaceItem; score: number };
 
+export type FeedMode = 'for-you' | 'trending' | 'latest' | 'following';
+
 export interface FeedFilters {
+  feedMode?: FeedMode;
   categories?: string[];
   wilayas?: string[];
   minPrice?: number;
@@ -141,14 +144,33 @@ export async function getEnhancedFeed(
   const categoryFilter = filters?.categories?.length ? { categoryId: { in: filters.categories } } : {};
   const wilayaFilter = filters?.wilayas?.length ? { wilayaId: { in: filters.wilayas.map(Number) } } : {};
 
+  // Following mode: get list of followed user IDs
+  let followingIds: string[] = [];
+  if (filters?.feedMode === 'following' && userId) {
+    const follows = await prisma.follow.findMany({
+      where: { followerId: userId },
+      select: { followingId: true },
+    });
+    followingIds = follows.map(f => f.followingId);
+  }
+
+  // Trending mode: restrict to last 48 hours
+  const trendingDateFilter = filters?.feedMode === 'trending'
+    ? { createdAt: { gte: new Date(Date.now() - 48 * 60 * 60 * 1000) } }
+    : {};
+
   // 3. Fetch Problems
   let problems: FeedProblem[] = [];
   if (showProblems && (preferences?.showProblems !== false)) {
     const problemWhere: any = {
       ...categoryFilter,
       ...wilayaFilter,
+      ...trendingDateFilter,
       deletedAt: null,
-      status: { in: ['OPEN', 'ANSWERED'] }
+      status: { in: ['OPEN', 'ANSWERED'] },
+      ...(filters?.feedMode === 'following' && followingIds.length > 0
+        ? { authorId: { in: followingIds } }
+        : {}),
     };
 
     // Apply hidden categories from preferences
@@ -181,8 +203,12 @@ export async function getEnhancedFeed(
     const itemWhere: any = {
       ...categoryFilter,
       ...wilayaFilter,
+      ...trendingDateFilter,
       status: 'ACTIVE',
-      deletedAt: null
+      deletedAt: null,
+      ...(filters?.feedMode === 'following' && followingIds.length > 0
+        ? { sellerId: { in: followingIds } }
+        : {}),
     };
 
     // Price filter
@@ -266,14 +292,18 @@ export async function getEnhancedFeed(
   // 6. Combine and sort by score
   let feed = [...scoredProblems, ...scoredItems];
 
-  // Apply sort preference
-  if (filters?.sortBy === 'newest') {
+  // Apply sort based on feedMode or explicit sortBy
+  const effectiveSortBy = filters?.feedMode === 'latest' ? 'newest' 
+    : filters?.feedMode === 'trending' ? 'popular'
+    : filters?.sortBy;
+
+  if (effectiveSortBy === 'newest') {
     feed.sort((a, b) => {
       const dateA = a.data.createdAt.getTime();
       const dateB = b.data.createdAt.getTime();
       return dateB - dateA;
     });
-  } else if (filters?.sortBy === 'popular') {
+  } else if (effectiveSortBy === 'popular') {
     feed.sort((a, b) => {
       const scoreA = a.type === 'PROBLEM' 
         ? a.data._count.votes + a.data._count.comments 
@@ -284,7 +314,7 @@ export async function getEnhancedFeed(
       return scoreB - scoreA;
     });
   } else {
-    // Default: sort by calculated score
+    // Default (for-you): sort by calculated score
     feed.sort((a, b) => b.score - a.score);
   }
 
