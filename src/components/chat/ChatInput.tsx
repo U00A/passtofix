@@ -80,7 +80,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
 
   return (
 
-    <form onSubmit={handleSubmit} className="p-4 border-t border-border/40 bg-card/40 backdrop-blur-md sticky bottom-0 z-10">
+    <form onSubmit={handleSubmit} className="p-3 md:p-4 pb-4 md:pb-6 border-t border-border/40 bg-background/80 backdrop-blur-md sticky bottom-0 z-10">
       <div className="flex gap-3 items-end w-full">
         <label className={`p-3.5 rounded-full bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-primary transition-all cursor-pointer ${isUploading ? 'opacity-50 cursor-wait' : ''}`}>
           <input 

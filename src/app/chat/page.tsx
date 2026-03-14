@@ -58,10 +58,10 @@ export default async function ChatPage() {
 
   return (
     <>
-      <div className="md:hidden">
+      <div className="md:hidden shrink-0">
          <MobilePageHeader title="Messages" />
       </div>
-      <div className="w-full h-full flex-1 bg-background select-none">
+      <div className="w-full flex-1 min-h-0 bg-background select-none">
         <div className="grid md:grid-cols-4 h-full overflow-hidden">
           {/* Thread List - always visible on mobile if no active chat, split on desktop */}
           <div className="md:col-span-1 h-full border-r border-border bg-card">

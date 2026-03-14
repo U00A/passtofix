@@ -115,10 +115,10 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
 
   return (
     <>
-      <div className="md:hidden">
+      <div className="md:hidden shrink-0">
         <MobilePageHeader fallbackHref="/chat" />
       </div>
-      <div className="w-full h-full flex-1 bg-background select-none">
+      <div className="w-full flex-1 min-h-0 bg-background select-none">
         <div className="grid md:grid-cols-4 h-full overflow-hidden">
           {/* Thread List - hidden on mobile when chat open */}
           <div className="hidden md:block md:col-span-1 h-full border-r border-border bg-card">
