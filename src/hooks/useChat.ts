@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { Message } from '@/types/chat';
 import { useSession } from 'next-auth/react';
-import { getIsCometChatInitialized } from '@/lib/cometchat-service';
+import { getIsCometChatInitialized, initCometChat } from '@/lib/cometchat-service';
+import { getCometChatConfig } from '@/lib/actions/cometchat';
 
 export function useChat(threadId: string) {
   const { data: session } = useSession();
@@ -33,11 +34,25 @@ export function useChat(threadId: string) {
   }, []);
 
   useEffect(() => {
-    if (!threadId || !session?.user?.id || !getIsCometChatInitialized()) return;
-
     let isMounted = true;
+    let listenerCreated = false;
+    let listenerId = `LISTENER_${threadId}_${Date.now()}`;
 
-    const ensureGroupExists = async () => {
+    const setupChat = async () => {
+      if (!threadId || !session?.user?.id) return;
+
+      if (!getIsCometChatInitialized()) {
+        const config = await getCometChatConfig();
+        if (config.appId && config.region) {
+          await initCometChat(config.appId, config.region);
+        } else {
+          return; // Still no config
+        }
+      }
+      
+      if (!isMounted) return;
+
+      const ensureGroupExists = async () => {
       try {
         await CometChat.getGroup(threadId);
       } catch (error: unknown) {
@@ -119,12 +134,18 @@ export function useChat(threadId: string) {
         }
       })
     );
+    listenerCreated = true;
+  };
 
-    return () => {
-      isMounted = false;
+  setupChat();
+
+  return () => {
+    isMounted = false;
+    if (listenerCreated) {
       CometChat.removeMessageListener(listenerId);
-    };
-  }, [threadId, session?.user?.id, mapCometChatMessage]);
+    }
+  };
+}, [threadId, session?.user?.id, mapCometChatMessage]);
 
   const sendMessage = async (content: string) => {
     if (!content.trim() || !getIsCometChatInitialized()) return;

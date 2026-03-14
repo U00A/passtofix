@@ -52,7 +52,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
   if (!session?.user) return null;
 
   return (
-    <div className="flex flex-col h-full bg-background relative overflow-hidden">
+    <div className="flex flex-col h-[100dvh] md:h-full bg-background relative overflow-hidden">
       {/* Call Overlay */}
       {callStatus !== 'idle' && (
         <CallOverlay
@@ -136,7 +136,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
       </div>
 
       {/* Messages - Increased padding and better scrollbar */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-8 space-y-8 scroll-smooth scrollbar-thin scrollbar-thumb-secondary hover:scrollbar-thumb-muted-foreground/20">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-6 py-8 space-y-8 scroll-smooth scrollbar-thin scrollbar-thumb-secondary hover:scrollbar-thumb-muted-foreground/20">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
             <div className="w-24 h-24 bg-gradient-to-br from-primary/5 to-purple-500/5 rounded-full flex items-center justify-center mb-2">

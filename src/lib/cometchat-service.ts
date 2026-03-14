@@ -1,14 +1,11 @@
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 
-const appID = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID || '';
-const region = process.env.NEXT_PUBLIC_COMETCHAT_REGION || '';
-const authKey = process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY || '';
 
 let isInitialized = false;
 
 export const getIsCometChatInitialized = () => isInitialized;
 
-export const initCometChat = async () => {
+export const initCometChat = async (appID: string, region: string) => {
   if (isInitialized) return true;
   
   if (!appID || !region) {
@@ -33,8 +30,8 @@ export const initCometChat = async () => {
   }
 };
 
-export const syncCometChatUser = async (uid: string, name: string, avatarUrl?: string) => {
-  if (!isInitialized) await initCometChat();
+export const syncCometChatUser = async (uid: string, name: string, appID: string, region: string, authKey: string, avatarUrl?: string) => {
+  if (!isInitialized) await initCometChat(appID, region);
   if (!authKey) throw new Error('CometChat Auth Key is missing');
 
   try {
