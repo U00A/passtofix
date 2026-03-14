@@ -8,6 +8,7 @@ import { Search, Plus } from 'lucide-react';
 import OnlineStatus from './OnlineStatus';
 import { User } from '@/types/chat';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
+import { getIsCometChatInitialized } from '@/lib/cometchat-service';
 
 interface ChatThread {
   id: string;
@@ -33,12 +34,15 @@ export default function ChatList({ threads: initialThreads }: ChatListProps) {
   const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
 
   useEffect(() => {
+    if (!getIsCometChatInitialized()) return;
+    
     let isMounted = true;
 
     const fetchConversations = async () => {
       try {
+        // @ts-expect-error CometChat SDK types can be inconsistent for conversation types
         const conversationsRequest = new CometChat.ConversationsRequestBuilder()
-          .setConversationType("group" as any)
+          .setConversationType("group")
           .setLimit(50)
           .build();
         

@@ -6,9 +6,15 @@ const authKey = process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY || '';
 
 let isInitialized = false;
 
+export const getIsCometChatInitialized = () => isInitialized;
+
 export const initCometChat = async () => {
-  if (isInitialized) return;
-  if (!appID || !region) return;
+  if (isInitialized) return true;
+  
+  if (!appID || !region) {
+    console.warn('[CometChat] Cannot initialize: APP_ID or REGION is missing from environment variables.');
+    return false;
+  }
 
   const appSetting = new CometChat.AppSettingsBuilder()
     .subscribePresenceForAllUsers()
@@ -19,9 +25,11 @@ export const initCometChat = async () => {
   try {
     await CometChat.init(appID, appSetting);
     isInitialized = true;
-    console.log('CometChat initialized successfully');
+    console.log('[CometChat] Initialized successfully');
+    return true;
   } catch (error) {
-    console.error('CometChat initialization failed', error);
+    console.error('[CometChat] Initialization failed', error);
+    return false;
   }
 };
 

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { Message } from '@/types/chat';
 import { useSession } from 'next-auth/react';
+import { getIsCometChatInitialized } from '@/lib/cometchat-service';
 
 export function useChat(threadId: string) {
   const { data: session } = useSession();
@@ -32,7 +33,7 @@ export function useChat(threadId: string) {
   }, []);
 
   useEffect(() => {
-    if (!threadId || !session?.user?.id) return;
+    if (!threadId || !session?.user?.id || !getIsCometChatInitialized()) return;
 
     let isMounted = true;
 
@@ -126,7 +127,7 @@ export function useChat(threadId: string) {
   }, [threadId, session?.user?.id, mapCometChatMessage]);
 
   const sendMessage = async (content: string) => {
-    if (!content.trim()) return;
+    if (!content.trim() || !getIsCometChatInitialized()) return;
     
     const textMessage = new CometChat.TextMessage(
       threadId,
@@ -146,6 +147,7 @@ export function useChat(threadId: string) {
   };
   
   const editMessage = async (messageId: string, newContent: string) => {
+    if (!getIsCometChatInitialized()) return;
     try {
       const msg = new CometChat.TextMessage(threadId, newContent, CometChat.RECEIVER_TYPE.GROUP);
       msg.setId(parseInt(messageId));
@@ -161,6 +163,7 @@ export function useChat(threadId: string) {
   };
   
   const deleteMessage = async (messageId: string) => {
+    if (!getIsCometChatInitialized()) return;
     try {
       await CometChat.deleteMessage(messageId);
       setMessages(prev => prev.filter(m => m.id !== messageId));
@@ -170,11 +173,13 @@ export function useChat(threadId: string) {
   };
   
   const startTyping = () => {
+    if (!getIsCometChatInitialized()) return;
     const typingNotification = new CometChat.TypingIndicator(threadId, CometChat.RECEIVER_TYPE.GROUP);
     CometChat.startTyping(typingNotification);
   };
   
   const stopTyping = () => {
+    if (!getIsCometChatInitialized()) return;
     const typingNotification = new CometChat.TypingIndicator(threadId, CometChat.RECEIVER_TYPE.GROUP);
     CometChat.endTyping(typingNotification);
   };
