@@ -121,12 +121,14 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
       </div>
       
       {/* Chat window — takes remaining space */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <ChatWindow 
-          threadId={threadId}
-          recipient={recipient}
-          initialMessages={formattedMessages}
-        />
+      <div className="relative flex-1 min-w-0">
+        <div className="absolute inset-0 flex flex-col overflow-hidden">
+          <ChatWindow 
+            threadId={threadId}
+            recipient={recipient}
+            initialMessages={formattedMessages}
+          />
+        </div>
       </div>
     </div>
   );
