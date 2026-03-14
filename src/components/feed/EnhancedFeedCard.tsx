@@ -7,6 +7,7 @@ import { FeedItemType } from '@/lib/feed/enhanced-algorithm';
 import { Heart, Bookmark, Share2, MessageCircle, Eye, MapPin, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { SocialActions } from './SocialActions';
+import { InlineTierBadge } from '@/components/ui/SubscriptionBadge';
 
 interface EnhancedFeedCardProps {
   item: FeedItemType;
@@ -34,8 +35,9 @@ function ProblemCard({ problem }: { problem: any }) {
                 {problem.author.name?.[0]?.toUpperCase() || 'U'}
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-white">
+                <p className="font-medium text-gray-900 dark:text-white flex items-center">
                   {problem.author.name || 'Anonymous'}
+                  <InlineTierBadge tier={problem.author.subscriptionTier} />
                 </p>
                 <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 space-x-2">
                   <Clock className="w-3 h-3" />
@@ -118,8 +120,9 @@ function MarketplaceCard({ marketplaceItem }: { marketplaceItem: any }) {
                 {marketplaceItem.seller.name?.[0]?.toUpperCase() || 'S'}
               </div>
               <div>
-                <p className="font-medium text-gray-900 dark:text-white">
+                <p className="font-medium text-gray-900 dark:text-white flex items-center">
                   {marketplaceItem.seller.name || 'Seller'}
+                  <InlineTierBadge tier={marketplaceItem.seller.subscriptionTier} />
                 </p>
                 <div className="flex items-center text-sm text-gray-500 dark:text-gray-400 space-x-2">
                   <Clock className="w-3 h-3" />

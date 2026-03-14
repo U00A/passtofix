@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -41,6 +42,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn, formatPrice } from '@/lib/utils';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import AddProductDialog from './AddProductDialog';
+import { getSubscriptionLimits, canPerformAction } from '@/lib/subscription-limits';
 
 // ─────────────────────────────────────────────
 // Types
@@ -212,6 +214,7 @@ export default function VendorPortal({
                   <OverviewTab
                     onNavigate={setActiveTab}
                     onAddProduct={() => setAddProductOpen(true)}
+                    listingCount={initialInventory.length}
                   />
                 )}
                 {activeTab === 'inventory' && (
@@ -252,10 +255,14 @@ export default function VendorPortal({
 function OverviewTab({
   onNavigate,
   onAddProduct,
+  listingCount = 0,
 }: {
   onNavigate: (tab: TabId) => void;
   onAddProduct: () => void;
+  listingCount?: number;
 }) {
+  const { data: session } = useSession();
+  const tier = session?.user?.subscriptionTier || 'FREE';
   // Mock stats for now
   const stats = [
     { label: 'Total Revenue', value: '450,000 DA', change: '+12.5%', trend: 'up' as const, icon: TrendingUp },
@@ -279,6 +286,24 @@ function OverviewTab({
           A summary of your business performance and quick actions.
         </p>
       </div>
+
+      {/* Listing Limit Banner (FREE tier only) */}
+      {tier === 'FREE' && (
+        <div className="rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50 dark:bg-amber-900/10 p-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Free Plan — {listingCount}/3 Listings Used</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">Upgrade to Pro for unlimited listings and zero selling fees.</p>
+            </div>
+            <Link href="/pricing" className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition-colors shrink-0">
+              Upgrade to Pro
+            </Link>
+          </div>
+          <div className="mt-3 h-2 bg-amber-200 dark:bg-amber-900/30 rounded-full overflow-hidden">
+            <div className="h-full bg-amber-500 rounded-full transition-all" style={{ width: `${Math.min((listingCount / 3) * 100, 100)}%` }} />
+          </div>
+        </div>
+      )}
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -342,6 +367,9 @@ function InventoryTab({
   onAddProduct: () => void;
 }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { data: session } = useSession();
+  const tier = session?.user?.subscriptionTier || 'FREE';
+  const limitCheck = canPerformAction(tier, 'create_listing', initialItems.length);
 
   const filteredItems = initialItems.filter((item) =>
     item.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -349,6 +377,21 @@ function InventoryTab({
 
   return (
     <div className="space-y-6">
+      {/* Listing limit warning */}
+      {!limitCheck.allowed && (
+        <div className="rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50 dark:bg-amber-900/10 p-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300">Listing Limit Reached</p>
+              <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">{limitCheck.reason}</p>
+            </div>
+            <Link href="/pricing" className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition-colors shrink-0">
+              Upgrade to {limitCheck.upgradeTarget}
+            </Link>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold mb-1">Inventory Manager</h2>
@@ -356,8 +399,13 @@ function InventoryTab({
             Manage your products, stock, and pricing.
           </p>
         </div>
-        <Button onClick={onAddProduct} className="gap-2 w-full sm:w-auto">
+        <Button
+          onClick={limitCheck.allowed ? onAddProduct : undefined}
+          disabled={!limitCheck.allowed}
+          className={cn('gap-2 w-full sm:w-auto', !limitCheck.allowed && 'opacity-50 cursor-not-allowed')}
+        >
           <Plus className="w-4 h-4" /> Add Product
+          {!limitCheck.allowed && <span className="text-[10px] ml-1">(Limit)</span>}
         </Button>
       </div>
 

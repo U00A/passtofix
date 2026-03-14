@@ -8,7 +8,7 @@ export interface FeedProblem {
   title: string;
   content: string;
   category: { name: string; id: string };
-  author: { name: string | null; image?: string | null; id: string };
+  author: { name: string | null; image?: string | null; id: string; subscriptionTier?: string | null };
   createdAt: Date;
   viewCount: number;
   _count: {
@@ -26,7 +26,7 @@ export interface FeedMarketplaceItem {
   images: { url: string }[];
   category: { name: string; id: string };
   condition: string;
-  seller: { name: string | null; image?: string | null; id: string };
+  seller: { name: string | null; image?: string | null; id: string; subscriptionTier?: string | null };
   createdAt: Date;
   viewCount: number;
   wilaya: { name: string };
@@ -162,7 +162,7 @@ export async function getEnhancedFeed(
       orderBy: { createdAt: 'desc' },
       include: {
         category: { select: { name: true, id: true } },
-        author: { select: { name: true, image: true, id: true } },
+        author: { select: { name: true, image: true, id: true, subscriptionTier: true } },
         images: { take: 1, select: { url: true } },
         wilaya: { select: { name: true } },
         _count: {
@@ -210,7 +210,7 @@ export async function getEnhancedFeed(
       orderBy: { createdAt: 'desc' },
       include: {
         category: { select: { name: true, id: true } },
-        seller: { select: { name: true, image: true, id: true } },
+        seller: { select: { name: true, image: true, id: true, subscriptionTier: true } },
         images: { take: 1, orderBy: { order: 'asc' }, select: { url: true } },
         wilaya: { select: { name: true } },
         _count: {
@@ -318,7 +318,7 @@ export async function getTrendingContent(limit: number = 10): Promise<FeedItemTy
     },
     include: {
       category: { select: { name: true, id: true } },
-      author: { select: { name: true, image: true, id: true } },
+      author: { select: { name: true, image: true, id: true, subscriptionTier: true } },
       images: { take: 1, select: { url: true } },
       wilaya: { select: { name: true } },
       _count: {
@@ -343,7 +343,7 @@ export async function getTrendingContent(limit: number = 10): Promise<FeedItemTy
     },
     include: {
       category: { select: { name: true, id: true } },
-      seller: { select: { name: true, image: true, id: true } },
+      seller: { select: { name: true, image: true, id: true, subscriptionTier: true } },
       images: { take: 1, orderBy: { order: 'asc' }, select: { url: true } },
       wilaya: { select: { name: true } },
       _count: {

@@ -14,11 +14,14 @@ import {
   Hash,
   Zap,
   Star,
-  Filter
+  Filter,
+  Store,
+  Crown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import SubscriptionBadge from "@/components/ui/SubscriptionBadge";
 import type { UserFeedStats, TrendingTag, SuggestedUser } from "@/lib/actions/feed-sidebar";
 
 interface TrendingProblem {
@@ -81,7 +84,10 @@ export default function FeedSidebar({
               <AvatarFallback>{session.user.name?.[0] || "U"}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-foreground text-sm truncate">{session.user.name}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="font-semibold text-foreground text-sm truncate">{session.user.name}</p>
+                <SubscriptionBadge tier={session.user.subscriptionTier} size="xs" />
+              </div>
               <p className="text-xs text-muted-foreground">@{session.user.name?.toLowerCase().replace(/\s/g, "_")}</p>
             </div>
           </div>
@@ -196,9 +202,9 @@ export default function FeedSidebar({
         </Link>
       </div>
 
-      {/* Professional Upgrade Card */}
-      {session?.user && (
-        <div className="bg-gradient-to-br from-primary to-violet-600 rounded-2xl p-4 text-primary-foreground overflow-hidden relative">
+      {/* Tier-Aware Upgrade Card */}
+      {session?.user && (!session.user.subscriptionTier || session.user.subscriptionTier === 'FREE') && (
+        <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white overflow-hidden relative">
           {/* Background decoration */}
           <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
@@ -212,7 +218,7 @@ export default function FeedSidebar({
             <ul className="text-xs opacity-90 space-y-1 mb-3">
               <li className="flex items-center gap-1.5">
                 <span className="w-1 h-1 rounded-full bg-current" />
-                Verified Expert Badge
+                Verified Pro Badge
               </li>
               <li className="flex items-center gap-1.5">
                 <span className="w-1 h-1 rounded-full bg-current" />
@@ -224,9 +230,59 @@ export default function FeedSidebar({
               </li>
             </ul>
             <Button size="sm" variant="secondary" className="w-full rounded-full font-bold text-xs" asChild>
-              <Link href="/pricing">View Plans</Link>
+              <Link href="/pricing">Upgrade Now</Link>
             </Button>
           </div>
+        </div>
+      )}
+
+      {/* PRO → Business Upgrade Card */}
+      {session?.user?.subscriptionTier === 'PRO' && (
+        <div className="bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 text-white overflow-hidden relative">
+          {/* Background decoration */}
+          <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+          
+          <div className="relative">
+            <div className="flex items-center gap-2 mb-2">
+              <Store size={16} />
+              <span className="text-xs font-bold uppercase tracking-wider">Open Your Store</span>
+            </div>
+            <p className="text-sm font-semibold mb-1">Launch your business</p>
+            <ul className="text-xs opacity-90 space-y-1 mb-3">
+              <li className="flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-current" />
+                Custom Branded Storefront
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-current" />
+                Business Analytics Dashboard
+              </li>
+              <li className="flex items-center gap-1.5">
+                <span className="w-1 h-1 rounded-full bg-current" />
+                Premium Business Badge
+              </li>
+            </ul>
+            <Button size="sm" variant="secondary" className="w-full rounded-full font-bold text-xs" asChild>
+              <Link href="/pricing">Go Business</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* EXPERT/Business → Already at top tier, show status */}
+      {session?.user?.subscriptionTier === 'EXPERT' && (
+        <div className="bg-gradient-to-br from-emerald-500/10 to-emerald-600/5 rounded-2xl p-4 border border-emerald-500/20">
+          <div className="flex items-center gap-2 mb-1">
+            <Crown size={16} className="text-emerald-500 fill-current" />
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Business Plan Active</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            You have access to all premium features. Manage your subscription in settings.
+          </p>
+          <Button size="sm" variant="outline" className="w-full rounded-full font-bold text-xs mt-3 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10" asChild>
+            <Link href="/subscription/manage">Manage Plan</Link>
+          </Button>
         </div>
       )}
     </div>
