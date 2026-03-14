@@ -62,14 +62,14 @@ export default async function ChatPage() {
          <MobilePageHeader title="Messages" />
       </div>
       <div className="w-full flex-1 min-h-0 bg-background select-none">
-        <div className="grid md:grid-cols-4 h-full overflow-hidden">
+        <div className="flex h-full overflow-hidden">
           {/* Thread List - always visible on mobile if no active chat, split on desktop */}
-          <div className="md:col-span-1 h-full border-r border-border bg-card">
+          <div className="w-full md:w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card">
             <ChatList threads={transformedThreads} />
           </div>
           
           {/* Placeholder for no chat selected */}
-          <div className="hidden md:flex md:col-span-3 flex-col items-center justify-center p-8 text-center text-muted-foreground bg-secondary/10">
+          <div className="hidden md:flex flex-1 flex-col items-center justify-center p-8 text-center text-muted-foreground bg-secondary/10">
             <div className="bg-background/50 backdrop-blur-md p-8 rounded-3xl shadow-xl shadow-zinc-500/5 mb-8 border border-border/40">
               <svg className="w-20 h-20 text-primary/40 animate-pulse" fill="none" stroke="currentColor" strokeWidth="1" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />

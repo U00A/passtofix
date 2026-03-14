@@ -119,14 +119,14 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
         <MobilePageHeader fallbackHref="/chat" />
       </div>
       <div className="w-full flex-1 min-h-0 bg-background select-none">
-        <div className="grid md:grid-cols-4 h-full overflow-hidden">
+        <div className="flex h-full overflow-hidden">
           {/* Thread List - hidden on mobile when chat open */}
-          <div className="hidden md:block md:col-span-1 h-full border-r border-border bg-card">
+          <div className="hidden md:block w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card">
             <ChatList threads={transformedThreads} />
           </div>
           
           {/* Chat Window */}
-          <div className="col-span-1 md:col-span-3 h-full">
+          <div className="flex-1 min-w-0 h-full">
             <ChatWindow 
               threadId={threadId}
               recipient={recipient}

@@ -80,9 +80,12 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
 
   return (
 
-    <form onSubmit={handleSubmit} className="p-3 md:p-4 pb-4 md:pb-6 border-t border-border/40 bg-background/80 backdrop-blur-md sticky bottom-0 z-10">
-      <div className="flex gap-3 items-end w-full">
-        <label className={`p-3.5 rounded-full bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-primary transition-all cursor-pointer ${isUploading ? 'opacity-50 cursor-wait' : ''}`}>
+    <div className="p-3 md:px-8 md:pb-8 md:pt-4 bg-gradient-to-t from-background via-background/95 to-transparent sticky bottom-0 z-10 antialiased">
+      <form 
+        onSubmit={handleSubmit} 
+        className="flex gap-2 md:gap-3 items-end w-full max-w-4xl mx-auto bg-card border border-border/50 shadow-sm md:shadow-lg md:shadow-primary/5 rounded-[2rem] p-1.5 pl-3 transition-all focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50"
+      >
+        <label className={`p-2.5 mb-0.5 rounded-full bg-secondary/30 hover:bg-secondary text-muted-foreground hover:text-primary transition-all cursor-pointer shrink-0 ${isUploading ? 'opacity-50 cursor-wait' : ''}`}>
           <input 
             type="file" 
             className="hidden" 
@@ -97,28 +100,25 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
           )}
         </label>
         
-        <div className="flex-1 relative shadow-sm">
-          <textarea
-            value={message}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
-            className="w-full p-3 pr-14 bg-background/50 border border-border/50 rounded-2xl text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/5 outline-none transition-all resize-none max-h-32 min-h-[52px] scrollbar-thin scrollbar-thumb-secondary"
-            rows={1}
-            disabled={disabled}
-            style={{ height: 'auto', minHeight: '52px' }}
-          />
-          <div className="absolute right-1.5 bottom-1.5">
-            <button
-              type="submit"
-              disabled={!message.trim() || disabled}
-              className="p-2.5 bg-gradient-to-r from-primary to-purple-600 text-white rounded-xl shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:hover:scale-100"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </form>
+        <textarea
+          value={message}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          placeholder="Type a message..."
+          className="flex-1 bg-transparent border-none py-3 px-2 text-foreground placeholder:text-muted-foreground outline-none resize-none max-h-32 min-h-[44px] overflow-hidden leading-relaxed custom-scrollbar"
+          rows={1}
+          disabled={disabled}
+          style={{ height: 'auto', minHeight: '44px' }}
+        />
+        
+        <button
+          type="submit"
+          disabled={!message.trim() || disabled}
+          className="p-3 mb-0.5 mr-0.5 bg-gradient-to-r from-primary to-purple-600 text-white rounded-full hover:scale-105 active:scale-95 transition-all shadow-md shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none disabled:hover:scale-100"
+        >
+          <Send className="w-5 h-5" />
+        </button>
+      </form>
+    </div>
   );
 }
