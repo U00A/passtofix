@@ -114,7 +114,7 @@ export default async function ChatThreadPage({ params }: ChatPageProps) {
   }));
 
   return (
-    <div className="flex h-full w-full overflow-hidden">
+    <div className="flex flex-1 min-h-0 w-full overflow-hidden">
       {/* Thread list sidebar — hidden on mobile, fixed width on desktop */}
       <div className="hidden md:flex w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card flex-col overflow-hidden">
         <ChatList threads={transformedThreads} />

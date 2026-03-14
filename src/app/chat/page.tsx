@@ -58,7 +58,7 @@ export default async function ChatPage() {
   });
 
   return (
-    <div className="flex h-full w-full overflow-hidden">
+    <div className="flex flex-1 min-h-0 w-full overflow-hidden">
       {/* Thread List — full width on mobile, fixed sidebar on desktop */}
       <div className="w-full md:w-[320px] lg:w-[400px] shrink-0 h-full border-r border-border bg-card overflow-y-auto">
         <ChatList threads={transformedThreads} />
