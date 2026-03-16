@@ -102,7 +102,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.role = dbUser.role;
             token.isExpert = dbUser.isExpert;
             token.onboardingCompleted = dbUser.onboardingCompleted;
-            token.onboardingCompleted = dbUser.onboardingCompleted;
             token.subscriptionTier = dbUser.subscriptionTier;
             if (dbUser.name) token.name = dbUser.name;
             if (dbUser.image) token.picture = dbUser.image;
