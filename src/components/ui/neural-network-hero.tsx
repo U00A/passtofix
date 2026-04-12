@@ -164,20 +164,26 @@ const CPPNShaderMaterial = shaderMaterial(
 
 extend({ CPPNShaderMaterial });
 
+import { useThree } from '@react-three/fiber';
+
 function ShaderPlane() {
   const meshRef = useRef<THREE.Mesh>(null!);
   const materialRef = useRef<any>(null!);
+  const { viewport } = useThree();
 
   useFrame((state) => {
-    if (!materialRef.current) return;
+    if (!materialRef.current || !meshRef.current) return;
     materialRef.current.iTime = state.clock.elapsedTime;
     const { width, height } = state.size;
     materialRef.current.iResolution.set(width, height);
+    
+    // Auto-scale to exactly fill the screen, making the background perfectly fit
+    meshRef.current.scale.set(viewport.width, viewport.height, 1);
   });
 
   return (
-    <mesh ref={meshRef} position={[0, 0, -0.5]}>
-      <planeGeometry args={[20, 20]} />
+    <mesh ref={meshRef} position={[0, 0, -1]}>
+      <planeGeometry args={[1, 1]} />
       <cPPNShaderMaterial ref={materialRef} side={THREE.DoubleSide} />
     </mesh>
   );
@@ -202,9 +208,9 @@ function ShaderBackground() {
         filter: 'blur(0px)',
         scale: 1,
         autoAlpha: 1,
-        duration: 1.5,
+        duration: 2,
         ease: 'power3.out',
-        delay: 0.3
+        delay: 0.2
       });
     },
     { scope: canvasRef }
@@ -220,7 +226,6 @@ function ShaderBackground() {
       >
         <ShaderPlane />
       </Canvas>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-50/50 dark:from-[#0F1419]/80 via-transparent to-transparent" />
     </div>
   );
 }
