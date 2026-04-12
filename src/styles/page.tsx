@@ -99,7 +99,7 @@
       <div className="relative w-full min-h-screen overflow-x-hidden bg-zinc-50 dark:bg-[#0F1419] text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
         {/* --- FULL-PAGE NEURAL NETWORK BACKGROUND --- */}
-        <div className="fixed inset-0 z-0 pointer-events-none dark:invert-0 invert opacity-30 dark:opacity-100 mix-blend-darken dark:mix-blend-screen" style={{ width: '100vw', height: '100vh' }}>
+        <div className="fixed inset-0 z-0 pointer-events-none opacity-10 dark:opacity-70 mix-blend-color-burn dark:mix-blend-normal" style={{ width: '100vw', height: '100vh' }}>
           <ShaderBackground />
         </div>
 
