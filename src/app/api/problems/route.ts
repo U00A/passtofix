@@ -180,6 +180,20 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    // Asynchronously generate semantic meaning to power the Smart Feed algorithm
+    try {
+      const { default: EmbeddingEngine } = await import("@/lib/ai/embedding-engine");
+      const textToEmbed = `${title}. ${content} ${tags ? tags.join(" ") : ""}`;
+      
+      const vector = await EmbeddingEngine.generateEmbedding(textToEmbed);
+      
+      // Store the resulting mathematical vector in the database via raw SQL (unsupported pgvector)
+      const vectorString = `[${vector.join(',')}]`;
+      await prisma.$executeRaw`UPDATE "Problem" SET embedding = ${vectorString}::vector WHERE id = ${problem.id}`;
+    } catch (aiError) {
+      console.error("[AI Engine] Failed to generate semantic vector:", aiError);
+    }
+
     return NextResponse.json(problem, { status: 201 });
   } catch (error) {
     console.error("Error creating problem:", error);

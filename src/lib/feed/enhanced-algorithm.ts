@@ -278,18 +278,61 @@ export async function getEnhancedFeed(
   const weights = {
     recency: preferences?.recencyWeight || 0.3,
     popularity: preferences?.popularityWeight || 0.3,
-    relevance: preferences?.relevanceWeight || 0.4
+    relevance: preferences?.relevanceWeight || 0.4,
+    aiSemantic: 0.5 // Massive boost for pure AI matching
   };
+
+  // 🤖 AI SEMANTIC DATABASE SEARCH (The Core Update)
+  // Generate a live vector of the user's brain/interests and perform Cosmos Mathematical Search 
+  let aiProblemScores = new Map<string, number>();
+  let aiItemScores = new Map<string, number>();
+
+  if (userId && interests.length > 0) {
+    try {
+      const { default: EmbeddingEngine } = await import("@/lib/ai/embedding-engine");
+      const userBrainContext = `Content related to ${interests.join(', ')} and matching user preferences.`;
+      const vector = await EmbeddingEngine.generateEmbedding(userBrainContext);
+      const vectorStr = `[${vector.join(',')}]`;
+
+      // Find the mathematically closest Problems using pgvector `<=>` operation
+      const problemMatches = await prisma.$queryRaw<Array<{ id: string, ai_score: number }>>`
+        SELECT id, 1 - (embedding <=> ${vectorStr}::vector) as ai_score
+        FROM "Problem"
+        WHERE embedding IS NOT NULL
+        ORDER BY embedding <=> ${vectorStr}::vector ASC
+        LIMIT 50
+      `;
+      problemMatches.forEach(m => aiProblemScores.set(m.id, m.ai_score));
+
+      // Do the same for MarketplaceItems
+      const itemMatches = await prisma.$queryRaw<Array<{ id: string, ai_score: number }>>`
+        SELECT id, 1 - (embedding <=> ${vectorStr}::vector) as ai_score
+        FROM "MarketplaceItem"
+        WHERE embedding IS NOT NULL
+        ORDER BY embedding <=> ${vectorStr}::vector ASC
+        LIMIT 50
+      `;
+      itemMatches.forEach(m => aiItemScores.set(m.id, m.ai_score));
+      
+      console.log(`[AI Engine] Fusing semantic vectors into feed for user ${userId}. Best match score: ${problemMatches[0]?.ai_score || 0}`);
+    } catch (e) {
+      console.error("[AI Engine] Skipping semantic search due to error:", e);
+    }
+  }
 
   const scoredProblems: FeedItemType[] = problems.map(p => {
     const recencyScore = calculateRecencyScore(p.createdAt);
     const engagementScore = calculateEngagementScore(p.viewCount, p._count.votes, p._count.comments);
-    const relevanceScore = calculateRelevanceScore(p.category.name, interests);
+    const keywordRelevanceScore = calculateRelevanceScore(p.category.name, interests);
+    
+    // Add the AI Semantic Math Score!
+    const semanticMathScore = aiProblemScores.get(p.id) || 0;
     
     const totalScore = 
       (recencyScore * weights.recency) +
       (engagementScore * weights.popularity) +
-      (relevanceScore * weights.relevance);
+      (keywordRelevanceScore * weights.relevance) +
+      (semanticMathScore * weights.aiSemantic);
 
     return {
       type: 'PROBLEM' as const,
@@ -301,12 +344,16 @@ export async function getEnhancedFeed(
   const scoredItems: FeedItemType[] = items.map(m => {
     const recencyScore = calculateRecencyScore(m.createdAt);
     const engagementScore = calculateEngagementScore(m.viewCount, m._count.wishlists);
-    const relevanceScore = calculateRelevanceScore(m.category.name, interests);
+    const keywordRelevanceScore = calculateRelevanceScore(m.category.name, interests);
+    
+    // Add the AI Semantic Math Score!
+    const semanticMathScore = aiItemScores.get(m.id) || 0;
     
     const totalScore = 
       (recencyScore * weights.recency) +
       (engagementScore * weights.popularity) +
-      (relevanceScore * weights.relevance);
+      (keywordRelevanceScore * weights.relevance) +
+      (semanticMathScore * weights.aiSemantic);
 
     return {
       type: 'MARKETPLACE' as const,

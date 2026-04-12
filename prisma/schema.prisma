@@ -3,13 +3,14 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearchPostgres"]
+  previewFeatures = ["fullTextSearchPostgres", "postgresqlExtensions"]
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL") // Direct connection for migrations
-  directUrl = env("DIRECT_URL") // Pooled connection for app runtime
+  provider   = "postgresql"
+  url        = env("DATABASE_URL") // Direct connection for migrations
+  directUrl  = env("DIRECT_URL") // Pooled connection for app runtime
+  extensions = [vector]
 }
 
 // ==========================================
@@ -138,6 +139,9 @@ model User {
   feedViews        FeedView[]        @relation("FeedViews")
   feedInteractions FeedInteraction[] @relation("FeedInteractions")
   feedPreferences  FeedPreference?   @relation("FeedPreferences")
+
+  // AI Active Interaction Vector Cache
+  searchVector     Unsupported("vector(384)")?
 
   @@index([email])
   @@index([username])
@@ -281,6 +285,9 @@ model Problem {
   consultations    Consultation[]
   feedViews        FeedView[]        @relation("ProblemViews")
   feedInteractions FeedInteraction[] @relation("ProblemInteractions")
+
+  // AI Vector Embedding
+  embedding        Unsupported("vector(384)")?
 
   @@index([authorId])
   @@index([categoryId])
@@ -488,6 +495,9 @@ model MarketplaceItem {
   installmentPlans InstallmentPlan[]
   feedViews        FeedView[]         @relation("ItemViews")
   feedInteractions FeedInteraction[]  @relation("ItemInteractions")
+
+  // AI Vector Embedding
+  embedding        Unsupported("vector(384)")?
 
   @@index([sellerId])
   @@index([categoryId])
