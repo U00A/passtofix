@@ -169,21 +169,17 @@ import { useThree } from '@react-three/fiber';
 function ShaderPlane() {
   const meshRef = useRef<THREE.Mesh>(null!);
   const materialRef = useRef<any>(null!);
-  const { viewport } = useThree();
 
   useFrame((state) => {
-    if (!materialRef.current || !meshRef.current) return;
+    if (!materialRef.current) return;
     materialRef.current.iTime = state.clock.elapsedTime;
     const { width, height } = state.size;
     materialRef.current.iResolution.set(width, height);
-    
-    // Auto-scale to exactly fill the screen, making the background perfectly fit
-    meshRef.current.scale.set(viewport.width, viewport.height, 1);
   });
 
   return (
     <mesh ref={meshRef} position={[0, 0, -1]}>
-      <planeGeometry args={[1, 1]} />
+      <planeGeometry args={[8, 8]} />
       <cPPNShaderMaterial ref={materialRef} side={THREE.DoubleSide} />
     </mesh>
   );
