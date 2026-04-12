@@ -13,6 +13,8 @@ import gsap from 'gsap';
 // gsap.registerPlugin(SplitText, useGSAP);
 gsap.registerPlugin(useGSAP);
 
+import { useThree } from '@react-three/fiber';
+
 // ===================== SHADER =====================
 const vertexShader = `
   varying vec2 vUv;
@@ -28,6 +30,7 @@ const fragmentShader = `
   #endif
   uniform float iTime;
   uniform vec2 iResolution;
+  uniform float u_theme;
   varying vec2 vUv;
   
   vec4 buf[8];
@@ -147,7 +150,17 @@ const fragmentShader = `
     + vec4(-1.5468478, -3.6171484, 0.24762098, 0.0);
 
     buf[0] = sigmoid(buf[0]);
-    return vec4(buf[0].x , buf[0].y , buf[0].z, 1.0);
+    vec3 color = vec3(buf[0].x , buf[0].y , buf[0].z);
+    
+    if (u_theme > 0.5) {
+       // Adapt to Light Mode directly natively! 
+       float lum = dot(color, vec3(0.299, 0.587, 0.114));
+       vec3 bg = vec3(0.96, 0.96, 0.98); // soft zinc-100/50
+       vec3 node = vec3(0.1, 0.15, 0.3); // deep dark blue slate nodes
+       color = mix(bg, node, clamp(lum * 1.5, 0.0, 1.0));
+    }
+    
+    return vec4(color, 1.0);
   }
   
   void main() {
@@ -157,14 +170,12 @@ const fragmentShader = `
 `;
 
 const CPPNShaderMaterial = shaderMaterial(
-  { iTime: 0, iResolution: new THREE.Vector2(1, 1) },
+  { iTime: 0, iResolution: new THREE.Vector2(1, 1), u_theme: 0.0 },
   vertexShader,
   fragmentShader
 );
 
 extend({ CPPNShaderMaterial });
-
-import { useThree } from '@react-three/fiber';
 
 function ShaderPlane() {
   const meshRef = useRef<THREE.Mesh>(null!);
@@ -175,6 +186,10 @@ function ShaderPlane() {
     materialRef.current.iTime = state.clock.elapsedTime;
     const { width, height } = state.size;
     materialRef.current.iResolution.set(width, height);
+    
+    // Check if HTML document has "dark" class (Tailwind next-themes standard)
+    const isDark = document.documentElement.classList.contains('dark');
+    materialRef.current.u_theme = isDark ? 0.0 : 1.0;
   });
 
   return (

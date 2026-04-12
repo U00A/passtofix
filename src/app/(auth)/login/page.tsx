@@ -78,12 +78,12 @@ function LoginForm() {
           {/* Logo */}
           <div className="flex justify-center mb-8">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors">
-                <Zap className="h-6 w-6 text-primary fill-primary/20" />
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors overflow-hidden">
+                <img src="/logo.svg" alt="SGMHA Logo" className="h-8 w-8 object-contain" />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-xl leading-none tracking-tight text-foreground">PassTo<span className="text-primary">Fix</span></span>
-                <span className="text-[10px] text-muted-foreground font-medium tracking-wider uppercase">Electronics Hub</span>
+                <span className="font-bold text-2xl leading-none tracking-tight text-foreground">SGMHA</span>
+                <span className="text-[10px] text-muted-foreground font-medium tracking-wider uppercase">Algeria&apos;s Electronics Hub</span>
               </div>
             </Link>
           </div>

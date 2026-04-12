@@ -99,7 +99,7 @@
       <div className="relative w-full min-h-screen overflow-x-hidden bg-zinc-50 dark:bg-[#0F1419] text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
         {/* --- FULL-PAGE NEURAL NETWORK BACKGROUND --- */}
-        <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.15] dark:opacity-100 transition-opacity duration-700" style={{ width: '100vw', height: '100vh' }}>
+        <div className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-700 w-full h-full" style={{ width: '100vw', height: '100vh' }}>
           <ShaderBackground />
         </div>
 

@@ -77,14 +77,13 @@ export default function GlobalMobileDrawer() {
                         </div>
                     </div>
                 ) : (
-                    <Link 
-                        href="/login" 
+                    <Link
+                        href="/login"
                         onClick={handleClose}
                         className="flex items-center justify-center p-4 bg-zinc-900 dark:bg-white text-white dark:text-black rounded-2xl font-bold text-sm"
                     >
-                        Sign In to PassToFix
-                    </Link>
-                )}
+                        Sign In to SGMHA
+                    </Link>                )}
             </div>
 
             {/* Scrollable Content */}
