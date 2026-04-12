@@ -96,10 +96,10 @@
     }, []);
   
     return (
-      <div className="relative w-full min-h-screen overflow-x-hidden bg-transparent text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
+      <div className="relative w-full min-h-screen overflow-x-hidden bg-zinc-50 dark:bg-[#0F1419] text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
         
         {/* --- FULL-PAGE NEURAL NETWORK BACKGROUND --- */}
-        <div className="fixed inset-0 z-0 pointer-events-none" style={{ width: '100vw', height: '100vh' }}>
+        <div className="fixed inset-0 z-0 pointer-events-none dark:invert-0 invert opacity-30 dark:opacity-100 mix-blend-darken dark:mix-blend-screen" style={{ width: '100vw', height: '100vh' }}>
           <ShaderBackground />
         </div>
 
@@ -107,7 +107,7 @@
         <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
 
             {/* Glow Effects */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] bg-zinc-500/5 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] bg-zinc-500/10 dark:bg-white/5 blur-[100px] rounded-full pointer-events-none z-0" />
             
             {/* Content */}
             <div className="relative z-10 text-center px-4 sm:px-6 max-w-6xl mx-auto">
@@ -115,17 +115,17 @@
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8 }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border border-zinc-200 dark:border-zinc-800 mb-8 shadow-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200/50 dark:border-zinc-800 mb-8 shadow-sm"
                 >
                     <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="text-sm font-medium text-zinc-600 dark:text-zinc-300">Now serving all 58 Wilayas</span>
+                    <span className="text-sm font-medium text-zinc-800 dark:text-zinc-300">Now serving all 58 Wilayas</span>
                 </motion.div>
                 
                 <motion.h1 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-4 sm:mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-black to-zinc-600 dark:from-white dark:to-zinc-400"
+                    className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-4 sm:mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-zinc-900 to-zinc-500 dark:from-white dark:to-zinc-400 drop-shadow-sm dark:drop-shadow-none"
                 >
                     Fix. Trade.<br />Connect.
                 </motion.h1>
@@ -134,7 +134,7 @@
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="text-base sm:text-xl md:text-2xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed"
+                    className="text-base sm:text-xl md:text-2xl text-zinc-800 font-medium dark:font-normal dark:text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed"
                 >
                     Algeria&apos;s premier platform for electronics repair. <br className="hidden md:block" />
                     Get help from certified experts, buy verified parts, grow your repair business.
