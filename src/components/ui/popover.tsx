@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
 import { cn } from "@/lib/utils"
 
 const PopoverContext = React.createContext<{
@@ -37,37 +38,31 @@ const PopoverTrigger = React.forwardRef<
 >(({ className, children, asChild, ...props }, ref) => {
   const { open, onOpenChange } = React.useContext(PopoverContext)
   
-  if (asChild) {
-    return React.cloneElement(children as React.ReactElement, {
-      onClick: (e: React.MouseEvent) => {
-        // @ts-ignore
-        children.props.onClick?.(e)
-        onOpenChange(!open)
-      },
-      // @ts-ignore
-      ref: ref,
-      ...props
-    })
-  }
+  // Use Radix UI Slot to handle all complex `ref`, `onClick`, and `className` merging natively and securely.
+  const Comp = asChild ? Slot : "button"
 
   return (
-    <button
+    <Comp
       ref={ref}
-      type="button"
-      onClick={() => onOpenChange(!open)}
+      type={asChild ? undefined : "button"}
       className={cn(className)}
       {...props}
+      onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+        // Safe to call props.onClick since Comp handles merging if it's a Slot
+        props.onClick?.(e)
+        onOpenChange(!open)
+      }}
     >
       {children}
-    </button>
+    </Comp>
   )
 })
 PopoverTrigger.displayName = "PopoverTrigger"
 
 const PopoverContent = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { align?: "center" | "start" | "end", sideOffset?: number }
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => {
+  React.HTMLAttributes<HTMLDivElement> & { align?: "center" | "start" | "end" }
+>(({ className, align = "center", ...props }, ref) => {
   const { open, onOpenChange } = React.useContext(PopoverContext)
   const contentRef = React.useRef<HTMLDivElement>(null)
 
@@ -89,7 +84,11 @@ const PopoverContent = React.forwardRef<
 
   return (
     <div
-      ref={contentRef}
+      ref={(node) => {
+        contentRef.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      }}
       className={cn(
         "absolute z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         "top-full mt-2", // Simplified positioning

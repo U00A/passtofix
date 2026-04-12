@@ -26,8 +26,8 @@ interface PostCardProps {
 
 export function PostCard({
   author = {
-    name: "PassToFix Pro",
-    handle: "@ptf_official",
+    name: "SGMHA Pro",
+    handle: "@sgmha_official",
     avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop"
   },
   content = "Just finished a complex MacBook logic board repair! 🛠️ High-end electronics demand precision and the right tools. Check out this clean micro-soldering job. #RepairRevolution #MicroSoldering",
