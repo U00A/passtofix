@@ -4,7 +4,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 
-// 使用 Prisma 生成的类型定义 ThreadWithRelations
 type ThreadWithRelations = Prisma.ChatThreadGetPayload<{
   include: {
     participants: {

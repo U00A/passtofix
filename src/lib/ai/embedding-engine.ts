@@ -10,8 +10,8 @@
  * 3. Add `HUGGINGFACE_API_KEY=hf_your_token_here` to your `.env` and Vercel dashboard.
  */
 
-// The exact same Semantic Model we were using locally, now freely hosted on HF's servers
-const MODEL_CURL = 'https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2';
+// Use the modern Router-based endpoint for state-of-the-art stability
+const MODEL_CURL = 'https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2/pipeline/feature-extraction';
 
 class EmbeddingEngine {
   /**
