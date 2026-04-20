@@ -8,9 +8,17 @@ interface ChatInputProps {
   onTypingStart: () => void;
   onTypingStop: () => void;
   disabled?: boolean;
+  showQuickMessages?: boolean;
 }
 
-export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, disabled }: ChatInputProps) {
+const QUICK_MESSAGES = [
+  "Hi, is this still available?",
+  "What's your final price?",
+  "When can you fix this?",
+  "Are you available today?"
+];
+
+export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, disabled, showQuickMessages }: ChatInputProps) {
   const [message, setMessage] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -65,10 +73,26 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
   };
 
   return (
-    <form 
-      onSubmit={handleSubmit} 
-      className="flex gap-2 md:gap-3 items-end w-full max-w-4xl mx-auto bg-card border border-border/50 shadow-sm md:shadow-lg md:shadow-primary/5 rounded-[2rem] p-1.5 pl-3 transition-all focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50"
-    >
+    <div className="w-full max-w-4xl mx-auto flex flex-col gap-3">
+      {/* Quick Messages */}
+      {showQuickMessages && message.trim().length === 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide snap-x">
+          {QUICK_MESSAGES.map((msg, idx) => (
+            <button
+              key={idx}
+              onClick={() => onSendMessage(msg, [])}
+              className="whitespace-nowrap shrink-0 snap-start px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 hover:border-primary/40 rounded-full text-[13px] font-medium transition-all active:scale-95"
+            >
+              {msg}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <form 
+        onSubmit={handleSubmit} 
+        className="flex gap-2 md:gap-3 items-end w-full bg-card border border-border/50 shadow-sm md:shadow-lg md:shadow-primary/5 rounded-[2rem] p-1.5 pl-3 transition-all focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary/50"
+      >
       <label className={`p-2.5 mb-0.5 rounded-full bg-secondary/30 hover:bg-secondary text-muted-foreground hover:text-primary transition-all cursor-pointer shrink-0 ${isUploading ? 'opacity-50 cursor-wait' : ''}`}>
         <input 
           type="file" 
@@ -102,6 +126,7 @@ export default function ChatInput({ onSendMessage, onTypingStart, onTypingStop, 
       >
         <Send className="w-5 h-5" />
       </button>
-    </form>
+      </form>
+    </div>
   );
 }
