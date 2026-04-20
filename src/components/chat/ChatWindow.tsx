@@ -19,7 +19,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
   const { messages, setMessages, sendMessage, editMessage, deleteMessage, isTyping, typingUser, startTyping, stopTyping } = useChat(threadId);
   
   const { 
-    callStatus, localStream, remoteStream, isVideoCall, isMuted, isVideoOff, 
+    callStatus, callToken, isVideoCall, isMuted, isVideoOff, 
     startCall, acceptIncomingCall, rejectIncomingCall, endCall, toggleAudio, toggleVideo 
   } = useWebRTC(session?.user?.id || '', recipient.id);
 
@@ -45,8 +45,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
       {callStatus !== 'idle' && (
         <CallOverlay
           status={callStatus}
-          localStream={localStream}
-          remoteStream={remoteStream}
+          callToken={callToken}
           recipientName={recipient.name || 'User'}
           recipientImage={recipient.image}
           isVideoCall={isVideoCall}

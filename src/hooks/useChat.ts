@@ -5,7 +5,15 @@ import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { Message } from '@/types/chat';
 import { useSession } from 'next-auth/react';
 import { getIsCometChatInitialized, initCometChat } from '@/lib/cometchat-service';
-import { getCometChatConfig } from '@/lib/actions/cometchat';
+
+// read env vars directly — they are NEXT_PUBLIC so safe on the client
+function getClientCometChatConfig() {
+  return {
+    appId: process.env.NEXT_PUBLIC_COMETCHAT_APP_ID || '',
+    region: process.env.NEXT_PUBLIC_COMETCHAT_REGION || '',
+    authKey: process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY || '',
+  };
+}
 
 export function useChat(threadId: string) {
   const { data: session } = useSession();
@@ -36,17 +44,20 @@ export function useChat(threadId: string) {
   useEffect(() => {
     let isMounted = true;
     let listenerCreated = false;
-    let listenerId = `LISTENER_${threadId}_${Date.now()}`;
+    // single declaration — used for both adding and removing the listener
+    const listenerId = `LISTENER_${threadId}_${Date.now()}`;
 
     const setupChat = async () => {
       if (!threadId || !session?.user?.id) return;
 
+      // CometChatProvider handles init on app load, but if it hasn't happened yet
+      // (e.g. deep-linking directly to a chat URL), initialise now using client env vars
       if (!getIsCometChatInitialized()) {
-        const config = await getCometChatConfig();
+        const config = getClientCometChatConfig();
         if (config.appId && config.region) {
           await initCometChat(config.appId, config.region);
         } else {
-          return; // Still no config
+          return;
         }
       }
       
@@ -58,10 +69,10 @@ export function useChat(threadId: string) {
         } catch (error: unknown) {
           const err = error as { code?: string };
           if (err.code === 'ERR_GUID_NOT_FOUND') {
-            const group = new CometChat.Group(threadId, `Chat-${threadId.slice(-4)}`, CometChat.GROUP_TYPE.PUBLIC, "");
+            const group = new CometChat.Group(threadId, `Chat-${threadId.slice(-4)}`, CometChat.GROUP_TYPE.PUBLIC, '');
             try {
               await CometChat.createGroup(group);
-              await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
+              await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, '');
             } catch (e: unknown) {
               const createErr = e as { code?: string };
               if (createErr.code !== 'ERR_GROUP_ALREADY_EXISTS' && createErr.code !== 'ERR_ALREADY_JOINED') {
@@ -74,80 +85,76 @@ export function useChat(threadId: string) {
         }
     
         try {
-           // Make sure we are in it
-           await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, "");
-        } catch(e: unknown) {
-           // Ignore already joined errors
-           const joinErr = e as { code?: string };
-           if (joinErr.code !== 'ERR_ALREADY_JOINED' && joinErr.code !== 'ERR_NO_MODIFICATION_IMPLICIT') {
-              console.warn("CometChat joinGroup expected failure:", e);
-           }
+          await CometChat.joinGroup(threadId, CometChat.GROUP_TYPE.PUBLIC as unknown as CometChat.GroupType, '');
+        } catch (e: unknown) {
+          const joinErr = e as { code?: string };
+          if (joinErr.code !== 'ERR_ALREADY_JOINED' && joinErr.code !== 'ERR_NO_MODIFICATION_IMPLICIT') {
+            console.warn('CometChat joinGroup expected failure:', e);
+          }
         }
       };
 
-    const initThread = async () => {
-      await ensureGroupExists();
-      
-      const limit = 50;
-      const messagesRequest = new CometChat.MessagesRequestBuilder()
-        .setGUID(threadId)
-        .setLimit(limit)
-        .build();
-
-      try {
-        const fetchedMessages = await messagesRequest.fetchPrevious();
-        if (!isMounted) return;
+      const initThread = async () => {
+        await ensureGroupExists();
         
-        const mapped = fetchedMessages
-          .map(mapCometChatMessage)
-          .filter((m: Message | null): m is Message => m !== null);
+        const messagesRequest = new CometChat.MessagesRequestBuilder()
+          .setGUID(threadId)
+          .setLimit(50)
+          .build();
+
+        try {
+          const fetchedMessages = await messagesRequest.fetchPrevious();
+          if (!isMounted) return;
           
-        setMessages(mapped);
-      } catch (error) {
-        console.error("Message fetching failed", error);
-      }
-    };
+          const mapped = fetchedMessages
+            .map(mapCometChatMessage)
+            .filter((m: Message | null): m is Message => m !== null);
+            
+          setMessages(mapped);
+        } catch (error) {
+          console.error('Message fetching failed', error);
+        }
+      };
 
-    initThread();
+      initThread();
 
-    const listenerId = `LISTENER_${threadId}_${Date.now()}`;
-    CometChat.addMessageListener(
-      listenerId,
-      new CometChat.MessageListener({
-        onTextMessageReceived: (textMessage: CometChat.TextMessage) => {
-          if (textMessage.getReceiverId() === threadId) {
-            const mapped = mapCometChatMessage(textMessage);
-            if (mapped && isMounted) {
-              setMessages((prev) => [...prev, mapped]);
+      CometChat.addMessageListener(
+        listenerId,
+        new CometChat.MessageListener({
+          onTextMessageReceived: (textMessage: CometChat.TextMessage) => {
+            if (textMessage.getReceiverId() === threadId) {
+              const mapped = mapCometChatMessage(textMessage);
+              if (mapped && isMounted) {
+                setMessages((prev) => [...prev, mapped]);
+              }
+            }
+          },
+          onTypingStarted: (typingIndicator: CometChat.TypingIndicator) => {
+            if (typingIndicator.getReceiverId() === threadId) {
+              setTypingUser(typingIndicator.getSender().getUid());
+              setIsTyping(true);
+            }
+          },
+          onTypingEnded: (typingIndicator: CometChat.TypingIndicator) => {
+            if (typingIndicator.getReceiverId() === threadId) {
+              setIsTyping(false);
+              setTypingUser(null);
             }
           }
-        },
-        onTypingStarted: (typingIndicator: CometChat.TypingIndicator) => {
-          if (typingIndicator.getReceiverId() === threadId) {
-            setTypingUser(typingIndicator.getSender().getUid());
-            setIsTyping(true);
-          }
-        },
-        onTypingEnded: (typingIndicator: CometChat.TypingIndicator) => {
-          if (typingIndicator.getReceiverId() === threadId) {
-            setIsTyping(false);
-            setTypingUser(null);
-          }
-        }
-      })
-    );
-    listenerCreated = true;
-  };
+        })
+      );
+      listenerCreated = true;
+    };
 
-  setupChat();
+    setupChat();
 
-  return () => {
-    isMounted = false;
-    if (listenerCreated) {
-      CometChat.removeMessageListener(listenerId);
-    }
-  };
-}, [threadId, session?.user?.id, mapCometChatMessage]);
+    return () => {
+      isMounted = false;
+      if (listenerCreated) {
+        CometChat.removeMessageListener(listenerId);
+      }
+    };
+  }, [threadId, session?.user?.id, mapCometChatMessage]);
 
   const sendMessage = async (content: string) => {
     if (!content.trim() || !getIsCometChatInitialized()) return;
@@ -165,7 +172,7 @@ export function useChat(threadId: string) {
         setMessages((prev) => [...prev, mapped]);
       }
     } catch (error: unknown) {
-      console.error("Message sending failed", error);
+      console.error('Message sending failed', error);
     }
   };
   
@@ -181,7 +188,7 @@ export function useChat(threadId: string) {
         setMessages(prev => prev.map(m => m.id === messageId ? mapped : m));
       }
     } catch (e: unknown) {
-      console.error("Failed to edit msg", e);
+      console.error('Failed to edit msg', e);
     }
   };
   
@@ -191,7 +198,7 @@ export function useChat(threadId: string) {
       await CometChat.deleteMessage(messageId);
       setMessages(prev => prev.filter(m => m.id !== messageId));
     } catch (e: unknown) {
-      console.error("Failed to delete msg", e);
+      console.error('Failed to delete msg', e);
     }
   };
   

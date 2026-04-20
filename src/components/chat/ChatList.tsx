@@ -41,8 +41,8 @@ export default function ChatList({ threads: initialThreads }: ChatListProps) {
 
     const fetchConversations = async () => {
       try {
+        // fetch all conversations (both group and user) so we match any thread type
         const conversationsRequest = new CometChat.ConversationsRequestBuilder()
-          .setConversationType("group")
           .setLimit(50)
           .build();
         
@@ -51,10 +51,16 @@ export default function ChatList({ threads: initialThreads }: ChatListProps) {
 
         setThreads(prevThreads => {
           return prevThreads.map(thread => {
-            const convo = conversations.find(
-              c => c.getConversationType() === "group" &&
-                   (c.getConversationWith() as CometChat.Group).getGuid() === thread.id
-            );
+            const convo = conversations.find(c => {
+              const type = c.getConversationType();
+              if (type === 'group') {
+                return (c.getConversationWith() as CometChat.Group).getGuid() === thread.id;
+              }
+              if (type === 'user') {
+                return (c.getConversationWith() as CometChat.User).getUid() === thread.participant?.id;
+              }
+              return false;
+            });
             
             if (convo) {
               const lastMsg = convo.getLastMessage();

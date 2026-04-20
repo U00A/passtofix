@@ -3,37 +3,40 @@
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { initCometChat, syncCometChatUser, logoutCometChat } from '@/lib/cometchat-service';
-import { getCometChatConfig } from '@/lib/actions/cometchat';
+
+// Read NEXT_PUBLIC_ vars directly — no server round-trip needed
+const COMETCHAT_APP_ID = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID || '';
+const COMETCHAT_REGION = process.env.NEXT_PUBLIC_COMETCHAT_REGION || '';
+const COMETCHAT_AUTH_KEY = process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY || '';
 
 export function CometChatProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
 
   useEffect(() => {
+    if (!COMETCHAT_APP_ID || !COMETCHAT_REGION || !COMETCHAT_AUTH_KEY) {
+      console.warn('[CometChat] Missing env config, skipping init');
+      return;
+    }
+
     let mounted = true;
 
     const initializeAndSync = async () => {
       try {
-        const config = await getCometChatConfig();
-        
-        if (!config.appId || !config.region || !config.authKey) {
-          console.warn('[CometChat] Missing config on client, skipping init');
-          return;
-        }
+        await initCometChat(COMETCHAT_APP_ID, COMETCHAT_REGION);
 
-        await initCometChat(config.appId, config.region);
-        
-        if (status === 'authenticated' && session?.user?.id && mounted) {
+        if (!mounted) return;
+
+        if (status === 'authenticated' && session?.user?.id) {
           const user = session.user;
           await syncCometChatUser(
             user.id,
             user.name || 'Anonymous User',
-            config.appId,
-            config.region,
-            config.authKey,
+            COMETCHAT_APP_ID,
+            COMETCHAT_REGION,
+            COMETCHAT_AUTH_KEY,
             user.image || undefined
           );
-          console.log('[CometChat] User synced successfully for:', user.id);
-        } else if (status === 'unauthenticated' && mounted) {
+        } else if (status === 'unauthenticated') {
           await logoutCometChat();
         }
       } catch (error) {
