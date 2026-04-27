@@ -96,7 +96,7 @@
     }, []);
   
     return (
-      <div className="relative w-full min-h-screen overflow-x-hidden bg-zinc-50 dark:bg-[#0F1419] text-[#0F1419] dark:text-[#F8F9FA] transition-colors duration-300 font-sans">
+      <div className="relative w-full min-h-screen overflow-x-hidden bg-zinc-50 dark:bg-[#0F1419] text-[#0F1419] dark:text-white transition-colors duration-300 font-sans">
         
         {/* --- FULL-PAGE NEURAL NETWORK BACKGROUND --- */}
         <div className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-700 w-full h-full" style={{ width: '100vw', height: '100vh' }}>
@@ -118,14 +118,14 @@
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-zinc-900/80 backdrop-blur-md border border-zinc-200/50 dark:border-zinc-800 mb-8 shadow-sm"
                 >
                     <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="text-sm font-medium text-zinc-800 dark:text-zinc-300">Now serving all 58 Wilayas</span>
+                    <span className="text-sm font-medium text-zinc-800 dark:text-white">Now serving all 58 Wilayas</span>
                 </motion.div>
                 
                 <motion.h1 
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
-                    className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-4 sm:mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-zinc-900 to-zinc-500 dark:from-white dark:to-zinc-400 drop-shadow-sm dark:drop-shadow-none"
+                    className="text-4xl sm:text-6xl md:text-8xl lg:text-9xl font-black tracking-tight mb-4 sm:mb-6 leading-none bg-clip-text text-transparent bg-gradient-to-br from-zinc-900 to-zinc-500 dark:from-white dark:to-white drop-shadow-sm dark:drop-shadow-none"
                 >
                     Fix. Trade.<br />Connect.
                 </motion.h1>
@@ -134,7 +134,7 @@
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="text-base sm:text-xl md:text-2xl text-zinc-800 font-medium dark:font-normal dark:text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed"
+                    className="text-base sm:text-xl md:text-2xl text-zinc-800 font-medium dark:font-normal dark:text-white max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed"
                 >
                     Algeria&apos;s premier platform for electronics repair. <br className="hidden md:block" />
                     Get help from certified experts, buy verified parts, grow your repair business.
@@ -180,7 +180,7 @@
                             <div className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white mb-2 group-hover:scale-110 transition-transform">
                                 {stat.useAnimated ? <><AnimatedNumbers value={stat.value} />+</> : stat.value}
                             </div>
-                            <div className="text-sm font-medium text-zinc-500 uppercase tracking-wider">{stat.label}</div>
+                            <div className="text-sm font-medium text-zinc-500 dark:text-white uppercase tracking-wider">{stat.label}</div>
                         </motion.div>
                     ))}
                 </div>
@@ -197,9 +197,9 @@
                     transition={{ duration: 0.6 }}
                     className="text-center mb-16"
                 >
-                    <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-zinc-300 mb-4">Simple Process</span>
+                    <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-full text-sm font-semibold text-zinc-600 dark:text-white mb-4">Simple Process</span>
                     <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">How It Works</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
+                    <p className="text-xl text-zinc-600 dark:text-white max-w-2xl mx-auto">Get your devices fixed and find the parts you need in just a few steps</p>
                 </motion.div>
                 
                 {/* Timeline */}
@@ -208,10 +208,10 @@
                     <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-zinc-200 dark:bg-zinc-800 -translate-x-1/2" />
 
                     {[
-                        { icon: PenTool, title: "Describe Your Issue", desc: "Post your device problem with photos and details. Our AI categorizes it instantly for maximum visibility.", color: "bg-blue-100 dark:bg-blue-900/30", iconColor: "text-blue-600 dark:text-blue-400", step: "01" },
-                        { icon: Users, title: "Experts Respond", desc: "Certified technicians from across all 58 Wilayas respond with verified, tested solutions.", color: "bg-violet-100 dark:bg-violet-900/30", iconColor: "text-violet-600 dark:text-violet-400", step: "02" },
-                        { icon: Package, title: "Find Parts", desc: "Search our marketplace for genuine replacement parts filtered by location for easy local pickup.", color: "bg-fuchsia-100 dark:bg-fuchsia-900/30", iconColor: "text-fuchsia-600 dark:text-fuchsia-400", step: "03" },
-                        { icon: CheckCircle, title: "Fix & Verify", desc: "Follow the solution, complete the repair, and mark it as solved to help the next person.", color: "bg-green-100 dark:bg-green-900/30", iconColor: "text-green-600 dark:text-green-400", step: "04" },
+                        { icon: PenTool, title: "Describe Your Issue", desc: "Post your device problem with photos and details. Our AI categorizes it instantly for maximum visibility.", color: "bg-blue-100 dark:bg-blue-900/30", iconColor: "text-blue-600 dark:text-white", step: "01" },
+                        { icon: Users, title: "Experts Respond", desc: "Certified technicians from across all 58 Wilayas respond with verified, tested solutions.", color: "bg-violet-100 dark:bg-violet-900/30", iconColor: "text-violet-600 dark:text-white", step: "02" },
+                        { icon: Package, title: "Find Parts", desc: "Search our marketplace for genuine replacement parts filtered by location for easy local pickup.", color: "bg-fuchsia-100 dark:bg-fuchsia-900/30", iconColor: "text-fuchsia-600 dark:text-white", step: "03" },
+                        { icon: CheckCircle, title: "Fix & Verify", desc: "Follow the solution, complete the repair, and mark it as solved to help the next person.", color: "bg-green-100 dark:bg-green-900/30", iconColor: "text-green-600 dark:text-white", step: "04" },
                     ].map((item, i) => (
                         <motion.div
                             key={i}
@@ -230,7 +230,7 @@
                                         </div>
                                         <h3 className="text-lg font-bold text-black dark:text-white">{item.title}</h3>
                                     </div>
-                                    <p className="text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed">{item.desc}</p>
+                                    <p className="text-zinc-600 dark:text-white text-sm leading-relaxed">{item.desc}</p>
                                 </div>
                             </div>
 
@@ -258,7 +258,7 @@
                     className="flex flex-col md:flex-row md:items-end md:justify-between mb-12"
                 >
                     <div>
-                        <span className="inline-block px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-semibold mb-4">Community</span>
+                        <span className="inline-block px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-white rounded-full text-sm font-semibold mb-4">Community</span>
                         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white">Recent Problems</h2>
                     </div>
                     <Link href="/feed" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
@@ -275,20 +275,20 @@
                         <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.1 }} whileHover={{ y: -4, transition: { duration: 0.2 } }} className="bg-white/60 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 rounded-xl p-6 cursor-pointer group shadow-sm hover:shadow-xl transition-shadow duration-300">
                             <div className="flex items-center gap-2 mb-4">
                                 <span className={`px-3 py-1 bg-${prob.color}-100 dark:bg-${prob.color}-900/30 text-${prob.color}-700 dark:text-${prob.color}-300 rounded-full text-xs font-semibold`}>{prob.type}</span>
-                                <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 rounded-full text-xs font-semibold">{prob.brand}</span>
+                                <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-white rounded-full text-xs font-semibold">{prob.brand}</span>
                             </div>
-                            <h3 className="text-lg font-bold text-black dark:text-white mb-2 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors line-clamp-2">
+                            <h3 className="text-lg font-bold text-black dark:text-white mb-2 group-hover:text-zinc-700 dark:group-hover:text-white transition-colors line-clamp-2">
                                 {prob.title}
                             </h3>
-                            <p className="text-zinc-600 dark:text-zinc-300 text-sm mb-4 line-clamp-2">
+                            <p className="text-zinc-600 dark:text-white text-sm mb-4 line-clamp-2">
                                 {prob.desc}
                             </p>
                             <div className="flex items-center justify-between pt-4 border-t border-zinc-100 dark:border-zinc-800">
                                 <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center font-bold text-xs text-black dark:text-white">{prob.user[0]}</div>
-                                    <span className="text-sm text-zinc-600 dark:text-zinc-300">{prob.user}</span>
+                                    <span className="text-sm text-zinc-600 dark:text-white">{prob.user}</span>
                                 </div>
-                                <div className="flex items-center gap-4 text-sm text-zinc-500 dark:text-zinc-500">
+                                <div className="flex items-center gap-4 text-sm text-zinc-500 dark:text-white">
                                     <span className="flex items-center gap-1">
                                         <ArrowRight className="rotate-270 text-orange-500" size={14} /> {prob.votes}
                                     </span>
@@ -314,7 +314,7 @@
                     className="flex flex-col md:flex-row md:items-end md:justify-between mb-12"
                 >
                     <div>
-                        <span className="inline-block px-4 py-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-full text-sm font-semibold mb-4">Marketplace</span>
+                        <span className="inline-block px-4 py-2 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-white rounded-full text-sm font-semibold mb-4">Marketplace</span>
                         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white">Featured Parts</h2>
                     </div>
                     <Link href="/marketplace" className="mt-4 md:mt-0 inline-flex items-center gap-2 text-black dark:text-white font-semibold hover:gap-3 transition-all">
@@ -338,7 +338,7 @@
                                             className="object-cover group-hover/card:scale-105 transition-transform duration-500"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-zinc-400">No Image</div>
+                                        <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-white">No Image</div>
                                     )}
                                     <div className="absolute bottom-3 left-3 bg-white dark:bg-zinc-800 px-3 py-1 rounded-lg shadow-md">
                                         <span className="font-bold text-black dark:text-white">{item.price ? `${item.price} DA` : 'N/A'}</span>
@@ -356,7 +356,7 @@
                                     <CardItem
                                         as="p"
                                         translateZ="30"
-                                        className="text-sm text-zinc-500 mb-3"
+                                        className="text-sm text-zinc-500 dark:text-white mb-3"
                                     >
                                         Professional Seller
                                     </CardItem>
@@ -367,7 +367,7 @@
                                             ) : (
                                                 <div className="w-6 h-6 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                                             )}
-                                            <span className="text-xs text-zinc-600 dark:text-zinc-300">{item.seller?.name || "Seller"}</span>
+                                            <span className="text-xs text-zinc-600 dark:text-white">{item.seller?.name || "Seller"}</span>
                                         </CardItem>
                                         <CardItem translateZ="20" className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
                                             <ShieldCheck size={12} /> Verified
@@ -377,7 +377,7 @@
                             </CardBody>
                          </CardContainer>
                     )) : (
-                        <div className="col-span-3 text-center py-12 text-zinc-500">
+                        <div className="col-span-3 text-center py-12 text-zinc-500 dark:text-white">
                             No active listings at the moment.
                         </div>
                     )}
@@ -395,9 +395,9 @@
                     transition={{ duration: 0.6 }}
                     className="text-center mb-12"
                 >
-                    <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-sm font-semibold mb-4">Why Us</span>
+                    <span className="inline-block px-4 py-2 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-white rounded-full text-sm font-semibold mb-4">Why Us</span>
                     <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-black dark:text-white mb-6">Why Choose SGMHA?</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto">
+                    <p className="text-xl text-zinc-600 dark:text-white max-w-2xl mx-auto">
                         Explore our features - drag the sphere to discover what makes us different
                     </p>
                 </motion.div>
@@ -446,13 +446,13 @@
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
                     <div>
-                        <span className="px-4 py-2 bg-black/10 dark:bg-white/10 backdrop-blur-sm rounded-full text-sm font-semibold text-zinc-700 dark:text-white/80 mb-6 flex w-fit items-center gap-2">
+                        <span className="px-4 py-2 bg-black/10 dark:bg-white/10 backdrop-blur-sm rounded-full text-sm font-semibold text-zinc-700 dark:text-white mb-6 flex w-fit items-center gap-2">
                              <Star size={14} /> For Professionals
                         </span>
                         <h2 className="text-3xl sm:text-4xl md:text-6xl font-black mb-6 text-black dark:text-white">
                             Are you a repair<br />professional?
                         </h2>
-                        <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
+                        <p className="text-xl text-zinc-600 dark:text-white mb-8 leading-relaxed">
                             Join our network of certified experts and turn your skills into income. Build your reputation, get bookings, and access exclusive resources.
                         </p>
                         
@@ -467,7 +467,7 @@
                                      <div className="w-10 h-10 bg-black/5 dark:bg-white/10 rounded-lg flex items-center justify-center">
                                          <CheckCircle size={20} className={`text-${item.color}-400`} />
                                      </div>
-                                     <span className="text-zinc-600 dark:text-zinc-300">{item.text}</span>
+                                     <span className="text-zinc-600 dark:text-white">{item.text}</span>
                                  </div>
                              ))}
                         </div>
@@ -501,9 +501,9 @@
                     transition={{ duration: 0.6 }}
                     className="text-center mb-16"
                 >
-                    <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full text-sm font-semibold mb-4">Pricing</span>
+                    <span className="inline-block px-4 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-white rounded-full text-sm font-semibold mb-4">Pricing</span>
                     <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">Choose Your Plan</h2>
-                    <p className="text-xl text-zinc-600 dark:text-zinc-200 max-w-2xl mx-auto">Flexible plans for every type of user</p>
+                    <p className="text-xl text-zinc-600 dark:text-white max-w-2xl mx-auto">Flexible plans for every type of user</p>
                 </motion.div>
                 
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
@@ -518,15 +518,15 @@
                             )}
                             <div className="mb-6">
                                 <h3 className={`text-2xl font-bold mb-2 ${plan.popular ? 'text-white' : 'text-black dark:text-white'}`}>{plan.name}</h3>
-                                <p className={`text-sm ${plan.popular ? 'text-zinc-300' : 'text-zinc-500'}`}>{plan.sub}</p>
+                                <p className={`text-sm ${plan.popular ? 'text-zinc-300' : 'text-zinc-500 dark:text-white'}`}>{plan.sub}</p>
                             </div>
                             <div className="mb-6">
                                 <span className={`text-5xl font-black ${plan.popular ? 'text-white' : 'text-black dark:text-white'}`}>{plan.price} DA</span>
-                                <span className={`${plan.popular ? 'text-zinc-300' : 'text-zinc-500'}`}>/mo</span>
+                                <span className={`${plan.popular ? 'text-zinc-300' : 'text-zinc-500 dark:text-white'}`}>/mo</span>
                             </div>
                             <ul className="space-y-3 mb-8">
                                 {plan.features.map((f, idx) => (
-                                    <li key={idx} className={`flex items-center gap-3 text-sm ${plan.popular ? 'text-zinc-200' : 'text-zinc-600 dark:text-zinc-300'}`}>
+                                    <li key={idx} className={`flex items-center gap-3 text-sm ${plan.popular ? 'text-zinc-200' : 'text-zinc-600 dark:text-white'}`}>
                                         <CheckCircle size={16} className="text-green-500" /> {f}
                                     </li>
                                 ))}
@@ -547,7 +547,7 @@
              <section className="py-16 sm:py-24 relative z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/10 dark:bg-white/5 backdrop-blur-xl border border-black/20 dark:border-white/10 shadow-lg shadow-black/20 rounded-[20px] p-4 sm:p-8">
                     <div className="text-center mb-12 sm:mb-16">
-                        <span className="inline-block px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 rounded-full text-sm font-semibold mb-4">Testimonials</span>
+                        <span className="inline-block px-4 py-2 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-white rounded-full text-sm font-semibold mb-4">Testimonials</span>
                         <h2 className="text-3xl sm:text-4xl md:text-6xl font-black text-black dark:text-white mb-4">What Our Community Says</h2>
                     </div>
                     
@@ -574,7 +574,7 @@
                  <h2 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight text-white">
                      Ready to fix,<br />trade, and connect?
                  </h2>
-                 <p className="text-xl text-zinc-400 mb-12 max-w-2xl mx-auto">
+                 <p className="text-xl text-zinc-400 dark:text-white mb-12 max-w-2xl mx-auto">
                      Join Algeria&apos;s largest electronics repair community today. It&apos;s free to get started.
                  </p>
                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -586,7 +586,7 @@
                      </Button>
                  </div>
                  
-                 <div className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm text-zinc-400">
+                 <div className="mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm text-zinc-400 dark:text-white">
                      <div className="flex items-center gap-2">
                          <ShieldCheck className="text-green-400" size={16} /> Secure Platform
                      </div>
