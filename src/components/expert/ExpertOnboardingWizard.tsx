@@ -441,7 +441,7 @@ function Step4Payment({ formData, updateFormData }: any) {
             className="w-full px-4 py-3 bg-background border border-border rounded-lg"
           />
           <p className="text-xs text-muted-foreground mt-1">
-            Platform fee: 15% • You'll receive: {Math.floor(formData.baseRate * 0.85)} DZD/hour
+            Platform fee: 20% • You'll receive: {Math.floor(formData.baseRate * 0.80)} DZD/hour
           </p>
         </div>
 

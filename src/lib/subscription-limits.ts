@@ -20,13 +20,13 @@ export const TIER_CONFIGS: Record<SubscriptionTier, TierConfig> = {
   FREE: {
     tier: 'FREE',
     label: 'Free',
-    maxListings: 3,
-    sellingFeePercent: 5,
+    maxListings: 2,
+    sellingFeePercent: 7,
     hasVerifiedBadge: false,
     hasCustomStorefront: false,
     hasPrioritySupport: false,
     canConsult: false,
-    maxActiveProblems: 5,
+    maxActiveProblems: 3,
   },
   PRO: {
     tier: 'PRO',

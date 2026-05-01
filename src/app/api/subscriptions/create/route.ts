@@ -13,8 +13,8 @@ const subscriptionSchema = z.object({
 // Pricing configuration (in cents/DA)
 const PRICING = {
   PRO: {
-    MONTHLY: 199900, // 1999 DA/month
-    YEARLY: 1999900, // 19999 DA/year (16% savings)
+    MONTHLY: 249900, // 2499 DA/month
+    YEARLY: 2499900, // 24999 DA/year (16% savings)
   },
   EXPERT: {
     MONTHLY: 499900, // 4999 DA/month

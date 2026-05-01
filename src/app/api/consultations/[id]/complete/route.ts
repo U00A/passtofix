@@ -68,14 +68,14 @@ export async function PATCH(
     }
 
     // Calculate platform fee based on subscription tier
-    let platformFeePercentage = 15; // Default 15%
+    let platformFeePercentage = 20; // Default 20%
     
     if (consultation.expert.subscriptionTier === 'EXPERT') {
-      // EXPERT tier: 0% fee on first 10 consultations, then 10%
+      // EXPERT tier: 0% fee on first 10 consultations, then 15%
       if (consultation.expert.consultationsCount < 10) {
         platformFeePercentage = 0;
       } else {
-        platformFeePercentage = 10;
+        platformFeePercentage = 15;
       }
     }
 

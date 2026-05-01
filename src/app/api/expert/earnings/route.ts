@@ -48,8 +48,8 @@ export async function GET() {
       monthlyEarnings,
       pendingRevenue,
       completedCount: completed.length,
-      platformFeePercentage: 10, // Hardcoded for now, or fetch from config
-      netEarnings: totalEarnings * 0.9 // Assuming 10% take rate
+      platformFeePercentage: 20, // Platform commission rate
+      netEarnings: totalEarnings * 0.8 // Assuming 20% take rate
     });
   } catch (error) {
     console.error('Error fetching earnings:', error);

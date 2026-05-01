@@ -508,9 +508,9 @@
                 
                 <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
                     {[
-                         { name: "Free", price: "0", sub: "For casual users", features: ["Browse all problems", "Post 3 active listings", "Ask unlimited questions", "Basic profile"] },
-                         { name: "Pro", price: "1,500", sub: "For technicians", popular: true, features: ["Verified Expert badge", "Unlimited listings", "Zero selling fees", "Priority support"] },
-                         { name: "Business", price: "3,500", sub: "For repair shops", features: ["Custom storefront", "E-commerce analytics", "Bulk upload tools", "Premium support"] },
+                         { name: "Free", price: "0", sub: "For casual users", features: ["Browse all problems", "Post 2 active listings", "Post 3 problems/month", "7% marketplace fee"] },
+                         { name: "Pro", price: "2,500", sub: "For technicians", popular: true, features: ["Verified Expert badge", "Unlimited listings", "Zero selling fees", "Priority support"] },
+                         { name: "Business", price: "5,000", sub: "For repair shops", features: ["Custom storefront", "E-commerce analytics", "Bulk upload tools", "Premium support"] },
                     ].map((plan, i) => (
                         <motion.div key={i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.12 }} whileHover={{ y: plan.popular ? -20 : -6, transition: { duration: 0.2 } }} className={`backdrop-blur-xl ${plan.popular ? 'bg-black/80 dark:bg-white/10 border-black/40 dark:border-white/30 transform md:-translate-y-4 shadow-xl text-white dark:text-white' : 'bg-white/60 dark:bg-white/5 border-black/10 dark:border-white/10 text-black dark:text-white'} border rounded-2xl p-8 relative cursor-pointer`}>
                             {plan.popular && (

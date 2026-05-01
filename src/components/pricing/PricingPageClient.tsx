@@ -154,16 +154,18 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
 
   const freeFeatures = [
     'Browse all Problems & Marketplace items',
-    'Post up to 3 Active Listings',
-    'Ask unlimited Questions',
+    'Post up to 2 Active Listings',
+    'Post up to 3 Problems per month',
+    '7% marketplace transaction fee',
     'Basic Profile',
   ];
 
   const professionalFeatures = [
     'Everything in Free',
     '"Verified Expert" Badge (Trust signal)',
-    'Unlimited Listings',
-    'Zero Selling Fees',
+    'Unlimited Listings & Problems',
+    'Zero Marketplace Selling Fees',
+    'Paid Consultations (20% platform fee)',
     'Priority Support',
     'Search Boost: Profile higher in Expert Directory',
   ];
@@ -227,8 +229,8 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
           tier="PRO" 
           name="Professional"
           description="The skilled technician or freelancer"
-          monthlyPrice={1999}
-          annualPrice={19999}
+          monthlyPrice={2499}
+          annualPrice={24999}
           billingCycle={billingCycle}
           features={professionalFeatures}
           highlighted

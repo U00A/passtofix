@@ -8,6 +8,7 @@ import { Heart, Bookmark, Share2, MessageCircle, Eye, MapPin, Clock } from 'luci
 import { formatDistanceToNow } from 'date-fns';
 import { SocialActions } from './SocialActions';
 import { InlineTierBadge } from '@/components/ui/SubscriptionBadge';
+import { formatPrice } from '@/lib/utils';
 
 interface EnhancedFeedCardProps {
   item: FeedItemType;
@@ -172,7 +173,7 @@ function MarketplaceCard({ marketplaceItem }: { marketplaceItem: any }) {
                 className="object-cover"
               />
               <div className="absolute top-3 right-3 px-3 py-1 bg-black/70 backdrop-blur-sm rounded-full text-white font-bold">
-                {(marketplaceItem.price / 100).toLocaleString()} DA
+                {formatPrice(marketplaceItem.price)}
               </div>
             </div>
           )}

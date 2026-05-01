@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
     const hourlyRate = expert.consultationRate || 0;
     const hours = duration / 60;
     const amount = Math.round(hourlyRate * hours);
-    const platformFee = Math.round(amount * 0.10); // 10% platform fee
+    const platformFee = Math.round(amount * 0.20); // 20% platform fee
     const expertEarnings = amount - platformFee;
 
     // Create consultation

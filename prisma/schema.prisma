@@ -1387,7 +1387,7 @@ model ExpertProfile {
 
   // Payment Settings
   baseRate           Int? // Base consultation rate per hour in DZD
-  platformCommission Float   @default(0.15) // 15% platform fee
+  platformCommission Float   @default(0.20) // 20% platform fee
   payoutMethod       String? // "bank_transfer", "ccp", "baridi_mob"
   payoutDetails      Json?   @db.JsonB
 
