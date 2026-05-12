@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -85,8 +86,8 @@ export default function RegisterPage() {
           {/* Logo */}
           <div className="flex justify-center mb-8">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors overflow-hidden">
-                <img src="/logo.svg" alt="SGMHA Logo" className="h-8 w-8 object-contain" />
+              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors overflow-hidden relative">
+                <Image src="/images/logo.png" alt="SGMHA Logo" fill className="object-cover" />
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-2xl leading-none tracking-tight text-foreground">SGMHA</span>

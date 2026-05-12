@@ -106,7 +106,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
                 <Link href="/" className="flex items-center gap-2.5 group relative z-10">
                     <div className="relative h-9 w-9 overflow-hidden rounded-xl bg-white dark:bg-black border border-zinc-200 dark:border-white/10 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-300">
                         <Image 
-                            src="/images/logo.jpg" 
+                            src="/images/logo.png" 
                             alt="SGMHA Logo" 
                             fill 
                             className="object-cover" 

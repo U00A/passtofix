@@ -24,7 +24,7 @@ export default function Footer() {
                      <div className="flex items-center gap-3 group select-none">
                          <div className="relative h-11 w-11 overflow-hidden rounded-xl bg-card border border-border flex items-center justify-center shadow-sm">
                             <Image 
-                                src="/images/logo.jpg" 
+                                src="/images/logo.png" 
                                 alt="SGMHA Logo" 
                                 fill 
                                 className="object-cover" 
