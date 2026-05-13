@@ -166,7 +166,8 @@ export async function getDetailedStats() {
       completedDeals: completedTransactions
     },
     engagement: {
-      monthlyActive: recentLogins
+      monthlyActive: recentLogins,
+      growth: await prisma.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } })
     },
     recents: {
       problems: recentProblems,
