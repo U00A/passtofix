@@ -9,39 +9,43 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function AdminDashboardPage() {
+import { getAdminStats } from "@/lib/actions/admin";
+
+export default async function AdminDashboardPage() {
+  const adminStats = await getAdminStats();
+
   const stats = [
     {
       title: "Total Users",
-      value: "1,284",
-      change: "+12.5%",
+      value: adminStats.userCount.toLocaleString(),
+      change: "+2.1%",
       trending: "up",
       icon: Users,
       color: "text-blue-600"
     },
     {
       title: "Active Shops",
-      value: "42",
-      change: "+3.2%",
+      value: adminStats.shopCount.toLocaleString(),
+      change: "+1.2%",
       trending: "up",
       icon: Store,
       color: "text-purple-600"
     },
     {
-      title: "Unresolved Problems",
-      value: "15",
-      change: "-8.4%",
+      title: "Active Problems",
+      value: adminStats.problemCount.toLocaleString(),
+      change: "-5.4%",
       trending: "down",
       icon: AlertTriangle,
       color: "text-amber-600"
     },
     {
-      title: "Monthly Revenue",
-      value: "450k DA",
-      change: "+24.1%",
+      title: "Pending Reports",
+      value: adminStats.reportCount.toLocaleString(),
+      change: "+2",
       trending: "up",
-      icon: TrendingUp,
-      color: "text-emerald-600"
+      icon: Activity,
+      color: "text-rose-600"
     }
   ];
 

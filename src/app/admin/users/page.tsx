@@ -10,6 +10,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import UserRoleSelect from "@/components/admin/UserRoleSelect";
+import UserStatusToggle from "@/components/admin/UserStatusToggle";
 import { UserRole } from "@prisma/client";
 
 export default async function UserManagementPage() {
@@ -30,6 +31,7 @@ export default async function UserManagementPage() {
             <TableRow>
               <TableHead>User</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Subscription</TableHead>
               <TableHead>Joined</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -50,6 +52,11 @@ export default async function UserManagementPage() {
                   </Badge>
                 </TableCell>
                 <TableCell>
+                  <Badge variant={user.isActive ? 'outline' : 'destructive'} className={user.isActive ? 'text-emerald-600 border-emerald-600' : ''}>
+                    {user.isActive ? 'Active' : 'Suspended'}
+                  </Badge>
+                </TableCell>
+                <TableCell>
                    <Badge variant="outline">
                     {user.subscriptionTier}
                   </Badge>
@@ -58,7 +65,10 @@ export default async function UserManagementPage() {
                   {format(new Date(user.createdAt), 'MMM d, yyyy')}
                 </TableCell>
                 <TableCell className="text-right">
-                  <UserRoleSelect userId={user.id} currentRole={user.role as UserRole} />
+                  <div className="flex justify-end gap-2">
+                    <UserRoleSelect userId={user.id} currentRole={user.role as UserRole} />
+                    <UserStatusToggle userId={user.id} initiallyActive={user.isActive} />
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

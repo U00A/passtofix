@@ -9,6 +9,7 @@ declare module 'next-auth' {
       isExpert?: boolean;
       onboardingCompleted?: boolean;
       subscriptionTier?: string | null;
+      isActive?: boolean;
     } & DefaultSession['user'];
   }
 
@@ -17,6 +18,7 @@ declare module 'next-auth' {
       isExpert?: boolean;
       onboardingCompleted?: boolean;
       subscriptionTier?: string | null;
+      isActive?: boolean;
   }
 }
 
@@ -26,5 +28,6 @@ declare module 'next-auth/jwt' {
         isExpert?: boolean;
         onboardingCompleted?: boolean;
         subscriptionTier?: string | null;
+        isActive?: boolean;
     }
 }

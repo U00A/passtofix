@@ -25,8 +25,80 @@ export async function getAllUsers() {
       createdAt: true,
       onboardingCompleted: true,
       subscriptionTier: true,
+      isActive: true,
     }
   });
+}
+
+export async function getAllProblems() {
+  await checkAdmin();
+  return prisma.problem.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: {
+      author: {
+        select: { name: true, username: true }
+      }
+    }
+  });
+}
+
+export async function getAllMarketplaceItems() {
+  await checkAdmin();
+  return prisma.marketplaceItem.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: {
+      seller: {
+        select: { name: true, username: true }
+      }
+    }
+  });
+}
+
+export async function toggleUserStatus(userId: string, isActive: boolean) {
+  await checkAdmin();
+  await prisma.user.update({
+    where: { id: userId },
+    data: { isActive }
+  });
+  revalidatePath('/admin/users');
+  return { success: true };
+}
+
+export async function deleteProblem(problemId: string) {
+  await checkAdmin();
+  await prisma.problem.delete({
+    where: { id: problemId }
+  });
+  revalidatePath('/admin/content');
+  return { success: true };
+}
+
+export async function deleteMarketplaceItem(itemId: string) {
+  await checkAdmin();
+  await prisma.marketplaceItem.delete({
+    where: { id: itemId }
+  });
+  revalidatePath('/admin/content');
+  return { success: true };
+}
+
+export async function getAdminStats() {
+  await checkAdmin();
+  const [userCount, shopCount, problemCount, itemCount, reportCount] = await Promise.all([
+    prisma.user.count(),
+    prisma.businessProfile.count(),
+    prisma.problem.count(),
+    prisma.marketplaceItem.count(),
+    prisma.report.count({ where: { status: 'PENDING' } }),
+  ]);
+
+  return {
+    userCount,
+    shopCount,
+    problemCount,
+    itemCount,
+    reportCount,
+  };
 }
 
 export async function updateUserRole(userId: string, role: UserRole) {

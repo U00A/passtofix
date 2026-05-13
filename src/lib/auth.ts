@@ -54,6 +54,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             throw new Error("Invalid password");
           }
 
+          if (user.isActive === false) {
+            throw new Error("ACCOUNT_SUSPENDED");
+          }
+
           return {
             id: user.id,
             email: user.email,
@@ -63,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             isExpert: user.isExpert,
             onboardingCompleted: user.onboardingCompleted,
             subscriptionTier: user.subscriptionTier,
+            isActive: user.isActive,
           };
         } catch (error) {
           console.error("Auth error:", error);
@@ -72,6 +77,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    async signIn({ user, account, profile }) {
+      // For Credentials, authorize() already checks isActive.
+      // For OAuth (Google/Facebook), we need to check the DB.
+      if (account?.provider !== "credentials") {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email as string },
+          select: { isActive: true }
+        });
+        
+        if (dbUser && dbUser.isActive === false) {
+          return false; // Reject sign in
+        }
+      }
+      return true;
+    },
 
     async jwt({ token, user, account, trigger, session }) {
       // Initial sign in
@@ -81,10 +101,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.isExpert = user.isExpert;
         token.onboardingCompleted = user.onboardingCompleted;
         token.subscriptionTier = user.subscriptionTier;
+        token.isActive = user.isActive;
       }
       
       // Handle token updates
-      if (trigger === "update") {
+      if (trigger === "update" || trigger === "signIn") {
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
@@ -95,6 +116,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               subscriptionTier: true,
               name: true,
               image: true,
+              isActive: true,
             },
           });
           
@@ -103,22 +125,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.isExpert = dbUser.isExpert;
             token.onboardingCompleted = dbUser.onboardingCompleted;
             token.subscriptionTier = dbUser.subscriptionTier;
+            token.isActive = dbUser.isActive;
             if (dbUser.name) token.name = dbUser.name;
             if (dbUser.image) token.picture = dbUser.image;
           }
         } catch (error) {
           console.error("Error updating token:", error);
         }
-      }
-      
-      if (trigger === "update" && session) {
-          // Allow client-side update() to pass data directly if needed, 
-          // though DB fetch above is safer. 
-          // But relying on DB fetch above is best. 
-      }
-
-      if (account) {
-        console.log("JWT callback - Account provider:", account.provider);
       }
       
       return token;
@@ -130,9 +143,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.isExpert = token.isExpert;
         session.user.onboardingCompleted = token.onboardingCompleted;
         session.user.subscriptionTier = token.subscriptionTier;
+        session.user.isActive = token.isActive as boolean;
         if (token.picture) session.user.image = token.picture;
         if (token.name) session.user.name = token.name;
       }
+
+      // If user was suspended since last login, they should be blocked even if session exists
+      if (session.user.isActive === false) {
+        return {
+            ...session,
+            user: { ...session.user, role: "SUSPENDED" } // Signal to client/server components
+        };
+      }
+
       return session;
     },
   },

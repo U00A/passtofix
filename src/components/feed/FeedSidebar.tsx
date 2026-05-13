@@ -372,7 +372,7 @@ export function FeedRightSidebar({ trendingProblems, topContributors }: FeedRigh
                 <div className="relative">
                   {contributor.image ? (
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={contributor.image} />
+                      <AvatarImage src={contributor.image || undefined} />
                       <AvatarFallback>{contributor.name[0]}</AvatarFallback>
                     </Avatar>
                   ) : (

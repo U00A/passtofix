@@ -32,6 +32,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   lastLoginAt   DateTime?
+  isActive      Boolean   @default(true)
 
   // User Classification (Smart Feed)
   birthDate DateTime?

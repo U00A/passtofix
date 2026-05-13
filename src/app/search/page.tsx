@@ -139,7 +139,7 @@ export default function SearchPage() {
                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1.5">
                             <Avatar className="w-5 h-5">
-                              <AvatarImage src={p.author.image} />
+                              <AvatarImage src={p.author.image || undefined} />
                               <AvatarFallback>{getInitials(p.author.name)}</AvatarFallback>
                             </Avatar>
                             <span>{p.author.name}</span>
@@ -204,7 +204,7 @@ export default function SearchPage() {
                     {results.users.map((user) => (
                       <Link key={user.id} href={`/profile/${user.id}`} className="group bg-card border border-border rounded-xl p-4 hover:border-purple-500/50 hover:shadow-md transition-all flex items-center gap-4">
                         <Avatar className="w-12 h-12">
-                          <AvatarImage src={user.image} />
+                          <AvatarImage src={user.image || undefined} />
                           <AvatarFallback className="text-lg bg-primary/10 text-primary">{getInitials(user.name)}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">

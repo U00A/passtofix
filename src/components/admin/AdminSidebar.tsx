@@ -13,6 +13,7 @@ import {
   BarChart3,
   MessageSquare,
   Package,
+  FileText,
 } from "lucide-react";
 
 const navItems = [
@@ -40,6 +41,11 @@ const navItems = [
     title: "Marketplace Items",
     href: "/admin/items",
     icon: Package,
+  },
+  {
+    title: "Content Management",
+    href: "/admin/content",
+    icon: FileText,
   },
   {
     title: "Expert Verifications",
