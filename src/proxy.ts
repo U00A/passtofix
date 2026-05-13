@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 // For route protection in production, use NextAuth callbacks in src/lib/auth.ts
 // or implement client-side redirects.
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
