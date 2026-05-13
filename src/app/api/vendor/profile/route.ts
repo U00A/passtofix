@@ -35,6 +35,9 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
+    // Generate slug from businessName
+    const slug = businessName ? businessName.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-') : undefined;
+
     // Update User and BusinessProfile in a transaction
     await prisma.$transaction([
       prisma.user.update({
@@ -45,6 +48,7 @@ export async function PATCH(req: NextRequest) {
         where: { userId: session.user.id },
         data: {
           businessName,
+          slug,
           description,
           phone,
           email,

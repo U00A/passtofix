@@ -87,6 +87,7 @@ interface VendorPortalProps {
   businessProfile: {
     id: string;
     businessName: string;
+    slug: string | null;
     description: string | null;
     logo: string | null;
     banner: string | null;
@@ -152,7 +153,7 @@ export default function VendorPortal({
           </div>
           <div className="flex flex-wrap gap-2 sm:gap-3 shrink-0">
             <Button variant="outline" asChild className="gap-2 text-xs sm:text-sm h-9 sm:h-10">
-              <Link href={`/shops/${username}`} target="_blank">
+              <Link href={`/shops/${businessProfile?.slug || username}`} target="_blank">
                 <Eye className="w-4 h-4" /> View Shop
                 <ExternalLink className="w-3 h-3 opacity-50" />
               </Link>
@@ -1008,7 +1009,7 @@ function SettingsTab({
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground">
-            This will be your public shop link: passtofix.com/shops/{formData.username || 'username'}
+            This will be your public shop link: passtofix.com/shops/{profile?.slug || formData.username || 'username'}
           </p>
         </div>
 

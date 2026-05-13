@@ -11,7 +11,8 @@ export default async function ShopPage({ params }: { params: Promise<{ shopId: s
       OR: [
         { username: shopId },
         { id: shopId },
-        { businessProfile: { id: shopId } }
+        { businessProfile: { id: shopId } },
+        { businessProfile: { slug: shopId } }
       ]
     },
     include: {

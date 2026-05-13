@@ -408,7 +408,7 @@ const VisualEditor = () => {
                 variant="ghost" 
                 size="icon" 
                 className="h-8 w-8" 
-                onClick={() => window.open(`/shops/${storefront.username}`, '_blank')}
+                onClick={() => window.open(`/shops/${storefront.slug || storefront.username}`, '_blank')}
                 title="View Live Shop"
               >
                 <ExternalLink className="h-4 w-4" />

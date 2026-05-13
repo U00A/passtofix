@@ -26,6 +26,7 @@ export default async function BusinessDashboardPage() {
         select: {
           id: true,
           businessName: true,
+          slug: true,
           description: true,
           logo: true,
           banner: true,

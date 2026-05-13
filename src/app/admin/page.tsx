@@ -92,24 +92,25 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-center gap-4">
-                  <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                    <Activity className="h-4 w-4" />
+              {adminStats.recentActivity.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">No recent activity found.</p>
+              ) : (
+                adminStats.recentActivity.map((activity: any) => (
+                  <div key={activity.id} className="flex items-center gap-4">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                      <Activity className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <p className="text-sm font-medium leading-none">
+                        {activity.message}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(activity.time).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium leading-none">
-                      New shop registration request from &quot;Repair Pro&quot;
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {i * 12} minutes ago
-                    </p>
-                  </div>
-                  <button className="text-xs font-medium text-primary hover:underline">
-                    Review
-                  </button>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </CardContent>
         </Card>

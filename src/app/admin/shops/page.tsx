@@ -43,7 +43,7 @@ export default async function ShopModerationPage() {
                   <div className="flex flex-col">
                     <span className="font-medium">{shop.businessName}</span>
                     <Link 
-                      href={`/shops/${shop.user.username}`} 
+                      href={`/shops/${shop.slug || shop.user.username}`} 
                       target="_blank"
                       className="text-xs text-primary flex items-center gap-1 hover:underline"
                     >

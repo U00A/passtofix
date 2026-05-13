@@ -145,6 +145,10 @@ model User {
   reportsSent     Report[] @relation("Reporter")
   reportsReceived Report[] @relation("ReportedUser")
 
+  // Support Tickets
+  supportTickets SupportTicket[] @relation("UserTickets")
+  ticketMessages TicketMessage[]
+
   // AI Active Interaction Vector Cache
   searchVector     Unsupported("vector(384)")?
 
@@ -678,6 +682,7 @@ model BusinessProfile {
 
   // Business Info
   businessName String
+  slug         String?   @unique
   logo         String?
   banner       String?
   description  String?   @db.Text
@@ -1571,4 +1576,68 @@ enum ReportStatus {
   REVIEWING
   RESOLVED
   DISMISSED
+}
+
+// ==========================================
+// SUPPORT TICKETS
+// ==========================================
+
+model SupportTicket {
+  id          String   @id @default(cuid())
+  subject     String
+  description String   @db.Text
+  status      TicketStatus @default(OPEN)
+  priority    TicketPriority @default(MEDIUM)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+
+  messages    TicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  isAdmin   Boolean  @default(false)
+
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([ticketId])
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// ==========================================
+// SYSTEM SETTINGS
+// ==========================================
+
+model SystemSettings {
+  id                String   @id @default("singleton")
+  maintenanceMode   Boolean  @default(false)
+  registrationOpen  Boolean  @default(true)
+  platformFeePercent Float    @default(10) // 10%
+  supportEmail      String   @default("support@sgmha.com")
+  updatedAt         DateTime @updatedAt
 }

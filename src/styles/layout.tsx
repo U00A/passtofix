@@ -5,6 +5,9 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Providers from "./providers";
 import { Analytics } from "@vercel/analytics/next";
+import prisma from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { AlertTriangle } from "lucide-react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
@@ -38,6 +41,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const unreadCount = await getUnreadNotificationCount();
+  const settings = await prisma.systemSettings.findUnique({ where: { id: 'singleton' } });
+  const isMaintenance = settings?.maintenanceMode && !((await auth())?.user.role === 'ADMIN');
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -45,9 +50,26 @@ export default async function RootLayout({
         <Providers>
           <div className="flex min-h-screen flex-col">
             <ConditionalSidebarTrigger />
+            {settings?.maintenanceMode && (
+              <div className="bg-amber-500 text-amber-950 text-xs py-1 px-4 text-center font-bold flex items-center justify-center gap-2">
+                <AlertTriangle className="h-3 w-3" />
+                SYSTEM UNDER MAINTENANCE - SOME FEATURES MAY BE LIMITED
+              </div>
+            )}
             <Header unreadCount={unreadCount} />
             <GlobalMobileDrawer />
-            <MainContentWrapper>{children}</MainContentWrapper>
+            <MainContentWrapper>
+              {isMaintenance ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[60vh]">
+                  <AlertTriangle className="h-16 w-16 text-amber-500 mb-6" />
+                  <h1 className="text-4xl font-bold mb-4">Under Maintenance</h1>
+                  <p className="text-muted-foreground max-w-md mx-auto">
+                    SGMHA is currently undergoing scheduled maintenance to improve our services. 
+                    We'll be back shortly!
+                  </p>
+                </div>
+              ) : children}
+            </MainContentWrapper>
             <Footer />
             <MobileNav />
             <Analytics />

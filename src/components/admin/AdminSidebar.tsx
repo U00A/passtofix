@@ -54,7 +54,7 @@ const navItems = [
   },
   {
     title: "Platform Stats",
-    href: "/admin/analytics",
+    href: "/admin/stats",
     icon: BarChart3,
   },
   {

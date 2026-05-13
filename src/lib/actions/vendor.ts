@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { UserRole, Prisma } from '@prisma/client';
 import { StorefrontConfig } from '@/types/storefront';
 import { auth } from '@/lib/auth';
+import { slugify } from '@/lib/utils';
 
 async function getSessionUser() {
   const session = await auth();
@@ -28,18 +29,29 @@ export async function updateBusinessProfile(formData: FormData) {
   const status = formData.get('status') as string;
   const themeConfig = formData.get('themeConfig') as string;
 
+  const slug = businessName ? slugify(businessName) : undefined;
+
   await prisma.businessProfile.update({
     where: { userId: user.id },
     data: {
         businessName,
+        slug,
         description,
         banner,
         logo,
         workingHours: JSON.stringify({ status: status }),
-        themeConfig: themeConfig ? JSON.parse(themeConfig) : undefined // Ensure it's stored as JSON if it's a string, or direct object if schema allows
+        themeConfig: themeConfig ? JSON.parse(themeConfig) : undefined
     }
   });
 
+  const updatedProfile = await prisma.businessProfile.findUnique({
+    where: { userId: user.id },
+    select: { slug: true }
+  });
+
+  if (updatedProfile?.slug) {
+    revalidatePath(`/shops/${updatedProfile.slug}`);
+  }
   revalidatePath(`/shops/${user.username}`);
   revalidatePath(`/dashboard/business/storefront`);
   
@@ -79,15 +91,29 @@ export async function getStorefrontConfigAction() {
 
   const profile = await prisma.businessProfile.findUnique({
     where: { userId: user.id },
-    select: { themeConfig: true }
+    select: { 
+      themeConfig: true,
+      slug: true,
+      user: {
+        select: { username: true }
+      }
+    }
   });
 
-  if (!profile?.themeConfig) return null;
+  if (!profile) return null;
 
-  try {
-    return JSON.parse(profile.themeConfig) as StorefrontConfig;
-  } catch (e) {
-    console.error("Failed to parse themeConfig in server action", e);
-    return null;
+  let config = {};
+  if (profile.themeConfig) {
+    try {
+      config = JSON.parse(profile.themeConfig);
+    } catch (e) {
+      console.error("Failed to parse themeConfig in server action", e);
+    }
   }
+
+  return {
+    ...config,
+    slug: profile.slug,
+    username: profile.user.username
+  };
 }

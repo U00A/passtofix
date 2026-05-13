@@ -26,7 +26,8 @@ export const useStorefront = () => {
             const config = await getStorefrontConfigAction();
             
             // Construct a mock Storefront object
-            const rawConfig = config as Partial<StorefrontConfig> | null;
+            const response = config as any;
+            const rawConfig = response as Partial<StorefrontConfig> | null;
             
             // Deep merge to ensure all required fields exist (safeguard against partial DB data)
             const loadedConfig: StorefrontConfig = {
@@ -45,9 +46,9 @@ export const useStorefront = () => {
             setStorefront({
                 id: 'current-user-store', // Mock ID
                 user_id: 'current-user', // Mock ID
-                username: (rawConfig as any)?.username || '', // Dynamic from server response
+                username: response?.username || '', 
                 name: loadedConfig.branding?.storeName || 'My Store',
-                slug: loadedConfig.branding?.storeName?.toLowerCase().replace(/\s+/g, '-') || 'my-store',
+                slug: response?.slug || loadedConfig.branding?.storeName?.toLowerCase().replace(/\s+/g, '-') || 'my-store',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
                 draft_config: loadedConfig,
