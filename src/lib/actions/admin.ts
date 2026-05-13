@@ -117,7 +117,14 @@ export async function getAdminStats() {
   };
 }
 
-export async function getDetailedStats() {
+export async function getDetailedStats(): Promise<{
+  totalUsers: number;
+  activeUsers: number;
+  revenue: { total: number; monthly: number };
+  content: { problems: number; solved: number; items: number; completedDeals: number };
+  engagement: { monthlyActive: number; growth: number };
+  recents: { problems: any[]; items: any[] };
+}> {
   await checkAdmin();
   const now = new Date();
   const thirtyDaysAgo = new Date();
