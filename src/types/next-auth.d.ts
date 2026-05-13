@@ -5,7 +5,7 @@ declare module 'next-auth' {
     user: {
       id: string;
       username?: string | null;
-      role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN';
+      role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN' | 'SUSPENDED';
       isExpert?: boolean;
       onboardingCompleted?: boolean;
       subscriptionTier?: string | null;
@@ -14,7 +14,7 @@ declare module 'next-auth' {
   }
 
   interface User {
-      role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN';
+      role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN' | 'SUSPENDED';
       isExpert?: boolean;
       onboardingCompleted?: boolean;
       subscriptionTier?: string | null;
@@ -24,7 +24,7 @@ declare module 'next-auth' {
 
 declare module 'next-auth/jwt' {
     interface JWT {
-        role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN';
+        role?: 'USER' | 'PRO' | 'BUSINESS' | 'MODERATOR' | 'ADMIN' | 'SUSPENDED';
         isExpert?: boolean;
         onboardingCompleted?: boolean;
         subscriptionTier?: string | null;

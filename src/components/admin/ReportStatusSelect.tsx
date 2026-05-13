@@ -34,7 +34,7 @@ export default function ReportStatusSelect({ reportId, currentStatus }: ReportSt
 
   return (
     <Select
-      defaultValue={currentStatus}
+      value={currentStatus}
       onValueChange={handleStatusChange}
       disabled={isUpdating}
     >

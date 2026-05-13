@@ -36,7 +36,7 @@ export default function UserRoleSelect({ userId, currentRole }: UserRoleSelectPr
   return (
     <Select
       disabled={loading}
-      defaultValue={currentRole}
+      value={currentRole}
       onValueChange={handleRoleChange}
     >
       <SelectTrigger className="w-[130px] ml-auto">

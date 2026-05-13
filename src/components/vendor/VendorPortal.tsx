@@ -572,6 +572,12 @@ function OrdersTab() {
 // ═══════════════════════════════════════════════
 function AnalyticsTab() {
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [loading, setLoading] = useState(false);
+
+  const handleRefresh = () => {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 1500);
+  };
 
   // Mock analytics data - moved to useMemo to avoid impurities during render
   const analytics = React.useMemo(() => ({
@@ -610,7 +616,7 @@ function AnalyticsTab() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-2 text-xs h-8 sm:h-9">
+          <Button variant="outline" size="sm" className="gap-2 text-xs h-8 sm:h-9" onClick={handleRefresh}>
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> Refresh
           </Button>
           <Button variant="outline" size="sm" className="gap-2 text-xs h-8 sm:h-9">
