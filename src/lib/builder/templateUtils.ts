@@ -32,7 +32,7 @@ export function applyTemplate(template: StorefrontTemplate, existingConfig?: Sto
       accent: colorPreset?.colors.accent || '199 89% 48%',
     },
     typography: {
-      fontFamily: (fontPreset?.googleFont as any) || 'inter',
+      fontFamily: (template.fontPresetId as any) || 'inter',
       scale: 'default' as const,
     },
     radius: '0.5rem' as const,

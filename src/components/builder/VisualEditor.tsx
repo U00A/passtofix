@@ -85,6 +85,11 @@ const VisualEditor = () => {
       requestAnimationFrame(() => {
         resetHistory(storefront.draft_config!);
         setIsInitialized(true);
+        
+        // Auto-show template picker if storefront is empty
+        if (storefront.draft_config.sections.length === 0) {
+          setShowTemplatePicker(true);
+        }
       });
     }
   }, [storefront?.draft_config, isInitialized, resetHistory]);

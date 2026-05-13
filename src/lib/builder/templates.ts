@@ -319,7 +319,7 @@ export const templates: StorefrontTemplate[] = [
       {
         type: 'content-block',
         props: {
-          props: '<h2>About Us</h2><p>We are a trusted electronics retailer serving Algeria since 2020.</p>',
+          content: '<h2>About Us</h2><p>We are a trusted electronics retailer serving Algeria since 2020.</p>',
           alignment: 'center',
           padding: 'standard',
         },
