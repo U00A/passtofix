@@ -401,6 +401,38 @@ const StorefrontRenderer = ({ config }: StorefrontRendererProps) => {
       className={cn('min-h-screen transition-colors duration-300')}
       style={{ backgroundColor: `hsl(${theme.colors.background})` }}
     >
+      {/* Store Header */}
+      <header 
+        className="py-6 px-8 md:px-16 flex items-center justify-between border-b"
+        style={{ 
+          backgroundColor: `hsl(${theme.colors.background})`,
+          borderColor: `hsl(${theme.colors.foreground} / 0.1)`
+        }}
+      >
+        <div className="flex items-center gap-4">
+          {config.branding.logo ? (
+            <img src={config.branding.logo} alt={config.branding.storeName} className="h-10 w-auto object-contain" />
+          ) : (
+            <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center">
+               <Package className="h-6 w-6 text-primary" />
+            </div>
+          )}
+          <h1 
+            className="text-xl font-bold tracking-tight"
+            style={{ color: `hsl(${theme.colors.foreground})` }}
+          >
+            {config.branding.storeName}
+          </h1>
+        </div>
+        
+        <nav className="hidden md:flex items-center gap-6">
+           <a href="#" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style={{ color: `hsl(${theme.colors.foreground})` }}>Home</a>
+           <a href="#" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style={{ color: `hsl(${theme.colors.foreground})` }}>Products</a>
+           <a href="#" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style={{ color: `hsl(${theme.colors.foreground})` }}>About</a>
+           <a href="#" className="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style={{ color: `hsl(${theme.colors.foreground})` }}>Contact</a>
+        </nav>
+      </header>
+
       {sections.map(section => renderSection(section))}
     </div>
   );

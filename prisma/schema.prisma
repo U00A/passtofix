@@ -140,6 +140,10 @@ model User {
   feedInteractions FeedInteraction[] @relation("FeedInteractions")
   feedPreferences  FeedPreference?   @relation("FeedPreferences")
 
+  // Reports
+  reportsSent     Report[] @relation("Reporter")
+  reportsReceived Report[] @relation("ReportedUser")
+
   // AI Active Interaction Vector Cache
   searchVector     Unsupported("vector(384)")?
 
@@ -288,6 +292,9 @@ model Problem {
 
   // AI Vector Embedding
   embedding        Unsupported("vector(384)")?
+
+  // Reports
+  reports Report[] @relation("ReportedProblem")
 
   @@index([authorId])
   @@index([categoryId])
@@ -498,6 +505,9 @@ model MarketplaceItem {
 
   // AI Vector Embedding
   embedding        Unsupported("vector(384)")?
+
+  // Reports
+  reports Report[] @relation("ReportedItem")
 
   @@index([sellerId])
   @@index([categoryId])
@@ -1512,4 +1522,52 @@ model FeedPreference {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// MODERATION & REPORTS
+// ==========================================
+
+model Report {
+  id          String       @id @default(cuid())
+  type        ReportType
+  reason      String
+  description String?      @db.Text
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Reporter
+  reporterId String
+  reporter   User   @relation("Reporter", fields: [reporterId], references: [id])
+
+  // Reported Target
+  reportedUserId String?
+  reportedUser   User?   @relation("ReportedUser", fields: [reportedUserId], references: [id])
+
+  reportedProblemId String?
+  reportedProblem   Problem? @relation("ReportedProblem", fields: [reportedProblemId], references: [id])
+
+  reportedItemId String?
+  reportedItem   MarketplaceItem? @relation("ReportedItem", fields: [reportedItemId], references: [id])
+
+  @@index([status])
+  @@index([type])
+  @@index([reporterId])
+}
+
+enum ReportType {
+  USER
+  PROBLEM
+  ITEM
+  SPAM
+  INAPPROPRIATE
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
 }

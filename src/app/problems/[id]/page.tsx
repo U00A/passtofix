@@ -4,11 +4,14 @@ import prisma from '@/lib/prisma';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import ProblemDetailClient from './ProblemDetailClient';
 
+import { auth } from '@/lib/auth';
+import { nudgeUserVector } from '@/lib/feed/dynamic-vector';
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-async function getProblem(id: string) {
+async function getProblem(id: string, userId?: string) {
   const problem = await prisma.problem.findUnique({
     where: { id },
     include: {
@@ -49,6 +52,22 @@ async function getProblem(id: string) {
       where: { id },
       data: { viewCount: { increment: 1 } },
     });
+
+    // Track view in FeedView system and nudge user vector
+    if (userId) {
+      // Create FeedView record
+      prisma.feedView.create({
+        data: {
+          userId,
+          problemId: id,
+        }
+      }).catch(err => console.error('[FEED_VIEW_TRACKING_FAILED]', err));
+
+      // Nudge user vector slightly (lower weight for just viewing)
+      nudgeUserVector(userId, id, 'problem', 0.01).catch(err => 
+        console.error('[DYNAMIC_VECTOR_NUDGE_FAILED]', err)
+      );
+    }
   }
 
   return problem;
@@ -73,7 +92,8 @@ async function getRelatedProblems(categoryId: string | null, currentId: string) 
 
 export default async function ProblemDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const problem = await getProblem(id);
+  const session = await auth();
+  const problem = await getProblem(id, session?.user?.id);
 
   if (!problem) {
     notFound();

@@ -82,7 +82,12 @@ export async function getStorefrontConfigAction() {
     select: { themeConfig: true }
   });
 
-  // If no config exists yet, returning null is fine, the hook should handle defaults.
-  // But to be safe, let's return null and let hook handle usage of defaultStorefrontConfig
-  return profile?.themeConfig || null;
+  if (!profile?.themeConfig) return null;
+
+  try {
+    return JSON.parse(profile.themeConfig) as StorefrontConfig;
+  } catch (e) {
+    console.error("Failed to parse themeConfig in server action", e);
+    return null;
+  }
 }

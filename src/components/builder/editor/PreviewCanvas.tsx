@@ -15,7 +15,7 @@ import Image from 'next/image';
 import BlockRenderer, { hasCustomBlockComponent } from '@/components/builder/BlockRenderer';
 
 // Icon mapping for feature cards
-const iconMap: Record<string, React.ComponentType<any>> = {
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Truck, Shield, RotateCcw, Star, Heart, Zap, Clock, Gift, Award, CheckCircle, ThumbsUp, Headphones, CreditCard, Package
 };
 
@@ -495,10 +495,9 @@ interface PreviewCanvasProps {
   onDuplicateSection?: (id: string) => void;
   onDeleteSection?: (id: string) => void;
   onMoveSection?: (id: string, direction: 'up' | 'down') => void;
-  totalSections?: number;
 }
 
-const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode, onDuplicateSection, onDeleteSection, onMoveSection, totalSections }: PreviewCanvasProps) => {
+const PreviewCanvas = ({ config, selectedSectionId, onSelectSection, deviceMode, onDuplicateSection, onDeleteSection, onMoveSection }: PreviewCanvasProps) => {
   const { theme, branding, sections } = config;
 
   const deviceWidths = {

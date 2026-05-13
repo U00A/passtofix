@@ -310,7 +310,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
                                                     className="text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                                                 />
                                                 <MenuItem 
-                                                    href={`/shops/${session.user.username || 'tech-repair-blida'}`} 
+                                                    href={`/shops/${session.user.username || session.user.id}`} 
                                                     icon={Eye} 
                                                     label="View Live Shop" 
                                                 />

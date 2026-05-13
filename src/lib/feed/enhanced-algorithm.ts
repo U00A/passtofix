@@ -106,6 +106,18 @@ function calculateRelevanceScore(
   return isRelevant ? 1.0 : 0.3;
 }
 
+interface FeedPreferences {
+  maxContentAge?: number;
+  showProblems?: boolean;
+  showMarketplace?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+  hiddenCategories?: string[];
+  recencyWeight?: number;
+  popularityWeight?: number;
+  relevanceWeight?: number;
+}
+
 /**
  * Enhanced smart feed algorithm with multi-factor scoring
  */
@@ -118,8 +130,8 @@ export async function getEnhancedFeed(
   
   // 1. Get user preferences and profile
   let interests: string[] = [];
-  let ageGroup: AgeGroup = 'UNKNOWN';
-  let preferences: any = null;
+  let preferences: FeedPreferences | null = null;
+  let cachedVector: string | null = null;
 
   if (userId) {
     const user = await prisma.user.findUnique({
@@ -127,16 +139,25 @@ export async function getEnhancedFeed(
       select: { 
         interests: true, 
         birthDate: true,
-        feedPreferences: true
+        feedPreferences: true,
       }
     });
     
     if (user) {
       interests = user.interests || [];
-      ageGroup = user.birthDate ? calculateUserAgeGroup(user.birthDate) : 'UNKNOWN';
-      preferences = user.feedPreferences;
+      preferences = user.feedPreferences as unknown as FeedPreferences;
+
+      // Fetch the searchVector separately since it's an Unsupported type
+      const vectorResult = await prisma.$queryRawUnsafe<Array<{ searchVector: string | null }>>(
+        `SELECT "searchVector"::text FROM "User" WHERE id = $1`,
+        userId
+      );
+      cachedVector = vectorResult[0]?.searchVector || null;
     }
   }
+
+  // ... (rest of step 2 remains same until step 5)
+
 
   // 2. Build where clauses based on filters and preferences
   const showProblems = filters?.contentType === 'all' || filters?.contentType === 'problems' || !filters?.contentType;
@@ -239,18 +260,18 @@ export async function getEnhancedFeed(
 
     // Price filter
     if (filters?.minPrice !== undefined) {
-      itemWhere.price = { ...(itemWhere.price as any || {}), gte: filters.minPrice };
+      itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), gte: filters.minPrice };
     }
     if (filters?.maxPrice !== undefined) {
-      itemWhere.price = { ...(itemWhere.price as any || {}), lte: filters.maxPrice };
+      itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), lte: filters.maxPrice };
     }
 
     // Apply preferences
     if (preferences?.minPrice !== undefined) {
-      itemWhere.price = { ...(itemWhere.price as any || {}), gte: preferences.minPrice };
+      itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), gte: preferences.minPrice };
     }
     if (preferences?.maxPrice !== undefined) {
-      itemWhere.price = { ...(itemWhere.price as any || {}), lte: preferences.maxPrice };
+      itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), lte: preferences.maxPrice };
     }
     if (preferences?.hiddenCategories?.length) {
       itemWhere.categoryId = { notIn: preferences.hiddenCategories };
@@ -283,18 +304,29 @@ export async function getEnhancedFeed(
   };
 
   // 🤖 AI SEMANTIC DATABASE SEARCH (The Core Update)
-  // Generate a live vector of the user's brain/interests and perform Cosmos Mathematical Search 
-  let aiProblemScores = new Map<string, number>();
-  let aiItemScores = new Map<string, number>();
+  // Use the user's "brain" vector (searchVector) to perform Cosmos Mathematical Search 
+  const aiProblemScores = new Map<string, number>();
+  const aiItemScores = new Map<string, number>();
 
-  if (userId && interests.length > 0) {
+  if (userId && (cachedVector || interests.length > 0)) {
     try {
-      const { default: EmbeddingEngine } = await import("@/lib/ai/embedding-engine");
-      const userBrainContext = `Content related to ${interests.join(', ')} and matching user preferences.`;
-      const vector = await EmbeddingEngine.generateEmbedding(userBrainContext);
-      const vectorStr = `[${vector.join(',')}]`;
+      let vectorStr = cachedVector;
 
-      // Find the mathematically closest Problems using pgvector `<=>` operation
+      // If no cached vector, generate one from interests (Cold Start)
+      if (!vectorStr) {
+        const { default: EmbeddingEngine } = await import("@/lib/ai/embedding-engine");
+        const userBrainContext = `Content related to ${interests.join(', ')} and matching user preferences.`;
+        const vector = await EmbeddingEngine.generateEmbedding(userBrainContext);
+        vectorStr = `[${vector.join(',')}]`;
+        
+        // Initialize the user's vector in the background for future use
+        const { initializeUserVector } = await import("./dynamic-vector");
+        initializeUserVector(userId, interests).catch(err => 
+          console.error("[AI Engine] Failed to initialize user vector:", err)
+        );
+      }
+
+      // Find the mathematically closest Problems using pgvector `<=>` operation (Cosine distance)
       const problemMatches = await prisma.$queryRaw<Array<{ id: string, ai_score: number }>>`
         SELECT id, 1 - (embedding <=> ${vectorStr}::vector) as ai_score
         FROM "Problem"
@@ -314,11 +346,14 @@ export async function getEnhancedFeed(
       `;
       itemMatches.forEach(m => aiItemScores.set(m.id, m.ai_score));
       
-      console.log(`[AI Engine] Fusing semantic vectors into feed for user ${userId}. Best match score: ${problemMatches[0]?.ai_score || 0}`);
+      if (problemMatches.length > 0) {
+        console.log(`[AI Engine] Fusing semantic vectors into feed for user ${userId}. Match score: ${problemMatches[0]?.ai_score.toFixed(4)}`);
+      }
     } catch (e) {
       console.error("[AI Engine] Skipping semantic search due to error:", e);
     }
   }
+
 
   const scoredProblems: FeedItemType[] = problems.map(p => {
     const recencyScore = calculateRecencyScore(p.createdAt);
@@ -363,7 +398,7 @@ export async function getEnhancedFeed(
   });
 
   // 6. Combine and sort by score
-  let feed = [...scoredProblems, ...scoredItems];
+  const feed = [...scoredProblems, ...scoredItems];
 
   // Apply sort based on feedMode or explicit sortBy
   const effectiveSortBy = filters?.feedMode === 'latest' ? 'newest' 

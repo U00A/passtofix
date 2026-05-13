@@ -1,7 +1,6 @@
 "use client";
 
-import React from 'react';
-import { cn } from '@/lib/utils';
+import React, { useRef, useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 
 interface HTMLBlockProps {
@@ -10,14 +9,50 @@ interface HTMLBlockProps {
 }
 
 const HTMLBlock = ({ data }: { data: HTMLBlockProps }) => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (data.sandbox && iframeRef.current) {
+      // Provide a complete HTML document structure for better CSS/JS isolation and execution
+      const completeHtml = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+              body { font-family: system-ui, sans-serif; margin: 0; padding: 0; }
+              /* Add base Tailwind-like reset if needed */
+              *, ::before, ::after { box-sizing: border-box; }
+            </style>
+          </head>
+          <body>
+            ${data.html}
+            <script>
+              // Post message to parent to auto-resize iframe if needed
+              const sendHeight = () => {
+                const height = document.body.scrollHeight;
+                window.parent.postMessage({ type: 'resize', height }, '*');
+              };
+              window.addEventListener('load', sendHeight);
+              const observer = new ResizeObserver(sendHeight);
+              observer.observe(document.body);
+            </script>
+          </body>
+        </html>
+      `;
+      iframeRef.current.srcdoc = completeHtml;
+    }
+  }, [data.html, data.sandbox]);
+
   if (data.sandbox) {
-    // Sandboxed mode - use iframe
+    // Sandboxed mode - use iframe with complete document
     return (
       <div className="w-full py-8">
         <div className="container mx-auto px-4">
           <iframe
-            srcDoc={data.html}
-            className="w-full min-h-[400px] border rounded-lg"
+            ref={iframeRef}
+            className="w-full min-h-[400px] border rounded-lg bg-white"
             sandbox="allow-scripts allow-same-origin"
             title="Custom HTML Content"
           />

@@ -1,6 +1,6 @@
-const { PrismaClient } = require("@prisma/client");
+import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
-const bcrypt = require("bcryptjs");
+import bcrypt from "bcryptjs";
 
 // Algeria's 58 Wilayas
 const wilayas = [
@@ -104,13 +104,31 @@ async function main() {
   
   const user1 = await prisma.user.upsert({
     where: { email: "ahmed@example.com" },
-    update: {},
+    update: {
+      password: hashedPassword,
+      role: "PRO",
+      isExpert: true,
+      expertVerified: true,
+      expertVerifiedAt: new Date(),
+      subscriptionTier: "PRO",
+      onboardingCompleted: true,
+      expertBio: "Master technician with expertise in vintage hardware and modern PCB repair.",
+      expertYearsExp: 8,
+    },
     create: {
       email: "ahmed@example.com",
       name: "Ahmed Benali",
       username: "ahmed_benali",
       password: hashedPassword,
-      bio: "Electronics repair technician with 5+ years experience.",
+      role: "PRO",
+      isExpert: true,
+      expertVerified: true,
+      expertVerifiedAt: new Date(),
+      subscriptionTier: "PRO",
+      onboardingCompleted: true,
+      bio: "Electronics repair technician with 8+ years experience.",
+      expertBio: "Master technician with expertise in vintage hardware and modern PCB repair.",
+      expertYearsExp: 8,
       reputationPoints: 2450,
       wilayaId: 16, // Algiers
     },
@@ -118,12 +136,16 @@ async function main() {
 
   const user2 = await prisma.user.upsert({
     where: { email: "fatima@example.com" },
-    update: {},
+    update: {
+      password: hashedPassword,
+      onboardingCompleted: true,
+    },
     create: {
       email: "fatima@example.com",
       name: "Fatima Zohra",
       username: "fatima_z",
       password: hashedPassword,
+      onboardingCompleted: true,
       bio: "Phone repair specialist. Samsung certified.",
       reputationPoints: 1580,
       wilayaId: 31, // Oran
@@ -131,15 +153,20 @@ async function main() {
   });
 
   // Create Admin User
-  const adminUser = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: "admin@sgmha.com" },
-    update: {},
+    update: {
+      password: hashedPassword,
+      role: "ADMIN",
+      onboardingCompleted: true,
+    },
     create: {
       email: "admin@sgmha.com",
       name: "SGMHA Administrator",
       username: "admin",
       password: hashedPassword,
       role: "ADMIN",
+      onboardingCompleted: true,
       bio: "System Administrator",
       emailVerified: new Date(),
     },
@@ -147,14 +174,21 @@ async function main() {
 
   const user3 = await prisma.user.upsert({
     where: { email: "mohamed@example.com" },
-    update: {},
+    update: {
+      password: hashedPassword,
+      role: "BUSINESS",
+      onboardingCompleted: true,
+      subscriptionTier: "PRO", // Needed for business storefronts
+    },
     create: {
       email: "mohamed@example.com",
       name: "Mohamed Repair Pro",
       username: "mohamed_repair",
       password: hashedPassword,
       bio: "Professional repair shop owner.",
-      role: "BUSINESS", // Explicitly set as Business/Vendor
+      role: "BUSINESS",
+      onboardingCompleted: true,
+      subscriptionTier: "PRO",
       reputationPoints: 3200,
       wilayaId: 25, // Constantine
       businessProfile: {
@@ -163,6 +197,44 @@ async function main() {
              description: "Best repair shop in Constantine. We fix phones, laptops and more.",
              wilayaId: 25,
              verified: true,
+             themeConfig: JSON.stringify({
+               theme: {
+                 colors: {
+                   primary: "222.2 47.4% 11.2%",
+                   secondary: "210 40% 96.1%",
+                   background: "0 0% 100%",
+                   foreground: "222.2 84% 4.9%",
+                   accent: "210 40% 96.1%"
+                 },
+                 typography: {
+                   fontFamily: "inter",
+                   scale: "default"
+                 },
+                 radius: "0.5rem",
+                 mode: "light"
+               },
+               branding: {
+                 storeName: "Mohamed Repair Pro",
+                 logo: ""
+               },
+               sections: [
+                 {
+                   id: "hero-1",
+                   type: "hero-banner",
+                   props: {
+                     title: "Welcome to Mohamed Repair Pro",
+                     subtitle: "Expert repairs for all your electronics in Constantine",
+                     ctaText: "Book Now",
+                     ctaLink: "/book",
+                     backgroundImage: "https://images.unsplash.com/photo-1581092921461-eab62e92c859?q=80&w=2070",
+                     backgroundColor: "222.2 47.4% 11.2%",
+                     overlayOpacity: 0.6,
+                     alignment: "center",
+                     height: "standard"
+                   }
+                 }
+               ]
+             })
          }
       }
     },
@@ -279,10 +351,62 @@ async function main() {
   });
   console.log("  ✓ Created marketplace listings");
 
+  // Create Expert Verification Candidate
+  await prisma.user.upsert({
+    where: { email: "expert@example.com" },
+    update: {
+       role: "PRO",
+       isExpert: true,
+       expertVerified: false,
+       expertBio: "Specialist in micro-soldering and motherboard repair with 10 years of experience.",
+       expertYearsExp: 10,
+    },
+    create: {
+       email: "expert@example.com",
+       name: "Zinedine Repair",
+       username: "zinedine_pro",
+       password: hashedPassword,
+       role: "PRO",
+       onboardingCompleted: true,
+       isExpert: true,
+       expertVerified: false,
+       expertBio: "Specialist in micro-soldering and motherboard repair with 10 years of experience.",
+       expertYearsExp: 10,
+       reputationPoints: 500,
+    }
+  });
+
+  // Create Reports
+  console.log("  Creating moderation reports...");
+  await prisma.report.create({
+    data: {
+      type: "SPAM",
+      reason: "Suspicious listing",
+      description: "This listing looks like a scam. The price is too low for a brand new screen.",
+      status: "PENDING",
+      reporterId: user2.id,
+      reportedItemId: (await prisma.marketplaceItem.findFirst({ where: { slug: "iphone-13-pro-oled-screen" } }))?.id
+    }
+  });
+
+  await prisma.report.create({
+    data: {
+      type: "USER",
+      reason: "Harassment",
+      description: "User is being rude in the comments.",
+      status: "PENDING",
+      reporterId: user1.id,
+      reportedUserId: user2.id
+    }
+  });
+
+  console.log("  ✓ Created moderation reports and expert candidates");
+
   console.log("\n✅ Database seeded successfully!");
   console.log("\n📋 Test Accounts (Password: password123)");
   console.log("   Admin:  admin@sgmha.com");
-  console.log("   Vendor: mohamed@example.com");
+  console.log("   Vendor: mohamed@example.com (Business Profile & Shop)");
+  console.log("   Expert: expert@example.com (Verification Pending)");
   console.log("   User:   ahmed@example.com");
 }
 

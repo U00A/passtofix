@@ -118,12 +118,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ thread }, { status: 201 });
 
-    } catch (error: any) {
-    console.error('Error creating thread:', error);
+    } catch (error) {
+    const err = error as Error & { code?: string };
+    console.error('Error creating thread:', err);
     return NextResponse.json({ 
       error: 'Failed to create thread', 
-      details: error.message,
-      code: error.code 
+      details: err.message,
+      code: err.code 
     }, { status: 500 });
   }
 }
@@ -132,17 +133,19 @@ export async function POST(req: NextRequest) {
  * GET /api/chat/threads
  * List user's threads with last message and unread count
  */
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const userId = session.user.id;
+
     const threads = await prisma.chatThread.findMany({
       where: {
         participants: {
-          some: { userId: session.user.id }
+          some: { userId }
         }
       },
       include: {
@@ -180,9 +183,9 @@ export async function GET(req: NextRequest) {
     });
 
     // Transform to friendly format
-    const transformedThreads = threads.map((thread: any) => {
-      const otherParticipant = thread.participants.find((p: any) => p.userId !== session?.user?.id);
-      const myParticipant = thread.participants.find((p: any) => p.userId === session?.user?.id);
+    const transformedThreads = (threads as ThreadWithRelations[]).map((thread) => {
+      const otherParticipant = thread.participants.find((p) => p.userId !== userId);
+      const myParticipant = thread.participants.find((p) => p.userId === userId);
       
       const participantUser = otherParticipant?.user;
       
@@ -198,7 +201,7 @@ export async function GET(req: NextRequest) {
         unreadCount: myParticipant?.unreadCount || 0,
         listing: thread.listing ? {
           ...thread.listing,
-          images: thread.listing.images.map((img: any) => img.url)
+          images: thread.listing.images.map((img: { url: string }) => img.url)
         } : null,
         updatedAt: thread.updatedAt
       };
@@ -206,12 +209,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ threads: transformedThreads });
 
-  } catch (error: any) {
-    console.error('Error fetching threads:', error);
+  } catch (error) {
+    const err = error as Error & { code?: string };
+    console.error('Error fetching threads:', err);
     return NextResponse.json({ 
       error: 'Failed to fetch threads',
-      details: error.message,
-      code: error.code
+      details: err.message,
+      code: err.code
     }, { status: 500 });
   }
 }

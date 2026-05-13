@@ -4,10 +4,14 @@ import { Input } from '@/components/ui/input';
 import prisma from '@/lib/prisma';
 import Image from 'next/image';
 
+import { auth } from '@/lib/auth';
+
 async function getInventory() {
-    // FAST TRACK: Hardcoded mock user
+    const session = await auth();
+    if (!session?.user?.id) return [];
+    
     const user = await prisma.user.findUnique({
-        where: { username: 'tech-repair-blida' }
+        where: { id: session.user.id }
     });
     
     if (!user) return [];
@@ -49,7 +53,7 @@ export default async function InventoryPage() {
              <thead className="bg-zinc-50 dark:bg-zinc-800 text-zinc-500 font-medium">
                 <tr>
                    <th className="px-6 py-3">Item</th>
-                   <th className="px-6 py-3">Category</th> // Placeholder
+                   <th className="px-6 py-3">Category</th>
                    <th className="px-6 py-3">Stock</th>
                    <th className="px-6 py-3">Price</th>
                    <th className="px-6 py-3">Status</th>
@@ -60,7 +64,7 @@ export default async function InventoryPage() {
                 {items.length === 0 ? (
                     <tr>
                         <td colSpan={6} className="px-6 py-12 text-center text-zinc-500">
-                            No items found. Click "Add New Item" to start selling.
+                            No items found. Click &quot;Add New Item&quot; to start selling.
                         </td>
                     </tr>
                 ) : (

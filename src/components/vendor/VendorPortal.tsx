@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
@@ -29,20 +29,16 @@ import {
   Download,
   MousePointerClick,
   ShoppingCart,
-  Users,
   Loader2,
   Store,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Switch } from '@/components/ui/switch';
 import { cn, formatPrice } from '@/lib/utils';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 import AddProductDialog from './AddProductDialog';
-import { getSubscriptionLimits, canPerformAction } from '@/lib/subscription-limits';
+import { canPerformAction } from '@/lib/subscription-limits';
 
 // ─────────────────────────────────────────────
 // Types
@@ -59,6 +55,32 @@ interface InventoryItem {
   category?: { name: string };
   images: { id: string; url: string; alt: string | null }[];
   createdAt: string;
+}
+
+interface Payment {
+  id: string;
+  amount: number;
+  dueDate: string;
+  status: 'PENDING' | 'PAID' | 'OVERDUE';
+}
+
+interface InstallmentPlan {
+  id: string;
+  marketplaceItem: {
+    title: string;
+    images: { url: string }[];
+  };
+  totalAmount: number;
+  downPayment: number;
+  monthlyPayment: number;
+  numberOfMonths: number;
+  currentMonth: number;
+  status: string;
+  buyer: {
+    name: string;
+    email: string;
+  };
+  payments: Payment[];
 }
 
 interface VendorPortalProps {
@@ -550,10 +572,9 @@ function OrdersTab() {
 // ═══════════════════════════════════════════════
 function AnalyticsTab() {
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d');
-  const [loading, setLoading] = useState(false);
 
-  // Mock analytics data
-  const analytics = {
+  // Mock analytics data - moved to useMemo to avoid impurities during render
+  const analytics = React.useMemo(() => ({
     views: { total: 12543, unique: 8234, change: 12.5 },
     clicks: { total: 3421, ctr: 27.3, change: 8.2 },
     conversions: { total: 234, rate: 6.8, change: -2.1 },
@@ -570,7 +591,7 @@ function AnalyticsTab() {
       views: Math.floor(Math.random() * 500) + 200,
       clicks: Math.floor(Math.random() * 150) + 50,
     })),
-  };
+  }), []);
 
   const metrics = [
     { label: 'Total Views', value: analytics.views.total.toLocaleString(), change: analytics.views.change, icon: Eye },
@@ -752,8 +773,8 @@ function InstallmentsTab() {
         </div>
       ) : (
         <div className="space-y-4">
-          {plans.map((plan: any) => {
-            const nextPayment = plan.payments?.find((p: any) => p.status === 'PENDING');
+          {plans.map((plan: InstallmentPlan) => {
+            const nextPayment = plan.payments?.find((p: Payment) => p.status === 'PENDING');
             const progress = (plan.currentMonth / plan.numberOfMonths) * 100;
 
             return (
@@ -870,6 +891,7 @@ function SettingsTab({
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
     businessName: profile?.businessName || '',
+    username: username || '',
     description: profile?.description || '',
     phone: profile?.phone || '',
     email: profile?.email || '',
@@ -960,6 +982,28 @@ function SettingsTab({
             className={inputClass}
             placeholder="Your Business Name"
           />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            Username / Shop URL
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              className={cn(inputClass, "pl-[85px]")}
+              placeholder="my-shop"
+            />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium border-r pr-2">
+              /shops/
+            </div>
+          </div>
+          <p className="text-[10px] text-muted-foreground">
+            This will be your public shop link: passtofix.com/shops/{formData.username || 'username'}
+          </p>
         </div>
 
         <div className="space-y-2">

@@ -5,60 +5,25 @@ import { useState } from 'react';
 import { ThemeColors } from '@/types/storefront';
 import { cn } from '@/lib/utils';
 import ColorPicker from './ColorPicker';
+import { colorPresets } from '@/lib/builder/themePresets';
 
-// Define ThemePreset locally since types/theme is not yet fully migrated or available
 export interface ThemePreset {
   name: string;
   description: string;
   colors: Partial<ThemeColors>;
 }
 
-export const COLOR_PRESETS: ThemePreset[] = [
-  {
-    name: "Modern Clean",
-    description: "Deep blue and clean white",
-    colors: {
-      primary: "222.2 47.4% 11.2%",
-      secondary: "210 40% 96.1%",
-      background: "0 0% 100%",
-      foreground: "222.2 84% 4.9%",
-      accent: "210 40% 96.1%"
-    }
-  },
-  {
-    name: "Nature",
-    description: "Earth tones and greens",
-    colors: {
-      primary: "142.1 76.2% 36.3%",
-      secondary: "142.1 70.6% 95.3%",
-      background: "0 0% 100%",
-      foreground: "20 14.3% 4.1%",
-      accent: "142.1 70.6% 95.3%"
-    }
-  },
-  {
-    name: "Vibrant",
-    description: "Bold purple and energy",
-    colors: {
-      primary: "262.1 83.3% 57.8%",
-      secondary: "262.1 83.3% 96.9%",
-      background: "0 0% 100%",
-      foreground: "222.2 84% 4.9%",
-      accent: "262.1 83.3% 96.9%"
-    }
-  },
-  {
-    name: "Luxury",
-    description: "Gold and black",
-    colors: {
-      primary: "47.9 95.8% 53.1%",
-      secondary: "24 9.8% 10%",
-      background: "0 0% 8%",
-      foreground: "60 9.1% 97.8%",
-      accent: "24 9.8% 15%"
-    }
+export const COLOR_PRESETS: ThemePreset[] = colorPresets.map(preset => ({
+  name: preset.name,
+  description: preset.description,
+  colors: {
+    primary: preset.colors.primary,
+    secondary: preset.colors.secondary,
+    background: preset.colors.background,
+    foreground: preset.colors.foreground,
+    accent: preset.colors.accent
   }
-];
+}));
 
 interface ColorCustomizerProps {
   colors: ThemeColors;

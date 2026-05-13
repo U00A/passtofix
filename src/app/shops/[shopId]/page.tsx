@@ -5,10 +5,18 @@ import { StorefrontConfig, defaultStorefrontConfig } from '@/types/storefront';
 export default async function ShopPage({ params }: { params: Promise<{ shopId: string }> }) {
   const { shopId } = await params;
   
-  // Fetch Business Profile to get theme/storefront config
-  const user = await prisma.user.findUnique({
-      where: { username: shopId },
-      include: { businessProfile: true }
+  // Find user by username, user ID, or business profile ID
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { username: shopId },
+        { id: shopId },
+        { businessProfile: { id: shopId } }
+      ]
+    },
+    include: {
+      businessProfile: true
+    }
   });
 
   if (!user || !user.businessProfile) {
@@ -21,7 +29,15 @@ export default async function ShopPage({ params }: { params: Promise<{ shopId: s
   }
 
   // Use saved config or fall back to default
-  const themeConfig = (user.businessProfile.themeConfig as unknown as StorefrontConfig) || defaultStorefrontConfig;
+  let themeConfig: StorefrontConfig = defaultStorefrontConfig;
+  
+  if (user.businessProfile.themeConfig) {
+      try {
+          themeConfig = JSON.parse(user.businessProfile.themeConfig) as StorefrontConfig;
+      } catch (e) {
+          console.error("Failed to parse themeConfig", e);
+      }
+  }
 
   return <StorefrontRenderer config={themeConfig} />;
 }

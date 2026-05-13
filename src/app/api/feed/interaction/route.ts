@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { z } from 'zod';
+import { nudgeUserVector } from '@/lib/feed/dynamic-vector';
 
 const interactionSchema = z.object({
   type: z.enum(['like', 'bookmark', 'share', 'hide']),
@@ -41,6 +42,14 @@ export async function POST(req: NextRequest) {
           )
         }
       });
+
+      // Update user's search vector to reflect their interests (Dynamic Feed)
+      if (type === 'like' || type === 'bookmark') {
+        // Asynchronously nudge the user's brain vector
+        nudgeUserVector(session.user.id, contentId, contentType).catch(err => 
+          console.error('[DYNAMIC_VECTOR_NUDGE_FAILED]', err)
+        );
+      }
 
       return NextResponse.json({ success: true, action: 'added' });
     } else {

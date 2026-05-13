@@ -12,11 +12,13 @@ import ContactSellerButton from '@/components/marketplace/ContactSellerButton';
 import InstallmentRequestDialog from '@/components/marketplace/InstallmentRequestDialog';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
+import { nudgeUserVector } from '@/lib/feed/dynamic-vector';
+
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-async function getItem(id: string) {
+async function getItem(id: string, userId?: string) {
   const item = await prisma.marketplaceItem.findUnique({
     where: { id },
     include: {
@@ -48,6 +50,22 @@ async function getItem(id: string) {
       where: { id },
       data: { viewCount: { increment: 1 } },
     });
+
+    // Track view in FeedView system and nudge user vector
+    if (userId) {
+      // Create FeedView record
+      prisma.feedView.create({
+        data: {
+          userId,
+          itemId: id,
+        }
+      }).catch(err => console.error('[FEED_VIEW_TRACKING_FAILED]', err));
+
+      // Nudge user vector slightly (lower weight for just viewing)
+      nudgeUserVector(userId, id, 'marketplace', 0.01).catch(err => 
+        console.error('[DYNAMIC_VECTOR_NUDGE_FAILED]', err)
+      );
+    }
   }
 
   return item;
@@ -82,7 +100,7 @@ const conditionLabels: Record<string, string> = {
 export default async function MarketplaceItemPage({ params }: PageProps) {
   const { id } = await params;
   const session = await auth();
-  const item = await getItem(id);
+  const item = await getItem(id, session?.user?.id);
 
   if (!item) {
     notFound();

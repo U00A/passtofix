@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Briefcase,
-  Clock,
   CheckCircle2,
   Wallet,
   User,
@@ -13,7 +12,6 @@ import {
   ArrowRight,
   MessageSquare,
   Star,
-  TrendingUp,
   Activity,
   Zap,
 } from 'lucide-react';

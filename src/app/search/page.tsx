@@ -3,17 +3,40 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Search, Package, MessageCircle, User, ArrowRight, Loader2 } from 'lucide-react';
+import { Package, MessageCircle, User, ArrowRight, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
+interface SearchResults {
+  problems: {
+    id: string;
+    title: string;
+    createdAt: string;
+    category: { name: string };
+    author: { name: string; image: string | null };
+  }[];
+  marketplaceItems: {
+    id: string;
+    title: string;
+    price: number;
+    condition: string;
+    createdAt: string;
+  }[];
+  users: {
+    id: string;
+    name: string | null;
+    image: string | null;
+    username: string | null;
+  }[];
+}
+
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') || '';
 
-  const [results, setResults] = useState<{ problems: any[]; marketplaceItems: any[]; users: any[] } | null>(null);
+  const [results, setResults] = useState<SearchResults | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'problems' | 'items' | 'users'>('all');
 
@@ -206,7 +229,14 @@ export default function SearchPage() {
   );
 }
 
-function TabButton({ active, onClick, label, icon }: any) {
+interface TabButtonProps {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+function TabButton({ active, onClick, label, icon }: TabButtonProps) {
   return (
     <button
       onClick={onClick}
