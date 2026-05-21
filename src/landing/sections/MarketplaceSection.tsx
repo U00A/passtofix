@@ -83,7 +83,7 @@ const gridClasses = [
 
 export function MarketplaceSection({ featuredItems }: MarketplaceProps) {
   // If live data is provided, map it into the display format; otherwise use defaults
-  const products = featuredItems
+  const products = featuredItems && featuredItems.length > 0
     ? featuredItems.slice(0, 6).map((item, i) => ({
         name: item.title,
         price: item.price != null ? `${item.price.toLocaleString()} DA` : 'Contact',

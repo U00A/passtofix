@@ -67,7 +67,7 @@ const defaultTestimonials = [
 
 export function TestimonialsSection({ testimonials: liveTestimonials }: TestimonialsProps) {
   // Map live data into the display format, or fall back to defaults
-  const testimonials = liveTestimonials
+  const testimonials = liveTestimonials && liveTestimonials.length > 0
     ? liveTestimonials.map((t) => ({
         quote: t.content,
         name: t.reviewer.name,

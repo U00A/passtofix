@@ -22,10 +22,10 @@ const defaultStats = [
 export function StatsBarSection({ stats }: StatsBarProps) {
   // Merge live data with defaults — wilayas is always static at 58
   const displayStats = [
-    { value: stats?.userCount ?? defaultStats[0].value, suffix: '+', label: 'Active Users' },
-    { value: stats?.solvedCount ?? defaultStats[1].value, suffix: '+', label: 'Problems Solved' },
+    { value: stats?.userCount || defaultStats[0].value, suffix: '+', label: 'Active Users' },
+    { value: stats?.solvedCount || defaultStats[1].value, suffix: '+', label: 'Problems Solved' },
     { value: defaultStats[2].value, suffix: '', label: 'Wilayas Covered' },
-    { value: stats?.itemsCount ?? defaultStats[3].value, suffix: '+', label: 'Parts Listed' },
+    { value: stats?.itemsCount || defaultStats[3].value, suffix: '+', label: 'Parts Listed' },
   ];
 
   return (

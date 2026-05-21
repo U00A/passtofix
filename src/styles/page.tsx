@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { getHomeStats, getRecentTestimonials, getFeaturedMarketplaceItems } from "@/lib/actions/home";
 
 // Landing page components
@@ -41,44 +39,41 @@ interface FeaturedItem {
   seller: { name: string | null; image: string | null } | null;
 }
 
-export default function Home() {
-  const [stats, setStats] = useState<Stats | undefined>(undefined);
-  const [testimonials, setTestimonials] = useState<Testimonial[] | undefined>(undefined);
-  const [featuredItems, setFeaturedItems] = useState<FeaturedItem[] | undefined>(undefined);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const s = await getHomeStats();
-        const t = await getRecentTestimonials();
-        const f = await getFeaturedMarketplaceItems();
-        
-        setStats(s);
-        
-        setTestimonials(t.map((item) => ({
-            id: item.id,
-            content: item.content || "",
-            reviewer: {
-              name: item.reviewer.name || "Anonymous",
-              role: (item.reviewer.role as string) || "Member",
-              image: item.reviewer.image,
-            },
-        })));
-        
-        setFeaturedItems(f.map(item => ({
-            id: item.id,
-            title: item.title,
-            price: (item as any).price || 0,
-            images: item.images,
-            seller: item.seller
-        })));
-
-      } catch (err) {
-        console.error("Failed to fetch home data", err);
-      }
-    };
-    fetchData();
-  }, []);
+export default async function Home() {
+  // Fetch data concurrently on the server
+  let stats: Stats | undefined;
+  let testimonials: Testimonial[] = [];
+  let featuredItems: FeaturedItem[] = [];
+  
+  try {
+    const [s, t, f] = await Promise.all([
+      getHomeStats(),
+      getRecentTestimonials(),
+      getFeaturedMarketplaceItems()
+    ]);
+    
+    stats = s;
+    
+    testimonials = t.map((item) => ({
+      id: item.id,
+      content: item.content || "",
+      reviewer: {
+        name: item.reviewer.name || "Anonymous",
+        role: (item.reviewer.role as string) || "Member",
+        image: item.reviewer.image,
+      },
+    }));
+    
+    featuredItems = f.map((item) => ({
+      id: item.id,
+      title: item.title,
+      price: (item as any).price || 0,
+      images: item.images,
+      seller: item.seller
+    }));
+  } catch (err) {
+    console.error("Failed to fetch home data", err);
+  }
 
   return (
     <div className="relative w-full min-h-screen overflow-x-hidden text-[#0F1419] dark:text-white transition-colors duration-300 font-sans">
