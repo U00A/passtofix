@@ -57,7 +57,9 @@ export function AnimatedCounter({
     return () => cancelAnimationFrame(rafId);
   }, [hasStarted, target, duration]);
 
-  const formatted = count >= 1000 ? `${(count / 1000).toFixed(0)}K` : `${count}`;
+  const formatted = count >= 1000 
+    ? `${(count / 1000).toFixed(count % 1000 < 100 ? 0 : 1)}K` 
+    : `${count}`;
 
   return (
     <span ref={ref} className={className}>

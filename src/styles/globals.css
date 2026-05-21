@@ -336,3 +336,79 @@
   animation-delay: 2s;
 }
 
+/* ==================== Brand Colors & Variable Mapping for Landing Scopes ==================== */
+.landing-page, nav {
+  --accent: #b3e0d8;
+  --accent-dark: #8fc9be;
+  --black: #000000;
+  --white: #ffffff;
+  --dark-ui: #121212;
+  --gray-100: #f5f7fa;
+  --gray-200: #e8ecf1;
+  --gray-300: #c5cdd6;
+  --gray-400: #7a8694;
+  --gray-500: #4a5561;
+}
+
+.dark .landing-page, .dark nav {
+  --black: #ffffff;
+  --white: #090d10;
+  --gray-100: #12161a;
+  --gray-200: #1d242a;
+  --gray-300: #3f4e5a;
+  --gray-400: #a1b0cb; /* Adapts nicely for high-contrast dark theme readability! */
+  --gray-500: #cbd5e1;
+}
+
+/* Premium Rounded Landing Buttons Override */
+.landing-page .btn-primary,
+nav .btn-primary {
+  background: var(--accent) !important;
+  color: #000000 !important;
+  border-radius: 9999px !important; /* Premium rounded capsule style */
+  padding: 12px 28px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  box-shadow: 0 4px 14px rgba(179, 224, 216, 0.4) !important;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border: none !important;
+  height: auto !important;
+}
+
+.landing-page .btn-primary:hover,
+nav .btn-primary:hover {
+  background: var(--accent-dark) !important;
+  box-shadow: 0 6px 20px rgba(179, 224, 216, 0.6) !important;
+  transform: translateY(-2px) !important;
+}
+
+.landing-page .btn-secondary,
+nav .btn-secondary {
+  background: transparent !important;
+  color: var(--black) !important;
+  border: 1px solid var(--gray-300) !important;
+  border-radius: 9999px !important;
+  padding: 12px 28px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: auto !important;
+}
+
+.landing-page .btn-secondary:hover,
+nav .btn-secondary:hover {
+  border-color: var(--accent) !important;
+  background: rgba(179, 224, 216, 0.1) !important;
+}
+
+

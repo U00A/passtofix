@@ -76,7 +76,7 @@ export default async function Home() {
   }
 
   return (
-    <div className="relative w-full min-h-screen overflow-x-hidden text-[#0F1419] dark:text-white transition-colors duration-300 font-sans">
+    <div className="landing-page relative w-full min-h-screen overflow-x-hidden text-[#0F1419] dark:text-white transition-colors duration-300 font-sans">
       <SilkBackground />
       
       <main className="relative z-10 pt-10 pb-20">
