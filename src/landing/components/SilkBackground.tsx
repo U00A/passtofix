@@ -27,7 +27,7 @@ export function SilkBackground() {
         {/* Light Mode Background Image */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img 
-          src="/images/landing/bg-light.jpg" 
+          src="/images/landing/Bustling_indoor_electronics_market_202605212059.jpeg" 
           alt="Background Light" 
           className="absolute inset-0 w-full h-full object-cover opacity-100 dark:opacity-0 transition-opacity duration-700 ease-in-out transform-gpu"
         />
@@ -35,7 +35,7 @@ export function SilkBackground() {
         {/* Dark Mode Background Image */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img 
-          src="/images/landing/bg-dark.jpg" 
+          src="/images/landing/Electronics_repair_hub_at_night_202605212059.jpeg" 
           alt="Background Dark" 
           className="absolute inset-0 w-full h-full object-cover opacity-0 dark:opacity-100 transition-opacity duration-700 ease-in-out transform-gpu"
         />
