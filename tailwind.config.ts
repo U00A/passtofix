@@ -9,6 +9,7 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/styles/**/*.{js,ts,jsx,tsx,mdx}", // Added src/styles to content path
+    "./src/landing/**/*.{js,ts,jsx,tsx,mdx}", // New landing page components
   ],
   theme: {
   	container: {
@@ -22,6 +23,11 @@ const config: Config = {
   		fontFamily: {
   			sans: [
   				'var(--font-inter)',
+  				'sans-serif'
+  			],
+  			display: [
+  				'"Space Grotesk"',
+  				'system-ui',
   				'sans-serif'
   			],
   			arabic: [

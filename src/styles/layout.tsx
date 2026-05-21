@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Tajawal, JetBrains_Mono, Roboto_Flex } from "next/font/google";
+import { Inter, Tajawal, JetBrains_Mono, Roboto_Flex, Space_Grotesk } from "next/font/google";
 // import "./globals.css"; // Imported in src/app/layout.tsx
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -13,6 +13,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const tajawal = Tajawal({ subsets: ["arabic"], weight: ["400", "500", "700"], variable: "--font-tajawal" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 const robotoFlex = Roboto_Flex({ subsets: ["latin"], variable: "--font-roboto-flex" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-space-grotesk" });
 
 export const metadata: Metadata = {
   title: "SGMHA - Fix. Trade. Connect. | Algeria's Premier Electronics Repair Platform",
@@ -46,7 +47,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.variable} ${tajawal.variable} ${jetbrains.variable} ${robotoFlex.variable} font-sans relative`}>
+      <body className={`${inter.variable} ${tajawal.variable} ${jetbrains.variable} ${robotoFlex.variable} ${spaceGrotesk.variable} font-sans relative`}>
         <Providers>
           <div className="flex min-h-screen flex-col">
             <ConditionalSidebarTrigger />
