@@ -10,7 +10,6 @@ const images = [
   '/images/landing/bg-3.jpeg',
   '/images/landing/bg-4.jpeg',
   '/images/landing/bg-5.jpeg',
-  '/images/landing/bg-6.jpeg',
 ];
 
 export function SilkBackground() {
