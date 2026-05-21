@@ -31,26 +31,7 @@ export function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-6 items-center min-h-[calc(100vh-6rem)]">
 
           <div className="flex flex-col justify-center">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="flex items-center gap-2.5 mb-8"
-            >
-              <span
-                className="text-zinc-500 dark:text-zinc-400"
-                style={{
-                  display: "inline-flex", alignItems: "center", gap: 7,
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: "0.72rem", fontWeight: 500,
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                }}
-              >
-                <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#b3e0d8", display: "inline-block", boxShadow: "0 0 0 3px rgba(179,224,216,0.25)" }} />
-                Algeria's First Electronics Marketplace
-              </span>
-            </motion.div>
+
 
             <div style={{ marginBottom: 4 }}>
               {["Fix.", "Trade.", "Connect."].map((word, i) => (
@@ -94,13 +75,13 @@ export function HeroSection() {
               transition={{ duration: 0.45, delay: 0.55 }}
               className="flex flex-wrap gap-3"
             >
-              <Link href="/register" className="btn-primary">
+              <Link href="/register" className="btn-primary rounded-full">
                 Get Started Free
               </Link>
               <a
                 href="#how-it-works"
                 onClick={(e) => handleScrollTo(e, '#how-it-works')}
-                className="btn-secondary"
+                className="btn-secondary rounded-full"
               >
                 See How It Works
                 <ArrowRight className="w-4 h-4" />

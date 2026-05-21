@@ -150,7 +150,7 @@ export function PricingSection() {
 
                 <button
                   className={
-                    tier.ctaStyle === 'primary' ? 'btn-primary w-full' : 'btn-secondary w-full'
+                    tier.ctaStyle === 'primary' ? 'btn-primary w-full rounded-full' : 'btn-secondary w-full rounded-full'
                   }
                 >
                   {tier.cta}

@@ -141,7 +141,7 @@ export function ExpertSpotlightSection() {
         >
           <p className="section-eyebrow mb-4">EXPERTS</p>
           <h2
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-4"
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black dark:text-white mb-4"
             style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif" }}
           >
             Verified repair professionals
@@ -196,7 +196,7 @@ export function ExpertSpotlightSection() {
                 </motion.div>
 
                 <h3
-                  className="text-xl lg:text-2xl font-medium text-black mb-2"
+                  className="text-xl lg:text-2xl font-medium text-black dark:text-white mb-2"
                   style={{ fontFamily: "'Space Grotesk', system-ui, sans-serif", transform: 'translateZ(25px)' }}
                 >
                   {expert.name}
@@ -246,7 +246,7 @@ export function ExpertSpotlightSection() {
                 <motion.button
                   whileHover={{ scale: 1.05, y: -3 }}
                   whileTap={{ scale: 0.98 }}
-                  className="btn-primary w-full"
+                  className="btn-primary w-full rounded-full"
                   style={{ transform: 'translateZ(35px)' }}
                 >
                   Book Consultation
@@ -267,10 +267,10 @@ export function ExpertSpotlightSection() {
             whileHover={{ scale: 1.1, rotate: -5 }}
             whileTap={{ scale: 0.95 }}
             onClick={goPrev}
-            className="w-12 h-12 rounded-full bg-white/80 border border-[var(--gray-200)] flex items-center justify-center hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
+            className="group w-12 h-12 rounded-full bg-white/80 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center hover:bg-[var(--accent)] dark:hover:bg-[var(--accent)] hover:border-[var(--accent)] dark:hover:border-[var(--accent)] transition-all duration-300"
             aria-label="Previous expert"
           >
-            <ChevronLeft className="w-5 h-5 text-black" />
+            <ChevronLeft className="w-5 h-5 text-black dark:text-white group-hover:text-black transition-colors" />
           </motion.button>
           
           <div className="flex gap-2">
@@ -283,7 +283,7 @@ export function ExpertSpotlightSection() {
                   setActiveIndex(idx);
                 }}
                 className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                  idx === activeIndex ? 'w-8 bg-[var(--accent)]' : 'bg-[var(--gray-300)] hover:bg-[var(--gray-400)]'
+                  idx === activeIndex ? 'w-8 bg-[var(--accent)]' : 'bg-[var(--gray-300)] dark:bg-zinc-700 hover:bg-[var(--gray-400)] dark:hover:bg-zinc-600'
                 }`}
               />
             ))}
@@ -293,10 +293,10 @@ export function ExpertSpotlightSection() {
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
             onClick={goNext}
-            className="w-12 h-12 rounded-full bg-white/80 border border-[var(--gray-200)] flex items-center justify-center hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300"
+            className="group w-12 h-12 rounded-full bg-white/80 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center hover:bg-[var(--accent)] dark:hover:bg-[var(--accent)] hover:border-[var(--accent)] dark:hover:border-[var(--accent)] transition-all duration-300"
             aria-label="Next expert"
           >
-            <ChevronRight className="w-5 h-5 text-black" />
+            <ChevronRight className="w-5 h-5 text-black dark:text-white group-hover:text-black transition-colors" />
           </motion.button>
         </motion.div>
       </div>

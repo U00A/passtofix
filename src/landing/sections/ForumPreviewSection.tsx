@@ -143,7 +143,7 @@ export function ForumPreviewSection() {
         </div>
 
         <ScrollReveal className="text-center mt-12" delay={0.3}>
-          <button className="btn-primary">Browse All Problems</button>
+          <button className="btn-primary rounded-full">Browse All Problems</button>
         </ScrollReveal>
       </div>
     </section>

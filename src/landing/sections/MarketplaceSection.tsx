@@ -163,7 +163,7 @@ export function MarketplaceSection({ featuredItems }: MarketplaceProps) {
         </div>
 
         <ScrollReveal className="text-center mt-12" delay={0.3}>
-          <Link href="/marketplace" className="btn-primary">
+          <Link href="/marketplace" className="btn-primary rounded-full">
             Explore Marketplace
           </Link>
         </ScrollReveal>

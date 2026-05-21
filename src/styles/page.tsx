@@ -54,13 +54,13 @@ export default async function Home() {
     
     stats = s;
     
-    testimonials = t.map((item) => ({
+    testimonials = (t || []).filter(Boolean).map((item) => ({
       id: item.id,
       content: item.content || "",
       reviewer: {
-        name: item.reviewer.name || "Anonymous",
-        role: (item.reviewer.role as string) || "Member",
-        image: item.reviewer.image,
+        name: item.reviewer?.name || "Anonymous",
+        role: (item.reviewer?.role as string) || "Member",
+        image: item.reviewer?.image || null,
       },
     }));
     

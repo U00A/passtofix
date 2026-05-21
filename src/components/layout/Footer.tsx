@@ -54,9 +54,9 @@ export default function Footer() {
                            <Input 
                                type="email" 
                                placeholder="Email address" 
-                               className="bg-card border-border focus-visible:ring-ring h-10 rounded-lg text-sm"
+                               className="bg-card border-border focus-visible:ring-ring h-10 rounded-full px-5 text-sm"
                            />
-                           <Button size="icon" className="h-10 w-10 shrink-0 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90">
+                           <Button size="icon" className="h-10 w-10 shrink-0 rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
                               <Send className="h-4 w-4 ml-0.5" />
                            </Button>
                         </div>

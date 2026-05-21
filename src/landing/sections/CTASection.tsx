@@ -97,7 +97,7 @@ export function CTASection() {
             >
               <Link
                 href="/register"
-                className="btn-primary text-base py-4 px-9 inline-block"
+                className="btn-primary text-base py-4 px-9 inline-block rounded-full"
                 style={{
                   boxShadow: '0 10px 40px rgba(179,224,216,0.4)',
                 }}
@@ -111,7 +111,7 @@ export function CTASection() {
             >
               <Link
                 href="/explore"
-                className="btn-secondary text-base py-4 px-9 inline-block"
+                className="btn-secondary text-base py-4 px-9 inline-block rounded-full"
               >
                 Explore as Guest
               </Link>

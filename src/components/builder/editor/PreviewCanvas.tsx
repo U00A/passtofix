@@ -281,7 +281,7 @@ const SortableSection = ({ section, theme, isSelected, onClick, onDuplicate, onD
               </p>
             </div>
             <div className={cn('grid gap-6', props.layout === 'grid' ? gridCols[columns] : 'grid-cols-1')}>
-              {props.testimonials.map((testimonial) => (
+              {props.testimonials?.filter(Boolean).map((testimonial) => (
                 <div
                   key={testimonial.id}
                   className={cn('p-6', getCardStyleClasses(props.cardStyle))}

@@ -34,9 +34,9 @@ export function Footer() {
                            <input 
                                type="email" 
                                placeholder="Email address" 
-                               className="bg-white dark:bg-black border border-zinc-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm flex-1 outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/20"
+                               className="bg-white dark:bg-black border border-zinc-200 dark:border-white/10 rounded-full px-5 py-2 text-sm flex-1 outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-white/20"
                            />
-                           <button className="h-10 w-10 shrink-0 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors flex items-center justify-center">
+                           <button className="h-10 w-10 shrink-0 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors flex items-center justify-center">
                               <Send className="h-4 w-4" />
                            </button>
                         </div>
