@@ -1,8 +1,15 @@
 import prisma from '@/lib/prisma';
 
 export async function getShopByUsername(username: string) {
-  const user = await prisma.user.findUnique({
-    where: { username },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { username: username },
+        { id: username },
+        { businessProfile: { id: username } },
+        { businessProfile: { slug: username } }
+      ]
+    },
     include: {
       businessProfile: true, // Get the visual profile
       wilaya: true
@@ -33,8 +40,15 @@ export async function getShopByUsername(username: string) {
 }
 
 export async function getShopItems(username: string) {
-  const user = await prisma.user.findUnique({
-    where: { username },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { username: username },
+        { id: username },
+        { businessProfile: { id: username } },
+        { businessProfile: { slug: username } }
+      ]
+    },
     select: { id: true }
   });
 
@@ -63,8 +77,15 @@ export async function getShopItems(username: string) {
 }
 
 export async function getShopCategories(username: string) {
-    const user = await prisma.user.findUnique({
-        where: { username },
+    const user = await prisma.user.findFirst({
+        where: {
+          OR: [
+            { username: username },
+            { id: username },
+            { businessProfile: { id: username } },
+            { businessProfile: { slug: username } }
+          ]
+        },
         select: { id: true }
     });
     
