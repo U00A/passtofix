@@ -197,7 +197,7 @@ const StorefrontRenderer = ({ config }: StorefrontRendererProps) => {
               </p>
             </div>
             <div className={cn('grid', gridCols[props.columns], gapClasses[props.gap || 'normal'])}>
-              {props.products.map((product) => (
+              {props.products?.map((product) => (
                 <div
                   key={product.id}
                   className={cn('group overflow-hidden', getCardStyleClasses(props.cardStyle))}
@@ -319,7 +319,7 @@ const StorefrontRenderer = ({ config }: StorefrontRendererProps) => {
               </p>
             </div>
             <div className={cn('grid gap-6', gridCols[props.columns])}>
-              {props.features.map((feature) => {
+              {props.features?.map((feature) => {
                 const IconComponent = iconMap[feature.icon] || Star;
                 return (
                   <div
