@@ -75,7 +75,7 @@ export function PricingSection() {
           </p>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start max-w-md md:max-w-4xl lg:max-w-6xl mx-auto">
           {tiers.map((tier, index) => (
             <ScrollReveal
               key={index}

@@ -23,17 +23,22 @@ export function SilkBackground() {
     return () => clearInterval(timer);
   }, []);
   
-  // Track global scroll position for parallax effect
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 5000], [0, 800]);
+  // Track global scroll progress (0 to 1) for perfect bounded parallax
+  const { scrollYProgress } = useScroll();
+  // Move the background up slightly (negative Y) over the entire page scroll.
+  // Using percentages ensures it never exceeds its own extra height.
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '-15%']);
 
   return (
     <div className="fixed inset-0 -z-50 overflow-hidden bg-[#FAF9F6] dark:bg-[#090D10] transition-colors duration-500">
       
-      {/* Container slightly larger to allow parallax scrolling */}
+      {/* 
+        Container is 120vh tall and starts exactly at the top.
+        Moving it up by max -15% leaves 5% buffer, perfectly avoiding gaps!
+      */}
       <motion.div 
         style={{ y, willChange: 'transform' }} 
-        className="absolute w-[110vw] h-[120vh] -top-[10vh] -left-[5vw]"
+        className="absolute w-[110vw] h-[120vh] top-0 -left-[5vw]"
       >
         {images.map((src, index) => (
           /* eslint-disable-next-line @next/next/no-img-element */
