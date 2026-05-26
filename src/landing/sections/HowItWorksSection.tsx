@@ -16,28 +16,28 @@ const steps = [
     title: 'Post Your Problem',
     description:
       'Describe your device issue, add photos, and select the category. Our AI suggests relevant tags to help experts find you faster.',
-    image: '/images/landing/step1-mockup.jpg',
+    image: '/images/landing/step1-mockup.png',
   },
   {
     number: '02',
     title: 'Get Expert Answers',
     description:
       'Receive detailed solutions from verified technicians and experienced community members. Upvote the best answers.',
-    image: '/images/landing/step2-mockup.jpg',
+    image: '/images/landing/step2-mockup.png',
   },
   {
     number: '03',
     title: 'Find the Part',
     description:
       'Browse the marketplace for the exact spare part you need. Filter by wilaya, condition, price, and seller rating.',
-    image: '/images/landing/step3-mockup.jpg',
+    image: '/images/landing/step3-mockup.png',
   },
   {
     number: '04',
     title: 'Fix or Book',
     description:
       'Order the part for delivery or book a consultation with a repair expert. Track everything in your dashboard.',
-    image: '/images/landing/step4-mockup.jpg',
+    image: '/images/landing/step4-mockup.png',
   },
 ];
 
