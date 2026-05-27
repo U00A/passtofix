@@ -93,6 +93,11 @@ export default async function FeedPage() {
     redirect('/login');
   }
 
+  // Global Onboarding Guard: Catch users who signed up via OAuth and skipped onboarding
+  if (session.user.onboardingCompleted === false) {
+    redirect('/onboarding');
+  }
+
   return (
     <>
       <MobilePageHeader title="Feed" />
