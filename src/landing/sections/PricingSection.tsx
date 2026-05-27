@@ -58,7 +58,23 @@ const tiers = [
   },
 ];
 
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+
+// ... (keep tiers)
+// Then in PricingSection:
 export function PricingSection() {
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  const handlePlanClick = () => {
+    if (!session?.user) {
+      router.push('/login?callbackUrl=/pricing');
+    } else {
+      router.push('/pricing');
+    }
+  };
+
   return (
     <section id="pricing" className="py-20 lg:py-32">
       <div className="section-container">
@@ -149,6 +165,7 @@ export function PricingSection() {
                 </div>
 
                 <button
+                  onClick={handlePlanClick}
                   className={
                     tier.ctaStyle === 'primary' ? 'btn-primary w-full rounded-full' : 'btn-secondary w-full rounded-full'
                   }
