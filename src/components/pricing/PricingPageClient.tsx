@@ -17,6 +17,7 @@ interface PricingCardProps {
   features: string[];
   highlighted?: boolean;
   currentTier?: string;
+  simulatePayment?: boolean;
 }
 
 function PricingCard({ 
@@ -28,7 +29,8 @@ function PricingCard({
   billingCycle,
   features, 
   highlighted,
-  currentTier 
+  currentTier,
+  simulatePayment
 }: PricingCardProps) {
   const router = useRouter();
   const { data: session } = useSession();
@@ -67,9 +69,13 @@ function PricingCard({
         throw new Error(data.error || 'Failed to create subscription');
       }
 
-      // Redirect to Chargily Pay checkout
+      // Redirect to Chargily Pay checkout or simulate it
       if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+        if (simulatePayment) {
+          window.location.href = `/subscription/success?id=${data.subscription.id}&fake=true`;
+        } else {
+          window.location.href = data.checkoutUrl;
+        }
       } else {
         alert('Subscription created! Payment integration coming soon.');
         router.refresh();
@@ -150,6 +156,7 @@ interface PricingPageClientProps {
 
 export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageClientProps) {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('MONTHLY');
+  const [simulatePayment, setSimulatePayment] = useState(false);
 
 
   const freeFeatures = [
@@ -181,6 +188,19 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
 
   return (
     <div>
+      {/* Testing Mode Toggle (Bypass API Redirect Blocks) */}
+      <div className="flex justify-center mb-6">
+        <label className="flex items-center gap-2 text-sm font-medium text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-950/30 px-4 py-2 rounded-lg border border-amber-200 dark:border-amber-900/50 cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">
+          <input 
+            type="checkbox" 
+            checked={simulatePayment}
+            onChange={(e) => setSimulatePayment(e.target.checked)}
+            className="rounded border-amber-300 text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer"
+          />
+          Enable Testing Mode (Bypasses Real Payment Gateway)
+        </label>
+      </div>
+
       {/* Billing Toggle */}
       <div className="flex justify-center mb-12">
         <div className="inline-flex bg-secondary/50 rounded-lg p-1 border border-border">
@@ -222,6 +242,7 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
           billingCycle={billingCycle}
           features={freeFeatures}
           currentTier={currentTier}
+          simulatePayment={simulatePayment}
         />
 
         {/* Tier 2: Professional (Expert) */}
@@ -235,6 +256,7 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
           features={professionalFeatures}
           highlighted
           currentTier={currentTier}
+          simulatePayment={simulatePayment}
         />
 
         {/* Tier 3: Business (Vendor) */}
@@ -247,6 +269,7 @@ export default function PricingPageClient({ currentTier = 'FREE' }: PricingPageC
           billingCycle={billingCycle}
           features={businessFeatures}
           currentTier={currentTier}
+          simulatePayment={simulatePayment}
         />
       </div>
 
