@@ -60,7 +60,7 @@ export async function getFeaturedMarketplaceItems() {
   try {
     const items = await prisma.marketplaceItem.findMany({
       where: { status: "ACTIVE" },
-      take: 3,
+      take: 6,
       orderBy: { createdAt: "desc" },
       include: {
         seller: {

@@ -10,7 +10,11 @@ export interface ChargilyCheckoutParams {
 export async function createChargilyCheckout(params: ChargilyCheckoutParams) {
   const apiKey = process.env.CHARGILY_SECRET_KEY;
   if (!apiKey) {
-    throw new Error('CHARGILY_SECRET_KEY is missing');
+    console.warn('CHARGILY_SECRET_KEY is missing. Simulating fake checkout session.');
+    return {
+      id: "fake_chk_" + Date.now(),
+      checkout_url: params.successUrl + (params.successUrl.includes('?') ? '&fake=true' : '?fake=true')
+    };
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';

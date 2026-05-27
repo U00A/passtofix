@@ -82,18 +82,28 @@ const gridClasses = [
 ];
 
 export function MarketplaceSection({ featuredItems }: MarketplaceProps) {
-  // If live data is provided, map it into the display format; otherwise use defaults
-  const products = featuredItems && featuredItems.length > 0
-    ? featuredItems.slice(0, 6).map((item, i) => ({
+  // Map live data into the 6 available slots. If there are fewer than 6 live items, backfill with defaults.
+  const products = defaultProducts.map((defaultProduct, i) => {
+    const item = featuredItems?.[i];
+    if (item) {
+      // Smart fallback: if no image is provided, guess based on title, or use a generic charger as a placeholder
+      const fallback = item.title.toLowerCase().includes('iphone') ? '/images/landing/product-iphone-screen.jpg' : 
+                       item.title.toLowerCase().includes('samsung') ? '/images/landing/product-samsung-battery.jpg' :
+                       '/images/landing/product-charger.jpg';
+
+      return {
         name: item.title,
         price: item.price != null ? `${item.price.toLocaleString()} DA` : 'Contact',
         condition: 'Listed' as const,
         location: item.seller?.name ?? 'Algeria',
         rating: 0,
-        image: item.images[0]?.url ?? '/images/landing/product-placeholder.jpg',
+        image: item.images?.[0]?.url ?? fallback,
         gridClass: gridClasses[i] ?? 'col-span-1 row-span-1',
-      }))
-    : defaultProducts;
+      };
+    }
+    // Return default item if no live item exists for this slot
+    return defaultProduct;
+  });
 
   return (
     <section id="marketplace" className="py-20 lg:py-32">
