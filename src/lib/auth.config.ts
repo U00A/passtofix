@@ -3,7 +3,7 @@ import type { NextAuthConfig } from "next-auth";
 export const authConfig = {
   pages: {
     signIn: "/login",
-    newUser: "/register",
+    newUser: "/onboarding",
     error: "/login",
   },
   session: {
