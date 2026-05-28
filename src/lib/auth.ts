@@ -102,6 +102,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.onboardingCompleted = user.onboardingCompleted;
         token.subscriptionTier = user.subscriptionTier;
         token.isActive = user.isActive;
+        // Strip base64 image on initial sign in as well
+        if (user.image && typeof user.image === 'string' && user.image.startsWith('data:image')) {
+          token.picture = "";
+        }
       }
       
       // Handle token updates
@@ -127,7 +131,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.subscriptionTier = dbUser.subscriptionTier;
             token.isActive = dbUser.isActive;
             if (dbUser.name) token.name = dbUser.name;
-            if (dbUser.image) token.picture = dbUser.image;
+            // Prevent storing massive base64 strings in the JWT cookie (causes 494 errors)
+            if (dbUser.image && !dbUser.image.startsWith('data:image')) {
+              token.picture = dbUser.image;
+            } else if (dbUser.image && dbUser.image.startsWith('data:image')) {
+              token.picture = ""; 
+            }
           }
         } catch (error) {
           console.error("Error updating token:", error);
