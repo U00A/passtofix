@@ -22,48 +22,67 @@ import FeedPageClient from '@/components/feed/FeedPageClient';
 // --- Data Fetching Components ---
 
 async function FeedSidebarData() {
-  const [userStats, trendingTags, suggestedExperts] = await Promise.all([
-    getUserFeedStats(),
-    getTrendingTags(8),
-    getSuggestedExperts(5),
-  ]);
+  try {
+    const [userStats, trendingTags, suggestedExperts] = await Promise.all([
+      getUserFeedStats(),
+      getTrendingTags(8),
+      getSuggestedExperts(5),
+    ]);
 
-  // Get follow status for suggested experts
-  const expertIds = suggestedExperts.map(e => e.id);
-  const followStatuses = await isFollowingBatch(expertIds);
+    // Get follow status for suggested experts
+    const expertIds = suggestedExperts.map(e => e.id);
+    const followStatuses = await isFollowingBatch(expertIds).catch(() => ({}));
 
-  return (
-    <FeedSidebar 
-      userStats={userStats}
-      trendingTags={trendingTags}
-      suggestedUsers={suggestedExperts}
-      followStatuses={followStatuses}
-    />
-  );
+    return (
+      <FeedSidebar 
+        userStats={userStats}
+        trendingTags={trendingTags}
+        suggestedUsers={suggestedExperts}
+        followStatuses={followStatuses}
+      />
+    );
+  } catch (error) {
+    console.error("[FeedSidebarData] Error:", error);
+    return null; // Graceful fallback
+  }
 }
 
 async function FeedRightSidebarData() {
-  const [trendingProblems, topContributors] = await Promise.all([
-    getTrendingProblems(5),
-    getTopContributors(5),
-  ]);
+  try {
+    const [trendingProblems, topContributors] = await Promise.all([
+      getTrendingProblems(5),
+      getTopContributors(5),
+    ]);
 
-  return (
-    <FeedRightSidebar 
-      trendingProblems={trendingProblems}
-      topContributors={topContributors}
-    />
-  );
+    return (
+      <FeedRightSidebar 
+        trendingProblems={trendingProblems}
+        topContributors={topContributors}
+      />
+    );
+  } catch (error) {
+    console.error("[FeedRightSidebarData] Error:", error);
+    return null; // Graceful fallback
+  }
 }
 
 async function InfiniteFeedData({ userId }: { userId: string }) {
-  const { items, nextCursor } = await getEnhancedFeed(userId, 20);
-  return (
-    <FeedPageClient
-      initialItems={items}
-      initialCursor={nextCursor}
-    />
-  );
+  try {
+    const { items, nextCursor } = await getEnhancedFeed(userId, 20);
+    return (
+      <FeedPageClient
+        initialItems={items}
+        initialCursor={nextCursor}
+      />
+    );
+  } catch (error) {
+    console.error("[InfiniteFeedData] Error:", error);
+    return (
+      <div className="p-8 text-center bg-white/5 rounded-2xl border border-red-500/20">
+        <p className="text-red-400 font-mono text-sm">Failed to load feed data. Please refresh or try again later.</p>
+      </div>
+    );
+  }
 }
 
 function SidebarSkeleton() {
