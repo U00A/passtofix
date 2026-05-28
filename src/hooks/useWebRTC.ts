@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-// Removed CometChat top-level import to prevent SSR crashes
+import { CometChat } from '@cometchat/chat-sdk-javascript';
 import { CometChatCalls } from '@cometchat/calls-sdk-javascript';
 import { getIsCometChatInitialized } from '@/lib/cometchat-service';
 
