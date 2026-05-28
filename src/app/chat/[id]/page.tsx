@@ -8,41 +8,101 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Thread } from '../page';
+import { CometChat } from '@cometchat/chat-sdk-javascript';
 
-// Mock messages for a specific thread
-const MOCK_MESSAGES = [
-  { id: '1', content: 'Hi there! Is the bicycle still available?', senderId: 'other', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString() },
-  { id: '2', content: 'Yes, it is! Are you interested?', senderId: 'me', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 23).toISOString() },
-  { id: '3', content: 'Definitely. Does it have any scratches?', senderId: 'other', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 22).toISOString() },
-  { id: '4', content: 'Just a few minor ones on the frame, nothing major. I can send some close-up photos if you want.', senderId: 'me', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 21).toISOString() },
-  { id: '5', content: 'That would be great, thanks!', senderId: 'other', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString() },
-  { id: '6', content: 'Sure, here you go.', senderId: 'me', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 19).toISOString() },
-  { id: '7', content: 'Looks good. Would you take $150?', senderId: 'other', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString() },
-  { id: '8', content: 'I can do $160. It\'s in really good condition.', senderId: 'me', createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString() },
-  { id: '9', content: 'Deal! When can I pick it up?', senderId: 'other', createdAt: new Date(Date.now() - 1000 * 60 * 2).toISOString() },
-];
+interface ChatMessage {
+  id: string;
+  content: string;
+  senderId: string;
+  createdAt: string;
+}
 
 export default function ChatThreadPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const [threads, setThreads] = useState<Thread[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchThreads() {
       try {
-        const response = await fetch('/api/chat');
-        if (response.ok) {
-          const data = await response.json();
-          setThreads(data);
-        }
+        const conversationsRequest = new CometChat.ConversationsRequestBuilder()
+          .setLimit(30)
+          .build();
+        
+        const conversationList = await conversationsRequest.fetchNext();
+        
+        const formattedThreads: Thread[] = conversationList.map((conversation: any) => {
+          const withUser = conversation.getConversationWith();
+          const lastMessage = conversation.getLastMessage();
+          
+          let content = 'Attachment';
+          if (lastMessage && lastMessage.getType() === 'text') {
+            content = lastMessage.getText();
+          }
+
+          return {
+            id: withUser.getUid ? withUser.getUid() : conversation.getConversationId(),
+            participant: {
+              name: withUser.getName ? withUser.getName() : 'Unknown',
+              username: withUser.getUid ? withUser.getUid() : 'unknown',
+              image: withUser.getAvatar ? withUser.getAvatar() : '',
+            },
+            lastMessage: {
+              content,
+              createdAt: lastMessage ? new Date(lastMessage.getSentAt() * 1000).toISOString() : new Date().toISOString(),
+            },
+            unreadCount: conversation.getUnreadMessageCount(),
+            updatedAt: conversation.getUpdatedAt() ? new Date(conversation.getUpdatedAt() * 1000).toISOString() : new Date().toISOString(),
+          };
+        });
+        
+        setThreads(formattedThreads);
       } catch (error) {
         console.error('Failed to fetch threads:', error);
+      }
+    }
+
+    async function fetchMessages() {
+      try {
+        const limit = 30;
+        const messagesRequest = new CometChat.MessagesRequestBuilder()
+          .setUID(resolvedParams.id)
+          .setLimit(limit)
+          .build();
+
+        const messageList = await messagesRequest.fetchPrevious();
+        
+        // Let's assume the logged-in user is 'me'.
+        // For real app, we'd check against our own user UID.
+        // But CometChat message has `getSender().getUid()` to compare against our uid.
+        // Wait, actually `CometChat.getLoggedinUser()` will return our user.
+        const loggedInUser = await CometChat.getLoggedinUser();
+        const myUid = loggedInUser?.getUid() || '';
+
+        const formattedMessages = messageList.map((msg: any) => {
+          let content = 'Attachment';
+          if (msg.getType() === 'text') {
+            content = msg.getText();
+          }
+          return {
+            id: msg.getId().toString(),
+            content,
+            senderId: msg.getSender().getUid() === myUid ? 'me' : 'other',
+            createdAt: new Date(msg.getSentAt() * 1000).toISOString(),
+          };
+        });
+
+        setMessages(formattedMessages);
+      } catch (error) {
+        console.error('Failed to fetch messages:', error);
       } finally {
         setIsLoading(false);
       }
     }
-    fetchThreads();
-  }, []);
+
+    Promise.all([fetchThreads(), fetchMessages()]);
+  }, [resolvedParams.id]);
 
   const activeThread = threads.find((t) => t.id === resolvedParams.id) || threads[0];
 
@@ -158,7 +218,7 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
               </div>
             </div>
 
-            {MOCK_MESSAGES.map((message) => {
+            {messages.map((message) => {
               const isMe = message.senderId === 'me';
               return (
                 <div key={message.id} className={`flex w-full ${isMe ? 'justify-end' : 'justify-start'}`}>

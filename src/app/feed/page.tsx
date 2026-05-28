@@ -1,5 +1,6 @@
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import prisma from "@/lib/prisma";
 import { getEnhancedFeed } from '@/lib/feed/enhanced-algorithm';
 import FeedSidebar, { FeedRightSidebar } from '@/components/feed/FeedSidebar';
 import { PageWithSidebars } from '@/components/layout/PageWithSidebars';
@@ -95,7 +96,13 @@ export default async function FeedPage() {
 
   // Global Onboarding Guard: Catch users who signed up via OAuth and skipped onboarding
   if (session.user.onboardingCompleted === false) {
-    redirect('/onboarding');
+    const dbUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { onboardingCompleted: true }
+    });
+    if (dbUser?.onboardingCompleted === false) {
+      redirect('/onboarding');
+    }
   }
 
   return (

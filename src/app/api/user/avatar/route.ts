@@ -43,22 +43,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create unique filename
-    const ext = file.name.split(".").pop() || "jpg";
-    const filename = `avatar-${session.user.id}-${Date.now()}.${ext}`;
-    
-    // Ensure uploads directory exists
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "avatars");
-    await mkdir(uploadDir, { recursive: true });
-
-    // Save file
+    // Save file as Base64 dataURL
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const filePath = path.join(uploadDir, filename);
-    await writeFile(filePath, buffer);
+    const base64 = Buffer.from(bytes).toString('base64');
+    const dataUrl = `data:${file.type};base64,${base64}`;
 
-    // Update user with new image URL
-    const imageUrl = `/uploads/avatars/${filename}`;
+    const imageUrl = dataUrl;
     
     await prisma.user.update({
       where: { id: session.user.id },

@@ -27,16 +27,19 @@ interface BusinessViewProps {
 }
 
 export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
-  // Dummy data fallbacks for showcase
-  const businessName = profile?.businessName || "Acme Services Ltd.";
-  const rating = profile?.rating || 4.8;
-  const reviewCount = profile?.reviewCount || 124;
-  const isOpen = profile?.isOpen ?? true;
-  const address = profile?.address || "123 Business Avenue, Tech District, City 10001";
-  const phone = profile?.phone || "+1 (555) 123-4567";
-  const website = profile?.website || "www.acmeservices.com";
-  const email = profile?.email || "contact@acmeservices.com";
-  const description = profile?.description || "Providing top-tier services for our community since 2010. We specialize in fast, reliable, and high-quality solutions for all your needs.";
+  const businessName = profile?.businessProfile?.businessName || profile?.name || "Business Profile";
+  const rating = profile?.businessProfile?.rating || 0;
+  const reviewCount = profile?.businessProfile?.reviewCount || 0;
+  const isOpen = true;
+  const address = profile?.businessProfile?.address || "Address not provided";
+  const phone = profile?.businessProfile?.phone || profile?.phone || "Phone not provided";
+  const website = profile?.businessProfile?.website || "Website not provided";
+  const email = profile?.email || "Email not provided";
+  const description = profile?.businessProfile?.description || profile?.bio || "No description provided.";
+  
+  const services = profile?.businessProfile?.services || [];
+  const gallery = profile?.businessProfile?.gallery || [];
+  const teamMembers = profile?.businessProfile?.teamMembers || [];
   
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col gap-6 pb-20">
@@ -59,7 +62,7 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
         {/* Profile Info Overlapping Banner */}
         <div className="px-6 pb-6 pt-0 relative flex flex-col md:flex-row gap-6 items-start md:items-end -mt-16 md:-mt-20">
           <Avatar className="w-32 h-32 md:w-40 md:h-40 border-4 border-background shadow-xl rounded-xl">
-            <AvatarImage src={profile?.logoUrl || "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=500&auto=format&fit=crop&q=60"} alt={businessName} className="object-cover" />
+            <AvatarImage src={profile?.image || "https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=500&auto=format&fit=crop&q=60"} alt={businessName} className="object-cover" />
             <AvatarFallback className="rounded-xl text-4xl">{businessName.charAt(0)}</AvatarFallback>
           </Avatar>
           
@@ -127,69 +130,53 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
             </TabsList>
             
             <TabsContent value="services" className="space-y-6 animate-in fade-in-50 duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[1, 2, 3, 4].map((i) => (
-                  <Card key={i} className="group hover:border-primary/50 transition-colors cursor-pointer overflow-hidden flex flex-col">
-                    <div className="h-32 bg-muted relative">
-                       <img src={`https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&auto=format&fit=crop&q=60&sig=${i}`} alt="Service" className="w-full h-full object-cover" />
-                    </div>
-                    <CardHeader className="p-4 pb-2">
-                      <CardTitle className="text-lg group-hover:text-primary transition-colors">Premium Service {i}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-4 pt-0 text-sm text-muted-foreground flex-1">
-                      Professional execution with high quality materials. Includes consultation and follow-up.
-                    </CardContent>
-                    <CardFooter className="p-4 pt-0 flex justify-between items-center">
-                      <span className="font-semibold text-lg">From $199</span>
-                      <Button variant="ghost" size="sm" className="group-hover:translate-x-1 transition-transform">
-                        Details <ChevronRight className="w-4 h-4 ml-1" />
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
+              {services.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground border rounded-xl bg-card">No services listed yet.</div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {services.map((service: any) => (
+                    <Card key={service.id} className="group hover:border-primary/50 transition-colors cursor-pointer overflow-hidden flex flex-col">
+                      <div className="h-32 bg-muted relative">
+                         <img src={service.image || `https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&auto=format&fit=crop&q=60`} alt={service.name} className="w-full h-full object-cover" />
+                      </div>
+                      <CardHeader className="p-4 pb-2">
+                        <CardTitle className="text-lg group-hover:text-primary transition-colors">{service.name}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-4 pt-0 text-sm text-muted-foreground flex-1">
+                        {service.description || "Professional service execution."}
+                      </CardContent>
+                      <CardFooter className="p-4 pt-0 flex justify-between items-center">
+                        <span className="font-semibold text-lg">{service.price ? `From $${service.price}` : "Contact for price"}</span>
+                        <Button variant="ghost" size="sm" className="group-hover:translate-x-1 transition-transform">
+                          Details <ChevronRight className="w-4 h-4 ml-1" />
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </TabsContent>
             
             <TabsContent value="gallery" className="animate-in fade-in-50 duration-500">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div key={i} className="aspect-square rounded-xl overflow-hidden bg-muted group relative">
-                    <img 
-                      src={`https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=500&auto=format&fit=crop&q=60&sig=${i}`} 
-                      alt={`Gallery item ${i}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <Button variant="secondary" size="icon" className="rounded-full w-10 h-10">
-                        <Star className="w-4 h-4" />
-                      </Button>
+              {gallery.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground border rounded-xl bg-card">No gallery items yet.</div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {gallery.map((item: any, i: number) => (
+                    <div key={item.id || i} className="aspect-square rounded-xl overflow-hidden bg-muted group relative">
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.caption || `Gallery item ${i}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </TabsContent>
             
             <TabsContent value="reviews" className="animate-in fade-in-50 duration-500 space-y-6">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex gap-4 p-4 rounded-xl border bg-card text-card-foreground">
-                  <Avatar>
-                    <AvatarFallback>U{i}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-sm">Customer Name {i}</h4>
-                      <span className="text-xs text-muted-foreground">2 weeks ago</span>
-                    </div>
-                    <div className="flex text-yellow-400">
-                      {[1,2,3,4,5].map(s => <Star key={s} className="w-3 h-3 fill-current" />)}
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Absolutely fantastic experience. The team was professional, on time, and delivered exactly what was promised. Would highly recommend to anyone looking for these services!
-                    </p>
-                  </div>
-                </div>
-              ))}
-              <Button variant="outline" className="w-full">Load More Reviews</Button>
+              <div className="text-center py-12 text-muted-foreground border rounded-xl bg-card">No reviews yet.</div>
             </TabsContent>
 
             <TabsContent value="team" className="animate-in fade-in-50 duration-500">

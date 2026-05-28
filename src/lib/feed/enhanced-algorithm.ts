@@ -148,11 +148,16 @@ export async function getEnhancedFeed(
       preferences = user.feedPreferences as unknown as FeedPreferences;
 
       // Fetch the searchVector separately since it's an Unsupported type
-      const vectorResult = await prisma.$queryRawUnsafe<Array<{ searchVector: string | null }>>(
-        `SELECT "searchVector"::text FROM "User" WHERE id = $1`,
-        userId
-      );
-      cachedVector = vectorResult[0]?.searchVector || null;
+      try {
+        const vectorResult = await prisma.$queryRawUnsafe<Array<{ searchVector: string | null }>>(
+          `SELECT "searchVector"::text FROM "User" WHERE id = $1`,
+          userId
+        );
+        cachedVector = vectorResult[0]?.searchVector || null;
+      } catch (e) {
+        console.error("[AI Engine] Failed to fetch searchVector:", e);
+        cachedVector = null;
+      }
     }
   }
 

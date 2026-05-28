@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { CometChat } from '@cometchat/chat-sdk-javascript';
 
 export interface Thread {
   id: string;
@@ -23,11 +24,41 @@ export default function ChatLayoutPage() {
   useEffect(() => {
     async function fetchThreads() {
       try {
-        const response = await fetch('/api/chat');
-        if (response.ok) {
-          const data = await response.json();
-          setThreads(data);
-        }
+        const limit = 30;
+        const conversationsRequest = new CometChat.ConversationsRequestBuilder()
+          .setLimit(limit)
+          .build();
+        
+        const conversationList = await conversationsRequest.fetchNext();
+        
+        const formattedThreads: Thread[] = conversationList.map((conversation: any) => {
+          const withUser = conversation.getConversationWith();
+          const lastMessage = conversation.getLastMessage();
+          
+          let content = 'Attachment';
+          if (lastMessage && lastMessage.getType() === 'text') {
+            content = lastMessage.getText();
+          } else if (lastMessage && lastMessage.getDeletedAt()) {
+             content = 'This message was deleted';
+          }
+
+          return {
+            id: withUser.getUid ? withUser.getUid() : conversation.getConversationId(),
+            participant: {
+              name: withUser.getName ? withUser.getName() : 'Unknown',
+              username: withUser.getUid ? withUser.getUid() : 'unknown',
+              image: withUser.getAvatar ? withUser.getAvatar() : '',
+            },
+            lastMessage: {
+              content,
+              createdAt: lastMessage ? new Date(lastMessage.getSentAt() * 1000).toISOString() : new Date().toISOString(),
+            },
+            unreadCount: conversation.getUnreadMessageCount(),
+            updatedAt: conversation.getUpdatedAt() ? new Date(conversation.getUpdatedAt() * 1000).toISOString() : new Date().toISOString(),
+          };
+        });
+        
+        setThreads(formattedThreads);
       } catch (error) {
         console.error('Failed to fetch threads:', error);
       } finally {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { 
   Loader2, Monitor, PenTool, Car, Gamepad2, Cpu, Smartphone, 
@@ -47,6 +48,7 @@ const INTERESTS = [
 
 export default function OnboardingPage() {
   const { update } = useSession();
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [birthDate, setBirthDate] = useState('');
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
@@ -71,10 +73,10 @@ export default function OnboardingPage() {
         toast.success('Profile setup complete!');
         
         // Update the session to refresh the JWT token with new onboardingCompleted value
-        await update();
+        await update({ onboardingCompleted: true });
         
         // Hard redirect to feed
-        window.location.href = '/feed';
+        router.replace('/feed');
       } else {
         toast.error(result.error || 'Something went wrong');
         setIsSubmitting(false);

@@ -10,21 +10,21 @@ export function UserView({ profile, isOwnProfile }: { profile: any, isOwnProfile
     <div className="w-full max-w-4xl mx-auto space-y-6">
       {/* Header Banner */}
       <div className="relative h-48 rounded-xl bg-gradient-to-r from-slate-100 to-gray-200 overflow-hidden">
-        {profile?.bannerUrl && (
-          <img src={profile.bannerUrl} alt="Banner" className="w-full h-full object-cover" />
+        {profile?.banner && (
+          <img src={profile.banner} alt="Banner" className="w-full h-full object-cover" />
         )}
       </div>
 
       {/* Profile Info */}
       <div className="px-6 -mt-16 flex flex-col sm:flex-row gap-6 relative z-10">
         <Avatar className="w-32 h-32 border-4 border-gray-200 bg-white">
-          <AvatarImage src={profile?.avatarUrl} />
+          <AvatarImage src={profile?.image} />
           <AvatarFallback className="text-2xl">{profile?.name?.charAt(0) || 'U'}</AvatarFallback>
         </Avatar>
         
         <div className="mt-16 sm:mt-0 flex-1 pt-4">
           <h1 className="text-3xl font-bold text-gray-900">{profile?.name || 'User Profile'}</h1>
-          <p className="text-gray-500">{profile?.email || 'user@example.com'}</p>
+          <p className="text-gray-500">{profile?.email || 'No email provided'}</p>
           
           <div className="flex gap-6 mt-4">
             <div className="flex flex-col">
@@ -33,7 +33,7 @@ export function UserView({ profile, isOwnProfile }: { profile: any, isOwnProfile
             </div>
             <div className="flex flex-col">
               <span className="text-sm text-gray-500">Reputation</span>
-              <span className="font-semibold text-lg">{profile?.reputation || 0} pts</span>
+              <span className="font-semibold text-lg">{profile?.reputationPoints || 0} pts</span>
             </div>
           </div>
 

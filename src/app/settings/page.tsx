@@ -54,6 +54,8 @@ export default function SettingsPage() {
   });
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
+  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
 
   const [notificationSettings, setNotificationSettings] = useState({
     emailAnswers: true,
@@ -153,6 +155,43 @@ export default function SettingsPage() {
       setAvatarPreview(null);
     } finally {
       setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setBannerPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    setIsUploadingBanner(true);
+    try {
+      const formData = new FormData();
+      formData.append('banner', file);
+      
+      const res = await fetch('/api/user/banner', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setProfile(prev => prev ? { ...prev, banner: data.bannerUrl } as any : prev);
+        setMessage({ type: 'success', text: 'Banner updated!' });
+      } else {
+        const data = await res.json();
+        setMessage({ type: 'error', text: data.error || 'Failed to upload banner' });
+        setBannerPreview(null);
+      }
+    } catch {
+      setMessage({ type: 'error', text: 'Failed to upload banner' });
+      setBannerPreview(null);
+    } finally {
+      setIsUploadingBanner(false);
     }
   };
 
@@ -341,6 +380,31 @@ export default function SettingsPage() {
                     <div className="mb-8">
                       <h2 className="text-xl font-bold mb-1 text-zinc-900 dark:text-white">Public Profile</h2>
                       <p className="text-sm text-muted-foreground">This is how others will see you on the site.</p>
+                    </div>
+
+                    <div className="mb-8 p-6 bg-zinc-50 dark:bg-white/5 rounded-2xl border border-zinc-100 dark:border-white/5">
+                      <div className="relative h-48 rounded-xl bg-gradient-to-r from-slate-100 to-gray-200 overflow-hidden mb-4">
+                        {(bannerPreview || (profile as any)?.banner) ? (
+                          <img src={bannerPreview || (profile as any)?.banner} alt="Banner" className="w-full h-full object-cover" />
+                        ) : null}
+                        {isUploadingBanner && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-sm">
+                              <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <h3 className="font-semibold text-lg">Profile Banner</h3>
+                          <p className="text-xs text-muted-foreground mt-1">Recommended: 1200x480px JPG, PNG, or WebP.</p>
+                        </div>
+                        <div className="flex gap-3">
+                           <Button type="button" variant="outline" size="sm" className="h-8 text-xs relative overflow-hidden bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700">
+                              <input type="file" onChange={handleBannerChange} className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" disabled={isUploadingBanner} />
+                              Change Banner
+                           </Button>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-8 mb-10 p-6 bg-zinc-50 dark:bg-white/5 rounded-2xl border border-zinc-100 dark:border-white/5">

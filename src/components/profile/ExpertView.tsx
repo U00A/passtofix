@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Star, Clock, Briefcase, Video, Users, Eye, CheckCircle } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import Link from 'next/link';
 
 interface ExpertViewProps {
   profile: any;
@@ -13,20 +14,19 @@ interface ExpertViewProps {
 }
 
 export function ExpertView({ profile, isOwnProfile = false }: ExpertViewProps) {
-  // Mock data for display purposes
   const expertProfile = {
-    name: profile?.name || "Dr. Sarah Chen",
-    avatar: profile?.avatar || "https://i.pravatar.cc/150?u=sarah",
-    title: profile?.title || "Senior Full Stack Architect",
-    bio: profile?.bio || "Over 15 years of experience building scalable distributed systems and mentoring engineering teams. Specializing in React, Node.js, and Cloud Infrastructure.",
-    yearsExperience: profile?.yearsExperience || 15,
-    isOnline: profile?.isOnline !== undefined ? profile.isOnline : true,
-    hourlyRate: profile?.hourlyRate || 150,
-    rating: profile?.rating || 4.9,
-    reviewsCount: profile?.reviewsCount || 128,
-    totalConsultations: profile?.totalConsultations || 450,
-    monthlyViews: profile?.monthlyViews || "2.4k",
-    skills: profile?.skills || ["React", "TypeScript", "System Design", "AWS", "Node.js"]
+    name: profile?.name || "Expert",
+    avatar: profile?.image || "",
+    title: profile?.expertBio || profile?.bio || "Expert Professional",
+    bio: profile?.expertBio || profile?.bio || "No description provided.",
+    yearsExperience: profile?.expertYearsExp || 0,
+    isOnline: profile?.availabilityStatus === "ONLINE",
+    hourlyRate: profile?.consultationRate || 0,
+    rating: profile?.stats?.helpfulVotes ? Math.min(5, Math.max(0, 4 + profile.stats.helpfulVotes / 100)) : 0,
+    reviewsCount: profile?.stats?.answers || 0,
+    totalConsultations: profile?.stats?.consultationsAsExpert || 0,
+    monthlyViews: "N/A",
+    skills: profile?.interests || []
   };
 
   return (
@@ -37,7 +37,14 @@ export function ExpertView({ profile, isOwnProfile = false }: ExpertViewProps) {
         
         {/* Header Profile Card */}
         <Card className="border-none shadow-md overflow-hidden relative">
-          <div className="h-32 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 w-full absolute top-0 left-0"></div>
+          {profile?.banner ? (
+            <div 
+              className="h-32 w-full absolute top-0 left-0 bg-cover bg-center" 
+              style={{ backgroundImage: `url(${profile.banner})` }}
+            ></div>
+          ) : (
+            <div className="h-32 bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 w-full absolute top-0 left-0"></div>
+          )}
           <CardContent className="pt-16 pb-6 px-6 relative z-10 flex flex-col sm:flex-row gap-6 items-start sm:items-center">
             
             <div className="relative group">
@@ -174,9 +181,11 @@ export function ExpertView({ profile, isOwnProfile = false }: ExpertViewProps) {
                   Book Consultation
                 </Button>
               ) : (
-                <Button variant="outline" className="w-full font-semibold">
-                  Edit Availability & Rates
-                </Button>
+                <Link href="/expert/setup" className="w-full">
+                  <Button variant="outline" className="w-full font-semibold">
+                    Edit Availability & Rates
+                  </Button>
+                </Link>
               )}
             </CardContent>
           </Card>
