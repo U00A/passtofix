@@ -14,7 +14,7 @@ import OnlineStatus from './OnlineStatus';
 import { ChatWindowProps } from '@/types/chat';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toast } from 'sonner';
-import { CometChat } from '@cometchat/chat-sdk-javascript';
+// Removed CometChat top-level import to prevent SSR crashes
 
 export default function ChatWindow({ threadId, recipient, initialMessages = [] }: ChatWindowProps) {
   const { data: session } = useSession();

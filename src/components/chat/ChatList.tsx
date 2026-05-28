@@ -7,7 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Search, Plus, MessageSquare } from 'lucide-react';
 import OnlineStatus from './OnlineStatus';
 import { User } from '@/types/chat';
-import { CometChat } from '@cometchat/chat-sdk-javascript';
+// Removed CometChat top-level import to prevent SSR crashes
 import { getIsCometChatInitialized } from '@/lib/cometchat-service';
 
 interface ChatThread {
