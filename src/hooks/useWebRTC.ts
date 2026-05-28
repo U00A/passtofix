@@ -36,6 +36,33 @@ export function useWebRTC(currentUserId: string, recipientId: string) {
   const callListenerId = useRef(`CALL_LISTENER_${currentUserId}_${Date.now()}`);
 
   // ──────────────────────────────────────────────
+  // Helpers
+  // ──────────────────────────────────────────────
+  const cleanupCall = useCallback(() => {
+    setCallStatus('idle');
+    setCallToken(null);
+    setIsMuted(false);
+    setIsVideoOff(false);
+    activeCallRef.current = null;
+  }, []);
+
+  const connectSession = useCallback(async (call: CometChat.Call) => {
+    try {
+      await ensureCallsInit();
+      const authToken = CometChat.getLoggedinUser().then(u => u?.getAuthToken() || '');
+      const { token } = await CometChatCalls.generateToken(
+        call.getSessionId(),
+        await authToken
+      );
+      setCallToken(token);
+      setCallStatus('connected');
+    } catch (e) {
+      console.error('[WebRTC] Failed to generate call token', e);
+      cleanupCall();
+    }
+  }, [cleanupCall]);
+
+  // ──────────────────────────────────────────────
   // Incoming-call listener
   // ──────────────────────────────────────────────
   useEffect(() => {
@@ -82,32 +109,7 @@ export function useWebRTC(currentUserId: string, recipientId: string) {
     };
   }, [currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ──────────────────────────────────────────────
-  // Helpers
-  // ──────────────────────────────────────────────
-  const cleanupCall = useCallback(() => {
-    setCallStatus('idle');
-    setCallToken(null);
-    setIsMuted(false);
-    setIsVideoOff(false);
-    activeCallRef.current = null;
-  }, []);
 
-  const connectSession = useCallback(async (call: CometChat.Call) => {
-    try {
-      await ensureCallsInit();
-      const authToken = CometChat.getLoggedinUser().then(u => u?.getAuthToken() || '');
-      const { token } = await CometChatCalls.generateToken(
-        call.getSessionId(),
-        await authToken
-      );
-      setCallToken(token);
-      setCallStatus('connected');
-    } catch (e) {
-      console.error('[WebRTC] Failed to generate call token', e);
-      cleanupCall();
-    }
-  }, [cleanupCall]);
 
   // ──────────────────────────────────────────────
   // Public API

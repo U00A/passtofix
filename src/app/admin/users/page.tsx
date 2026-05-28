@@ -12,17 +12,26 @@ import { format } from "date-fns";
 import UserRoleSelect from "@/components/admin/UserRoleSelect";
 import UserStatusToggle from "@/components/admin/UserStatusToggle";
 import { UserRole } from "@prisma/client";
+import UserSearch from "@/components/admin/UserSearch";
 
-export default async function UserManagementPage() {
-  const users = await getAllUsers();
+interface PageProps {
+  searchParams: { q?: string };
+}
+
+export default async function UserManagementPage({ searchParams }: PageProps) {
+  const q = searchParams?.q || "";
+  const users = await getAllUsers(q);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-        <p className="text-muted-foreground">
-          Manage platform users and their roles.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
+          <p className="text-muted-foreground">
+            Manage platform users and their roles.
+          </p>
+        </div>
+        <UserSearch initialQuery={q} />
       </div>
 
       <div className="border rounded-lg bg-background">

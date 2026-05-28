@@ -25,7 +25,7 @@ export function Footer() {
                      </div>
                      
                      <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed text-sm max-w-sm">
-                        Algeria's premier platform for certified electronics repair, schematics, and expert community.
+                        Algeria&apos;s premier platform for certified electronics repair, schematics, and expert community.
                      </p>
 
                      <div className="pt-2">

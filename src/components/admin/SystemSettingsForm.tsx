@@ -16,7 +16,6 @@ interface SystemSettingsFormProps {
 export default function SystemSettingsForm({ settings }: SystemSettingsFormProps) {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    maintenanceMode: settings.maintenanceMode,
     registrationOpen: settings.registrationOpen,
     platformFeePercent: settings.platformFeePercent,
     supportEmail: settings.supportEmail,
@@ -76,16 +75,6 @@ export default function SystemSettingsForm({ settings }: SystemSettingsFormProps
           />
         </div>
 
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <Label className="text-red-600">Maintenance Mode</Label>
-            <p className="text-xs text-muted-foreground">Put the platform in read-only mode.</p>
-          </div>
-          <Switch 
-            checked={formData.maintenanceMode}
-            onCheckedChange={(checked) => setFormData({ ...formData, maintenanceMode: checked })}
-          />
-        </div>
       </div>
 
       <div className="flex justify-end pt-4">

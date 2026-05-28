@@ -148,6 +148,16 @@ model User {
   // Support Tickets
   supportTickets SupportTicket[] @relation("UserTickets")
   ticketMessages TicketMessage[]
+  
+  // Custom Profile Architecture
+  socialLinks        Json?    @db.JsonB // { youtube: "", github: "", website: "" }
+  profileAccentColor String?
+  pinnedProblemId    String?
+  pinnedItemId       String?
+  avgResponseTime    Int?     // in minutes
+  portfolioItems     PortfolioItem[]
+  certifications     Certification[]
+  activityLogs       ActivityLog[]
 
   // AI Active Interaction Vector Cache
   searchVector     Unsupported("vector(384)")?
@@ -717,12 +727,15 @@ model BusinessProfile {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  pinnedAnnouncement String? @db.Text
 
   // Relations
-  services BusinessService[]
-  gallery  BusinessGallery[]
-  reviews  Review[]
-  bookings Booking[]
+  services    BusinessService[]
+  gallery     BusinessGallery[]
+  teamMembers BusinessTeamMember[]
+  reviews     Review[]
+  bookings    Booking[]
 
   @@index([wilayaId])
   @@index([verified])
@@ -1630,14 +1643,84 @@ enum TicketPriority {
 }
 
 // ==========================================
-// SYSTEM SETTINGS
+// SYSTEM SETTINGS & MAINTENANCE
 // ==========================================
 
 model SystemSettings {
-  id                String   @id @default("singleton")
-  maintenanceMode   Boolean  @default(false)
-  registrationOpen  Boolean  @default(true)
+  id                 String   @id @default("singleton")
+  maintenanceMode    Boolean  @default(false)
+  registrationOpen   Boolean  @default(true)
   platformFeePercent Float    @default(10) // 10%
-  supportEmail      String   @default("support@sgmha.com")
-  updatedAt         DateTime @updatedAt
+  supportEmail       String   @default("support@sgmha.com")
+  updatedAt          DateTime @updatedAt
+}
+
+// ==========================================
+// CUSTOM PROFILE ARCHITECTURE
+// ==========================================
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  imageUrl    String
+  beforeImage String?
+  projectUrl  String?
+  createdAt   DateTime @default(now())
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
+
+model Certification {
+  id          String   @id @default(cuid())
+  name        String
+  issuer      String
+  year        Int
+  imageUrl    String?
+  url         String?
+  createdAt   DateTime @default(now())
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  type        ActivityType
+  targetId    String?  // ID of problem, comment, item, etc.
+  metadata    Json?    @db.JsonB
+  createdAt   DateTime @default(now())
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+enum ActivityType {
+  POSTED_PROBLEM
+  POSTED_SOLUTION
+  EARNED_ACHIEVEMENT
+  CREATED_LISTING
+  LEFT_REVIEW
+}
+
+model BusinessTeamMember {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  imageUrl    String?
+  bio         String?  @db.Text
+  createdAt   DateTime @default(now())
+  
+  businessId  String
+  business    BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  @@index([businessId])
 }

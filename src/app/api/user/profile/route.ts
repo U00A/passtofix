@@ -10,6 +10,8 @@ const profileUpdateSchema = z.object({
   wilayaId: z.number().optional(),
   bio: z.string().optional(),
   image: z.string().url().optional(),
+  profileAccentColor: z.string().optional(),
+  socialLinks: z.any().optional(),
 });
 
 // GET user profile - supports both current user and public profile by ID
@@ -34,6 +36,28 @@ export async function GET(request: NextRequest) {
           level: true,
           role: true,
           createdAt: true,
+          // Custom Fields
+          interests: true,
+          isExpert: true,
+          expertBio: true,
+          expertYearsExp: true,
+          availabilityStatus: true,
+          consultationRate: true,
+          avgResponseTime: true,
+          socialLinks: true,
+          profileAccentColor: true,
+          pinnedProblemId: true,
+          pinnedItemId: true,
+          portfolioItems: true,
+          certifications: true,
+          achievements: { include: { achievement: true } },
+          businessProfile: { 
+            include: { 
+              services: true,
+              gallery: true,
+              teamMembers: true,
+            } 
+          },
           _count: {
             select: {
               problems: true,
@@ -41,6 +65,7 @@ export async function GET(request: NextRequest) {
               marketplaceItems: true,
               followers: true,
               following: true,
+              consultationsAsExpert: true,
             }
           }
         },
@@ -117,6 +142,27 @@ export async function GET(request: NextRequest) {
         level: true,
         role: true,
         createdAt: true,
+        interests: true,
+        isExpert: true,
+        expertBio: true,
+        expertYearsExp: true,
+        availabilityStatus: true,
+        consultationRate: true,
+        avgResponseTime: true,
+        socialLinks: true,
+        profileAccentColor: true,
+        pinnedProblemId: true,
+        pinnedItemId: true,
+        portfolioItems: true,
+        certifications: true,
+        achievements: { include: { achievement: true } },
+        businessProfile: { 
+          include: { 
+            services: true,
+            gallery: true,
+            teamMembers: true,
+          } 
+        },
         _count: {
           select: {
             problems: true,
@@ -124,6 +170,7 @@ export async function GET(request: NextRequest) {
             marketplaceItems: true,
             followers: true,
             following: true,
+            consultationsAsExpert: true,
           }
         }
       },
@@ -162,6 +209,8 @@ export async function PATCH(request: NextRequest) {
     const validation = profileUpdateSchema.safeParse(body);
     
     if (!validation.success) {
+      // Just for logging if it fails during testing
+      console.error(validation.error);
       return NextResponse.json(
         { error: validation.error.issues[0].message },
         { status: 400 }
@@ -202,6 +251,8 @@ export async function PATCH(request: NextRequest) {
         bio: true,
         image: true,
         wilayaId: true,
+        profileAccentColor: true,
+        socialLinks: true,
       },
     });
 

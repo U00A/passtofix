@@ -1,5 +1,6 @@
 import { getSystemSettings } from "@/lib/actions/admin";
 import SystemSettingsForm from "@/components/admin/SystemSettingsForm";
+import MaintenanceModeToggle from "@/components/admin/MaintenanceModeToggle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function AdminSettingsPage() {
@@ -38,6 +39,7 @@ export default async function AdminSettingsPage() {
             <p className="text-sm text-muted-foreground mb-4">
               Use maintenance mode to block user access during updates.
             </p>
+            <MaintenanceModeToggle initialState={settings.maintenanceMode} />
           </CardContent>
         </Card>
       </div>

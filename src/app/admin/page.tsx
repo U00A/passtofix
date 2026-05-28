@@ -18,32 +18,24 @@ export default async function AdminDashboardPage() {
     {
       title: "Total Users",
       value: adminStats.userCount.toLocaleString(),
-      change: "+2.1%",
-      trending: "up",
       icon: Users,
       color: "text-blue-600"
     },
     {
       title: "Active Shops",
       value: adminStats.shopCount.toLocaleString(),
-      change: "+1.2%",
-      trending: "up",
       icon: Store,
       color: "text-purple-600"
     },
     {
       title: "Active Problems",
       value: adminStats.problemCount.toLocaleString(),
-      change: "-5.4%",
-      trending: "down",
       icon: AlertTriangle,
       color: "text-amber-600"
     },
     {
       title: "Pending Reports",
       value: adminStats.reportCount.toLocaleString(),
-      change: "+2",
-      trending: "up",
       icon: Activity,
       color: "text-rose-600"
     }
@@ -69,24 +61,13 @@ export default async function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                {stat.trending === 'up' ? (
-                  <ArrowUpRight className="h-3 w-3 text-emerald-500" />
-                ) : (
-                  <ArrowDownRight className="h-3 w-3 text-rose-500" />
-                )}
-                <span className={stat.trending === 'up' ? 'text-emerald-500 font-medium' : 'text-rose-500 font-medium'}>
-                  {stat.change}
-                </span>
-                since last month
-              </p>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+      <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-1">
+        <Card>
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
           </CardHeader>
@@ -112,31 +93,6 @@ export default async function AdminDashboardPage() {
                 ))
               )}
             </div>
-          </CardContent>
-        </Card>
-        <Card className="col-span-3">
-          <CardHeader>
-            <CardTitle>System Health</CardTitle>
-          </CardHeader>
-          <CardContent>
-             <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Database</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Healthy</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Storage (Supabase)</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Healthy</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Auth Service</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Healthy</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Email Service</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Queued</span>
-                </div>
-             </div>
           </CardContent>
         </Card>
       </div>

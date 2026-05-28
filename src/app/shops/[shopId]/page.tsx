@@ -16,7 +16,11 @@ export default async function ShopPage({ params }: { params: Promise<{ shopId: s
       ]
     },
     include: {
-      businessProfile: true
+      businessProfile: true,
+      marketplaceItems: {
+        where: { status: 'ACTIVE' },
+        include: { images: true }
+      }
     }
   });
 
@@ -38,6 +42,48 @@ export default async function ShopPage({ params }: { params: Promise<{ shopId: s
       } catch (e) {
           console.error("Failed to parse themeConfig", e);
       }
+  }
+
+  // Format real items to match ProductItem
+  const realProducts = user.marketplaceItems.map(item => ({
+    id: item.id,
+    name: item.title,
+    price: new Intl.NumberFormat('fr-DZ', { style: 'currency', currency: 'DZD', maximumFractionDigits: 0 }).format(item.price),
+    image: item.images[0]?.url || '/images/placeholder.jpg',
+    link: `/marketplace/${item.id}`
+  }));
+
+  // Inject real products into any product-grid section
+  let hasProductGrid = false;
+  if (themeConfig.sections) {
+    themeConfig.sections = themeConfig.sections.map(section => {
+      if (section.type === 'product-grid') {
+        hasProductGrid = true;
+        return {
+          ...section,
+          props: {
+            ...section.props,
+            products: realProducts
+          }
+        };
+      }
+      return section;
+    });
+  }
+
+  // If no product grid exists but the user has items, we might want to append one.
+  // We'll trust the user's config for now, but if it's empty, we add it.
+  if (!hasProductGrid && realProducts.length > 0) {
+    themeConfig.sections.push({
+      id: 'auto-products',
+      type: 'product-grid',
+      props: {
+        title: 'Our Products',
+        subtitle: 'Latest items from our shop',
+        columns: 3,
+        products: realProducts
+      }
+    });
   }
 
   return <StorefrontRenderer config={themeConfig} />;

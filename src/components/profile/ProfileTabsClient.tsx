@@ -10,7 +10,7 @@ import MyListingsTab from "./MyListingsTab";
 type Tab = "activity" | "posts" | "marketplace" | "drafts" | "consultations";
 
 export default function ProfileTabsClient() {
-  const [activeTab, setActiveTab] = useState<Tab>("drafts"); // Or default to consultations if coming from payment?
+  const [activeTab, setActiveTab] = useState<Tab>("posts"); // Or default to consultations if coming from payment?
 
   return (
     <div>

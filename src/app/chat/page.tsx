@@ -1,67 +1,119 @@
-import { redirect } from 'next/navigation';
-import { auth } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import ChatList from '@/components/chat/ChatList';
-import { MessageSquare } from 'lucide-react';
+"use client";
 
-export default async function ChatPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect('/login');
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { MessageSquare, Search, Edit, Loader2 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
-  const threads = await prisma.chatThread.findMany({
-    where: {
-      participants: { some: { userId: session.user.id } }
-    },
-    include: {
-      participants: {
-        include: {
-          user: { select: { id: true, name: true, image: true, username: true } }
+export interface Thread {
+  id: string;
+  participant: { name: string; username: string; image: string };
+  lastMessage: { content: string; createdAt: string };
+  unreadCount: number;
+  updatedAt: string;
+}
+
+export default function ChatLayoutPage() {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchThreads() {
+      try {
+        const response = await fetch('/api/chat');
+        if (response.ok) {
+          const data = await response.json();
+          setThreads(data);
         }
-      },
-      messages: { orderBy: { createdAt: 'desc' }, take: 1 },
-      listing: { select: { id: true, title: true, images: true } }
-    },
-    orderBy: { lastMessageAt: 'desc' }
-  });
-
-  const userId = session.user.id;
-
-  const transformedThreads = threads.map(thread => {
-    const otherParticipant = thread.participants.find(p => p.userId !== userId);
-    const myParticipant = thread.participants.find(p => p.userId === userId);
-    return {
-      id: thread.id,
-      participant: otherParticipant?.user || { id: 'unknown', name: 'Unknown', image: null, username: 'unknown' },
-      lastMessage: thread.messages[0] ? {
-        content: thread.messages[0].content,
-        createdAt: thread.messages[0].createdAt.toISOString(),
-      } : null,
-      unreadCount: myParticipant?.unreadCount || 0,
-      listing: thread.listing ? {
-        title: thread.listing.title,
-        images: Array.isArray(thread.listing.images)
-          ? thread.listing.images.map((img: any) => typeof img === 'string' ? img : img?.url || '')
-          : [],
-      } : undefined,
-      updatedAt: thread.updatedAt.toISOString(),
-    };
-  });
+      } catch (error) {
+        console.error('Failed to fetch threads:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchThreads();
+  }, []);
 
   return (
-    <div style={{ display: 'flex', height: '100dvh', width: '100%', overflow: 'hidden' }}>
-      {/* Thread list */}
-      <div style={{ width: '100%', maxWidth: 400, flexShrink: 0, height: '100%', overflowY: 'auto' }} className="border-r border-border bg-card md:w-[360px]">
-        <ChatList threads={transformedThreads} />
+    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-background">
+      {/* Sidebar */}
+      <div className="w-full md:w-[380px] flex-shrink-0 flex flex-col border-r border-border/40 bg-card/50 backdrop-blur-xl">
+        <div className="p-4 border-b border-border/40 flex items-center justify-between">
+          <h1 className="text-xl font-bold tracking-tight">Messages</h1>
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <Edit className="w-5 h-5 text-muted-foreground" />
+          </Button>
+        </div>
+        <div className="p-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input 
+              placeholder="Search messages..." 
+              className="pl-9 bg-secondary/50 border-transparent focus-visible:ring-primary/20 rounded-full"
+            />
+          </div>
+        </div>
+        <ScrollArea className="flex-1 px-3">
+          <div className="space-y-1 py-2">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-10 text-muted-foreground">
+                <Loader2 className="w-6 h-6 animate-spin" />
+              </div>
+            ) : threads.length > 0 ? (
+              threads.map((thread) => (
+                <Link 
+                  key={thread.id} 
+                  href={`/chat/${thread.id}`}
+                  className="flex items-center gap-4 p-3 rounded-2xl hover:bg-secondary/60 transition-all duration-200"
+                >
+                  <Avatar className="w-12 h-12 border-2 border-background shadow-sm">
+                    <AvatarImage src={thread.participant.image} alt={thread.participant.name} />
+                    <AvatarFallback className="bg-primary/10 text-primary">{thread.participant.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-baseline mb-1">
+                      <h3 className="font-semibold text-sm truncate">{thread.participant.name}</h3>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">
+                        {new Date(thread.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground truncate pr-6">
+                      {thread.lastMessage.content}
+                    </p>
+                  </div>
+                  {thread.unreadCount > 0 && (
+                    <div className="absolute right-6 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-md shadow-blue-500/20">
+                      {thread.unreadCount}
+                    </div>
+                  )}
+                </Link>
+              ))
+            ) : (
+              <div className="text-center py-10 text-muted-foreground text-sm">
+                No conversations yet.
+              </div>
+            )}
+          </div>
+        </ScrollArea>
       </div>
       
-      {/* Desktop placeholder */}
-      <div className="hidden md:flex flex-1 flex-col items-center justify-center p-8 text-center text-muted-foreground bg-secondary/5">
-        <div className="bg-background/50 backdrop-blur-md p-8 rounded-3xl shadow-xl shadow-zinc-500/5 mb-6 border border-border/40">
-          <MessageSquare className="w-16 h-16 text-primary/30" />
+      {/* Empty State */}
+      <div className="hidden md:flex flex-1 flex-col items-center justify-center bg-gradient-to-br from-secondary/10 via-background to-secondary/5 relative overflow-hidden">
+        {/* Decorative background elements */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10 animate-pulse duration-10000" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-3xl -z-10" />
+        
+        <div className="bg-background/40 backdrop-blur-xl p-8 rounded-full shadow-2xl shadow-primary/5 mb-8 border border-border/50 ring-1 ring-white/10">
+          <MessageSquare className="w-16 h-16 text-primary/40" strokeWidth={1.5} />
         </div>
-        <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight">Your Messages</h2>
-        <p className="max-w-md text-muted-foreground/80 leading-relaxed text-sm">
-          Select a conversation to start chatting.
+        <h2 className="text-3xl font-bold text-foreground mb-3 tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/70">
+          Your Conversations
+        </h2>
+        <p className="text-muted-foreground/80 text-center max-w-sm text-base leading-relaxed">
+          Select a chat from the sidebar or start a new conversation to begin messaging.
         </p>
       </div>
     </div>

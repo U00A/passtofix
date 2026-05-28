@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const paymentId = searchParams.get('id');
+  const type = searchParams.get('type');
   const [status, setStatus] = useState('verifying');
 
   useEffect(() => {
@@ -17,12 +18,18 @@ function PaymentSuccessContent() {
       fetch(`/api/payments/${paymentId}/verify`)
         .then(res => res.json())
         .then(data => {
-            console.log('Verification result:', data);
             if (data.status === 'PAID') {
                 setStatus('confirmed');
+            } else {
+                setStatus('error');
             }
         })
-        .catch(err => console.error('Verification failed', err));
+        .catch(err => {
+            console.error('Verification failed', err);
+            setStatus('error');
+        });
+    } else {
+      setStatus('error');
     }
   }, [paymentId]);
 
@@ -37,7 +44,10 @@ function PaymentSuccessContent() {
 
         <h1 className="text-3xl font-bold text-white">Payment Successful!</h1>
         <p className="text-neutral-400">
-          {status === 'verifying' ? 'Confirming transaction details...' : 'Your payment has been processed and your consultation chat is ready!'}
+          {status === 'verifying' ? 'Confirming transaction details...' : 
+           status === 'error' ? 'There was an issue verifying your payment.' :
+           type === 'expert' ? 'Your payment has been processed and your consultation chat is ready!' :
+           'Your payment has been processed successfully!'}
         </p>
 
         {paymentId && (
@@ -48,16 +58,16 @@ function PaymentSuccessContent() {
 
         <div className="pt-4 space-y-3">
           <Link 
-            href="/expert/dashboard" 
+            href={type === 'expert' ? "/expert/dashboard" : "/dashboard/purchases"}
             className="block w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-colors"
           >
             Go to Dashboard
           </Link>
           <Link 
-            href="/experts" 
+            href={type === 'expert' ? "/experts" : "/marketplace"}
             className="block w-full py-3 px-4 bg-neutral-800 hover:bg-neutral-700 text-white font-medium rounded-xl transition-colors"
           >
-            Browse More Experts
+            {type === 'expert' ? 'Browse More Experts' : 'Continue Shopping'}
           </Link>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
+import { logActivity } from "@/lib/activity-logger";
 
 // POST /api/problems/[id]/solutions - Add a solution/answer
 const solutionSchema = z.object({
@@ -71,6 +72,17 @@ export async function POST(
         data: { status: "ANSWERED" },
       });
     }
+
+    // Log the activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'POSTED_SOLUTION',
+      targetId: solution.id,
+      metadata: {
+        problemId: problem.id,
+        problemTitle: problem.title,
+      },
+    });
 
     return NextResponse.json(solution, { status: 201 });
   } catch (error) {

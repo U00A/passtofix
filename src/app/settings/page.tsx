@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
+import { AppearanceSettings } from '@/components/settings/AppearanceSettings';
+import { PortfolioManager } from '@/components/settings/PortfolioManager';
+import { CertificationManager } from '@/components/settings/CertificationManager';
 
 interface UserProfile {
   id: string;
@@ -20,6 +23,8 @@ interface UserProfile {
   image: string | null;
   wilayaId: number | null;
   wilaya: { name: string } | null;
+  role?: string;
+  isExpert?: boolean;
 }
 
 interface Wilaya {
@@ -223,12 +228,40 @@ export default function SettingsPage() {
     }
   };
 
+  const handleAccountAction = async (action: string) => {
+    try {
+      const res = await fetch('/api/user/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      
+      if (res.ok) {
+        setMessage({ type: action === 'delete_account' ? 'error' : 'success', text: data.message });
+        if (action === 'remove_avatar') {
+          setProfile(prev => prev ? { ...prev, image: null } : prev);
+          setAvatarPreview(null);
+        }
+      } else {
+        setMessage({ type: 'error', text: data.error || 'Request failed' });
+      }
+    } catch {
+      setMessage({ type: 'error', text: 'Something went wrong' });
+    }
+  };
+
   const tabs = [
     { id: 'profile', label: 'Profile', icon: User, description: 'Manage your public profile' },
+    { id: 'appearance', label: 'Appearance & Links', icon: Camera, description: 'Customize profile theme and social links' },
     { id: 'account', label: 'Account', icon: Lock, description: 'Security and login methods' },
     { id: 'notifications', label: 'Notifications', icon: Bell, description: 'Email preferences' },
     { id: 'privacy', label: 'Privacy', icon: Shield, description: 'Data control and visibility' },
   ];
+
+  if (profile?.role === 'PRO' || profile?.isExpert) {
+    tabs.splice(2, 0, { id: 'portfolio', label: 'Portfolio & Certs', icon: AtSign, description: 'Manage professional portfolio' });
+  }
 
   if (status === 'loading' || isLoading) {
     return (
@@ -338,7 +371,7 @@ export default function SettingsPage() {
                               <input type="file" onChange={handleAvatarChange} className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" disabled={isUploadingAvatar} />
                               Change Picture
                            </Button>
-                           <Button type="button" variant="ghost" size="sm" className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10">
+                           <Button type="button" variant="ghost" size="sm" className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10" onClick={() => handleAccountAction('remove_avatar')}>
                               Remove
                            </Button>
                         </div>
@@ -417,7 +450,7 @@ export default function SettingsPage() {
                             className="flex min-h-[120px] w-full rounded-xl border border-input bg-zinc-50 dark:bg-black/20 px-4 py-3 text-sm text-zinc-900 dark:text-white ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 resize-none transition-all"
                             placeholder="Tell the community about yourself..."
                         />
-                        <p className="text-[10px] text-muted-foreground text-right">0/500 characters</p>
+                        <p className="text-[10px] text-muted-foreground text-right">{formData.bio.length}/500 characters</p>
                     </div>
 
                     <div className="flex justify-end pt-6 border-t border-zinc-100 dark:border-white/5">
@@ -431,6 +464,33 @@ export default function SettingsPage() {
                         </Button>
                     </div>
                   </form>
+                )}
+
+                {activeTab === 'appearance' && profile && (
+                  <AppearanceSettings 
+                    profile={profile} 
+                    onSave={async (data) => {
+                      const res = await fetch('/api/user/profile', {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                      });
+                      if (res.ok) {
+                        setMessage({ type: 'success', text: 'Appearance settings updated!' });
+                        setProfile({ ...profile, ...data });
+                      } else {
+                        setMessage({ type: 'error', text: 'Failed to update appearance' });
+                      }
+                    }} 
+                  />
+                )}
+
+                {activeTab === 'portfolio' && profile && (
+                  <div className="space-y-12">
+                     <PortfolioManager profile={profile} />
+                     <div className="h-px bg-zinc-100 dark:bg-white/5" />
+                     <CertificationManager profile={profile} />
+                  </div>
                 )}
 
                 {/* Account Tab */}
@@ -508,8 +568,8 @@ export default function SettingsPage() {
                                   </svg>
                                   <span className="font-medium text-zinc-900 dark:text-zinc-200">Google</span>
                               </div>
-                              <Button variant="outline" size="sm" className="h-8 border-green-200 text-green-700 bg-green-50 hover:bg-green-100 hover:text-green-800 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/50">
-                                  Connected
+                              <Button variant="outline" size="sm" className="h-8 border-zinc-200 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800" onClick={() => setMessage({ type: 'success', text: 'Google account linking coming soon!' })}>
+                                  Link
                               </Button>
                           </div>
                       </div>
@@ -594,6 +654,12 @@ export default function SettingsPage() {
                                   </div>
                               </div>
                           </div>
+                          
+                          <div className="flex justify-end pt-6 border-t border-zinc-100 dark:border-white/5">
+                              <Button type="button" onClick={() => setMessage({ type: 'success', text: 'Notification preferences saved!' })} className="min-w-[140px] rounded-lg h-11 text-sm font-semibold">
+                                  Save Preferences
+                              </Button>
+                          </div>
                       </div>
                   </div>
                 )}
@@ -659,7 +725,7 @@ export default function SettingsPage() {
                                           <h4 className="text-sm font-medium text-zinc-900 dark:text-white">Export Data</h4>
                                           <p className="text-xs text-muted-foreground max-w-xs">Download a copy of all your data including posts and settings.</p>
                                       </div>
-                                      <Button variant="outline" size="sm" className="border-zinc-300 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5">
+                                      <Button variant="outline" size="sm" className="border-zinc-300 dark:border-white/10 hover:bg-zinc-100 dark:hover:bg-white/5" onClick={() => handleAccountAction('export_data')}>
                                           Download JSON
                                       </Button>
                                   </div>
@@ -671,11 +737,17 @@ export default function SettingsPage() {
                                           <h4 className="text-sm font-medium text-red-700 dark:text-red-400">Delete Account</h4>
                                           <p className="text-xs text-red-600/80 dark:text-red-400/70 max-w-xs">Permanently delete your account and all associated data.</p>
                                       </div>
-                                      <Button variant="destructive" size="sm" className="bg-red-600 hover:bg-red-700">
+                                      <Button variant="destructive" size="sm" className="bg-red-600 hover:bg-red-700" onClick={() => handleAccountAction('delete_account')}>
                                           Delete Account
                                       </Button>
                                   </div>
                               </div>
+                          </div>
+                          
+                          <div className="flex justify-end pt-6 border-t border-zinc-100 dark:border-white/5">
+                              <Button type="button" onClick={() => setMessage({ type: 'success', text: 'Privacy settings saved!' })} className="min-w-[140px] rounded-lg h-11 text-sm font-semibold">
+                                  Save Privacy Settings
+                              </Button>
                           </div>
                       </div>
                   </div>

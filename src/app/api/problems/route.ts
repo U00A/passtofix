@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
+import { logActivity } from "@/lib/activity-logger";
 
 // GET /api/problems - List problems with filtering and pagination
 export async function GET(request: NextRequest) {
@@ -193,6 +194,17 @@ export async function POST(request: NextRequest) {
     } catch (aiError) {
       console.error("[AI Engine] Failed to generate semantic vector:", aiError);
     }
+
+    // Log the activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'POSTED_PROBLEM',
+      targetId: problem.id,
+      metadata: {
+        title: problem.title,
+        slug: problem.slug,
+      },
+    });
 
     return NextResponse.json(problem, { status: 201 });
   } catch (error) {

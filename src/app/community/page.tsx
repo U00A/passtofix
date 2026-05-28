@@ -55,7 +55,8 @@ function FeedSkeleton() {
 }
 
 // --- Community Feed Component ---
-async function CommunityFeed({ sort }: { sort?: string }) {
+async function CommunityFeed({ sort, searchParams }: { sort?: string; searchParams: { sort?: string; limit?: string } }) {
+  const take = parseInt(searchParams.limit || '15', 10);
   let orderBy: Prisma.ProblemOrderByWithRelationInput = { createdAt: 'desc' };
   const where: Prisma.ProblemWhereInput = {};
 
@@ -77,7 +78,7 @@ async function CommunityFeed({ sort }: { sort?: string }) {
 
   const problems = await prisma.problem.findMany({
     where,
-    take: 15,
+    take,
     orderBy,
     include: {
       author: { select: { id: true, name: true, image: true } },
@@ -128,13 +129,24 @@ async function CommunityFeed({ sort }: { sort?: string }) {
       {transformedProblems.map((problem) => (
         <ProblemCard key={problem.id} problem={problem} />
       ))}
+      {transformedProblems.length === take && (
+        <div className="flex justify-center mt-6">
+          <Link 
+            href={`?${new URLSearchParams({ ...searchParams, limit: (take + 15).toString() } as Record<string, string>).toString()}`}
+            className="px-6 py-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl font-bold transition-all"
+            scroll={false}
+          >
+            Load More
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
 
 // --- Main Page Component ---
 interface CommunityPageProps {
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ sort?: string; limit?: string }>;
 }
 
 export default async function CommunityPage({ searchParams }: CommunityPageProps) {
@@ -210,7 +222,7 @@ export default async function CommunityPage({ searchParams }: CommunityPageProps
           {/* Main Feed */}
           <div>
             <Suspense fallback={<FeedSkeleton />}>
-              <CommunityFeed sort={currentSort} />
+              <CommunityFeed sort={currentSort} searchParams={params} />
             </Suspense>
           </div>
 

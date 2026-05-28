@@ -19,8 +19,8 @@ export default async function SubscriptionSuccessPage({ searchParams }: Props) {
     redirect('/');
   }
 
-  // If this is a fake flow (no API key configured), activate it instantly so the UI updates
-  if (fake === 'true') {
+  // If this is a fake flow, only allow it in development mode to prevent production bypass
+  if (fake === 'true' && process.env.NODE_ENV === 'development') {
     const subscription = await prisma.subscription.findUnique({ where: { id } });
     if (subscription && subscription.status === 'PENDING') {
       await prisma.$transaction([

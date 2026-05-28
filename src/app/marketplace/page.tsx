@@ -19,7 +19,9 @@ async function MarketplaceFeed({ searchParams }: { searchParams: {
   maxPrice?: string;
   condition?: string | string[];
   wilaya?: string;
+  limit?: string;
 }}) {
+  const take = parseInt(searchParams.limit || '12', 10);
   const where: Prisma.MarketplaceItemWhereInput = { status: 'ACTIVE' };
   
   if (searchParams.category) where.categoryId = searchParams.category;
@@ -50,7 +52,7 @@ async function MarketplaceFeed({ searchParams }: { searchParams: {
 
   const items = await prisma.marketplaceItem.findMany({
     where,
-    take: 12,
+    take,
     orderBy,
     include: {
       seller: { select: { id: true, name: true } },
@@ -90,11 +92,29 @@ async function MarketplaceFeed({ searchParams }: { searchParams: {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {transformedItems.map((item) => (
-         <MarketplaceCard key={item.id} item={item} />
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        {transformedItems.map((item) => (
+           <MarketplaceCard key={item.id} item={item} />
+        ))}
+      </div>
+      {transformedItems.length === take && (
+        <div className="flex justify-center mt-8">
+          <Link 
+            href={`?${new URLSearchParams({ 
+              ...searchParams, 
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              condition: searchParams.condition as any,
+              limit: (take + 12).toString() 
+            } as Record<string, string>).toString()}`}
+            className="px-8 py-3 bg-card border border-border text-foreground hover:bg-muted rounded-xl font-bold transition-all shadow-sm"
+            scroll={false}
+          >
+            Load More
+          </Link>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -108,6 +128,7 @@ interface MarketplacePageProps {
     maxPrice?: string;
     condition?: string | string[];
     wilaya?: string;
+    limit?: string;
   }>;
 }
 

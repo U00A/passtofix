@@ -11,9 +11,24 @@ export default async function ExpertSetupPage() {
     redirect('/login?callbackUrl=/expert/setup');
   }
   
-  // Check if user is PRO, BUSINESS, or ADMIN
-  const userRole = session.user.role;
-  if (userRole !== 'PRO' && userRole !== 'BUSINESS' && userRole !== 'ADMIN') {
+  // Fetch the latest user data from DB to check current subscription tier
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, subscriptionTier: true }
+  });
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  // Allow if user has a PRO/EXPERT subscription, or is a BUSINESS/ADMIN role
+  const hasAccess = 
+    user.subscriptionTier === 'PRO' || 
+    user.subscriptionTier === 'EXPERT' || 
+    user.role === 'BUSINESS' || 
+    user.role === 'ADMIN';
+
+  if (!hasAccess) {
     redirect('/pricing?upgrade=true&feature=expert');
   }
   

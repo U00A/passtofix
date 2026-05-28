@@ -1,6 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { z } from "zod";
+
+const updateListingSchema = z.object({
+  title: z.string().min(1, "Title is required").optional(),
+  description: z.string().min(1, "Description is required").optional(),
+  price: z.number().positive("Price must be positive").optional(),
+  negotiable: z.boolean().optional(),
+  condition: z.enum(["NEW", "LIKE_NEW", "GOOD", "FAIR", "FOR_PARTS"]).optional(),
+  categoryId: z.string().min(1, "Category is required").optional(),
+  brand: z.string().optional(),
+  modelNumber: z.string().optional(),
+  wilayaId: z.number().min(1, "Wilaya is required").optional(),
+  localPickup: z.boolean().optional(),
+  shippingAvailable: z.boolean().optional(),
+  shippingCost: z.number().optional(),
+  images: z.array(z.string()).optional(),
+  // Inventory
+  sku: z.string().nullable().optional(),
+  barcode: z.string().nullable().optional(),
+  stockQuantity: z.number().optional(),
+  lowStockThreshold: z.number().optional(),
+  trackInventory: z.boolean().optional(),
+  stockStatus: z.string().optional(),
+});
 
 // GET /api/marketplace/[id] - Get a single item
 export async function GET(
@@ -77,6 +101,15 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
+    const validation = updateListingSchema.safeParse(body);
+    if (!validation.success) {
+      return NextResponse.json(
+        { error: validation.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+    const data = validation.data;
+
     // Check ownership
     const item = await prisma.marketplaceItem.findUnique({
       where: { id },
@@ -97,16 +130,46 @@ export async function PATCH(
       );
     }
 
+    // Prepare update data
+    const updateData: any = {
+      updatedAt: new Date(),
+    };
+    if (data.title !== undefined) updateData.title = data.title;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.price !== undefined) updateData.price = data.price;
+    if (data.negotiable !== undefined) updateData.negotiable = data.negotiable;
+    if (data.condition !== undefined) updateData.condition = data.condition;
+    if (data.categoryId !== undefined) updateData.categoryId = data.categoryId;
+    if (data.brand !== undefined) updateData.brand = data.brand;
+    if (data.modelNumber !== undefined) updateData.modelNumber = data.modelNumber;
+    if (data.wilayaId !== undefined) updateData.wilayaId = data.wilayaId;
+    if (data.localPickup !== undefined) updateData.localPickup = data.localPickup;
+    if (data.shippingAvailable !== undefined) updateData.shippingAvailable = data.shippingAvailable;
+    if (data.shippingCost !== undefined) updateData.shippingCost = data.shippingCost;
+    if (data.sku !== undefined) updateData.sku = data.sku;
+    if (data.barcode !== undefined) updateData.barcode = data.barcode;
+    if (data.stockQuantity !== undefined) updateData.stockQuantity = data.stockQuantity;
+    if (data.lowStockThreshold !== undefined) updateData.lowStockThreshold = data.lowStockThreshold;
+    if (data.trackInventory !== undefined) updateData.trackInventory = data.trackInventory;
+    if (data.stockStatus !== undefined) updateData.stockStatus = data.stockStatus;
+
+    if (data.images !== undefined) {
+      // First delete old images
+      await prisma.marketplaceImage.deleteMany({
+        where: { itemId: id }
+      });
+      // Then set up creation of new ones
+      updateData.images = {
+        create: data.images.map((url: string, index: number) => ({
+          url,
+          order: index,
+        })),
+      };
+    }
+
     const updated = await prisma.marketplaceItem.update({
       where: { id },
-      data: {
-        title: body.title,
-        description: body.description,
-        price: body.price,
-        negotiable: body.negotiable,
-        condition: body.condition,
-        updatedAt: new Date(),
-      },
+      data: updateData,
     });
 
     return NextResponse.json(updated);

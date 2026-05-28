@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Briefcase,
@@ -64,12 +65,14 @@ export default function ExpertDashboard() {
         method: 'PATCH',
       });
       if (res.ok) {
+        toast.success('Consultation accepted');
         fetchConsultations();
       } else {
-        alert('Failed to accept');
+        toast.error('Failed to accept');
       }
     } catch (error) {
       console.error(error);
+      toast.error('An error occurred');
     }
   };
 
@@ -79,12 +82,14 @@ export default function ExpertDashboard() {
         method: 'PATCH',
       });
       if (res.ok) {
+        toast.success('Consultation completed');
         fetchConsultations();
       } else {
-        alert('Failed to complete');
+        toast.error('Failed to complete');
       }
     } catch (error) {
       console.error(error);
+      toast.error('An error occurred');
     }
   };
 
@@ -135,7 +140,7 @@ export default function ExpertDashboard() {
       icon: Wallet,
       color: 'text-violet-500',
       bgColor: 'bg-violet-100 dark:bg-violet-900/30',
-      change: '+12.5%',
+      change: null,
     },
   ];
 
@@ -186,7 +191,7 @@ export default function ExpertDashboard() {
               </p>
             </div>
             <Button asChild className="gap-2 rounded-xl h-10 sm:h-11 px-5 sm:px-6">
-              <Link href="/expert/apply">
+              <Link href="/profile">
                 <Star className="w-4 h-4" /> Edit Profile <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

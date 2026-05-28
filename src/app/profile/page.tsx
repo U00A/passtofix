@@ -31,7 +31,7 @@ export default async function ProfilePage() {
     }
   });
 
-  const mockStats = {
+  const stats = {
     reputation: userStats?.reputationPoints || 0,
     posts: userStats?._count.problems || 0,
     solutions: userStats?._count.comments || 0,
@@ -46,7 +46,7 @@ export default async function ProfilePage() {
       <main className="pb-12">
         <ProfileHeader 
           user={session.user} 
-          stats={mockStats} 
+          stats={stats} 
           isOwnProfile={true} 
         />
 

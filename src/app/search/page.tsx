@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Package, MessageCircle, User, ArrowRight, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getInitials } from '@/lib/utils';
+import { getInitials, formatPrice } from '@/lib/utils';
 import MobilePageHeader from '@/components/layout/MobilePageHeader';
 
 interface SearchResults {
@@ -104,14 +104,44 @@ export default function SearchPage() {
       <div className="container mx-auto px-4 py-8 max-w-4xl min-h-screen">
         <div className="mb-6">
           <h1 className="text-3xl font-bold font-mono tracking-tighter">
-            <span className="text-muted-foreground mr-2">Search results for:</span>
-            {query ? `"${query}"` : 'Nothing'}
+            {query ? (
+              <>
+                <span className="text-muted-foreground mr-2">Search results for:</span>
+                "{query}"
+              </>
+            ) : null}
           </h1>
         </div>
 
-        {renderTabs()}
+        {query && renderTabs()}
 
-        {isLoading ? (
+        {!query ? (
+          <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
+            <div className="bg-primary/10 w-24 h-24 rounded-full flex items-center justify-center mb-6">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary opacity-80">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold mb-3">What are you looking for?</h2>
+            <p className="text-muted-foreground max-w-[500px] mb-8">
+              Search the SGMHA platform for electronics parts, community problems, expert solutions, or specific users.
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-2xl">
+              {[
+                { label: 'Components', icon: <Package className="w-5 h-5 mb-2" /> },
+                { label: 'Problems', icon: <MessageCircle className="w-5 h-5 mb-2" /> },
+                { label: 'Experts', icon: <User className="w-5 h-5 mb-2" /> },
+                { label: 'Solutions', icon: <ArrowRight className="w-5 h-5 mb-2" /> },
+              ].map((suggestion) => (
+                <div key={suggestion.label} className="bg-card border border-border rounded-xl p-4 flex flex-col items-center justify-center text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-default">
+                  {suggestion.icon}
+                  <span className="text-sm font-medium">{suggestion.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : isLoading ? (
           <div className="flex items-center justify-center h-48">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
@@ -173,7 +203,7 @@ export default function SearchPage() {
                           <div className="flex justify-between items-start mb-2 gap-4">
                             <h3 className="font-semibold text-lg group-hover:text-green-500 transition-colors line-clamp-2">{item.title}</h3>
                             <span className="font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 px-2.5 py-1 rounded-lg shrink-0">
-                              {(item.price / 100).toLocaleString('fr-DZ')} DA
+                              {formatPrice(item.price)}
                             </span>
                           </div>
                         </div>

@@ -7,6 +7,7 @@ import { Suspense } from 'react';
 function PaymentFailedContent() {
   const searchParams = useSearchParams();
   const paymentId = searchParams.get('id');
+  const type = searchParams.get('type');
 
   return (
     <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4">
@@ -30,7 +31,7 @@ function PaymentFailedContent() {
 
         <div className="pt-4 space-y-3">
           <Link 
-            href="/experts" 
+            href={type === 'expert' ? "/experts" : "/marketplace"} 
             className="block w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-colors"
           >
             Try Again

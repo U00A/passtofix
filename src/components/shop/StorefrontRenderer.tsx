@@ -197,12 +197,12 @@ const StorefrontRenderer = ({ config }: StorefrontRendererProps) => {
               </p>
             </div>
             <div className={cn('grid', gridCols[props.columns], gapClasses[props.gap || 'normal'])}>
-              {props.products?.map((product) => (
-                <div
-                  key={product.id}
-                  className={cn('group overflow-hidden', getCardStyleClasses(props.cardStyle))}
-                  style={{ borderRadius: theme.radius, backgroundColor: `hsl(${cardBackgroundColor})` }}
-                >
+              {props.products?.map((product) => {
+                const CardContent = (
+                  <div
+                    className={cn('group overflow-hidden h-full flex flex-col', getCardStyleClasses(props.cardStyle))}
+                    style={{ borderRadius: theme.radius, backgroundColor: `hsl(${cardBackgroundColor})` }}
+                  >
                   <div className={cn('bg-muted overflow-hidden', aspectRatioClasses[props.imageRatio || 'square'])}>
                     {product.image ? (
                       <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -218,8 +218,18 @@ const StorefrontRenderer = ({ config }: StorefrontRendererProps) => {
                       <p className="font-bold mt-1" style={{ color: `hsl(${priceColor})` }}>{product.price}</p>
                     )}
                   </div>
-                </div>
-              ))}
+                  </div>
+                );
+                return product.link ? (
+                  <a key={product.id} href={product.link} className="block h-full transition-transform hover:-translate-y-1">
+                    {CardContent}
+                  </a>
+                ) : (
+                  <div key={product.id} className="h-full">
+                    {CardContent}
+                  </div>
+                );
+              })}
             </div>
           </section>
         );

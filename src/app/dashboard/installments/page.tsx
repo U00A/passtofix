@@ -10,8 +10,14 @@ import Image from 'next/image';
 import { formatPrice } from '@/lib/utils';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { useSession } from 'next-auth/react';
+import { useState } from 'react';
 
 export default function InstallmentsPage() {
+  const { data: session } = useSession();
+  const currentUserId = session?.user?.id;
+  const [activeTab, setActiveTab] = useState('purchases');
+
   const { data: plans, isLoading, refetch } = useQuery({
     queryKey: ['installments'],
     queryFn: async () => {
@@ -43,60 +49,59 @@ export default function InstallmentsPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || !currentUserId) {
     return <div className="flex justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
 
-  const purchases = plans?.filter((p: any) => p.buyerId === p.sellerId ? false : true); // Logic note: fetching API returns items where user is buyer OR seller. Need specific logic. 
-  // Actually the API doesn't tell us who WE are unless we check session. 
-  // But for simple "My Purchases" vs "My Sales", we'd need the current user ID.
-  // Since we don't have it easily in client without session provider, likely the API response should flag it? 
-  // Or we assume the API returns objects populated.
-  
-  // Let's rely on checking if "I am the seller". 
-  // Wait, `plans` contains `buyerId` and `sellerId`. but I don't know my ID.
-  // I will just list ALL for now, or split by type if I could.
-  // A better way: The Dashboard usually separates these.
-  // For now, let's render a single list until I have user ID.
-  
+  const purchases = plans?.filter((p: any) => p.buyerId === currentUserId) || [];
+  const sales = plans?.filter((p: any) => p.sellerId === currentUserId) || [];
+
+  const renderPlansList = (planList: any[], emptyMessage: string) => {
+    if (planList.length === 0) {
+      return (
+        <div className="text-center py-12 text-muted-foreground border border-dashed rounded-lg">
+          {emptyMessage}
+        </div>
+      );
+    }
+    return planList.map((plan: any) => (
+      <InstallmentCard 
+        key={plan.id} 
+        plan={plan} 
+        isSeller={plan.sellerId === currentUserId}
+        onApprove={() => handleApprove(plan.id)}
+        onPay={() => handlePay(plan.id)}
+      />
+    ));
+  };
+
   return (
     <div className="container mx-auto p-6 space-y-8">
       <div>
         <h1 className="text-3xl font-bold mb-2">Payment Facilities</h1>
-        <p className="text-muted-foreground">Manage your installment plans and payments.</p>
+        <p className="text-muted-foreground">Manage your installment plans as a buyer and seller.</p>
       </div>
 
-      <Tabs defaultValue="all" className="w-full">
+      <Tabs defaultValue="purchases" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList>
-          <TabsTrigger value="all">All Plans</TabsTrigger>
-          <TabsTrigger value="active">Active</TabsTrigger>
-          <TabsTrigger value="pending">Pending Approval</TabsTrigger>
+          <TabsTrigger value="purchases">My Purchases ({purchases.length})</TabsTrigger>
+          <TabsTrigger value="sales">My Sales ({sales.length})</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="all" className="space-y-4 mt-6">
-          {plans?.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              No installment plans found.
-            </div>
-          )}
-          
-          {plans?.map((plan: any) => (
-            <InstallmentCard 
-              key={plan.id} 
-              plan={plan} 
-              onApprove={() => handleApprove(plan.id)}
-              onPay={() => handlePay(plan.id)}
-            />
-          ))}
+        <TabsContent value="purchases" className="space-y-4 mt-6">
+          {renderPlansList(purchases, "You haven't bought any items on installments.")}
         </TabsContent>
-        {/* Other tabs can filter client-side */}
+        
+        <TabsContent value="sales" className="space-y-4 mt-6">
+           {renderPlansList(sales, "You haven't sold any items on installments.")}
+        </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-function InstallmentCard({ plan, onApprove, onPay }: any) {
-  const nextPayment = plan.payments.find((p: any) => p.status === 'PENDING');
+function InstallmentCard({ plan, isSeller, onApprove, onPay }: any) {
+  const nextPayment = plan.payments?.find((p: any) => p.status === 'PENDING');
   const progress = (plan.currentMonth / plan.numberOfMonths) * 100;
 
   return (
@@ -104,7 +109,7 @@ function InstallmentCard({ plan, onApprove, onPay }: any) {
       <div className="flex flex-col md:flex-row">
         {/* Item Image */}
         <div className="w-full md:w-48 h-32 md:h-auto relative bg-muted">
-          {plan.marketplaceItem.images[0] ? (
+          {plan.marketplaceItem?.images?.[0] ? (
             <Image 
               src={plan.marketplaceItem.images[0].url} 
               alt={plan.marketplaceItem.title}
@@ -120,7 +125,7 @@ function InstallmentCard({ plan, onApprove, onPay }: any) {
         <div className="flex-1 p-6">
           <div className="flex justify-between items-start mb-4">
             <div>
-              <h3 className="text-xl font-bold mb-1">{plan.marketplaceItem.title}</h3>
+              <h3 className="text-xl font-bold mb-1">{plan.marketplaceItem?.title || 'Unknown Item'}</h3>
               <p className="text-sm text-muted-foreground">
                 Total: {formatPrice(plan.totalAmount)} • {plan.numberOfMonths} Months
               </p>
@@ -158,17 +163,27 @@ function InstallmentCard({ plan, onApprove, onPay }: any) {
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
-             {plan.status === 'PENDING' && (
+             {plan.status === 'PENDING' && isSeller && (
                  <Button onClick={onApprove} variant="outline" className="border-green-500/50 hover:bg-green-500/10 text-green-500">
                     <CheckCircle className="mr-2 h-4 w-4" />
-                    Approve Request (Seller)
+                    Approve Request
                  </Button>
              )}
+             {plan.status === 'PENDING' && !isSeller && (
+                 <div className="text-sm text-muted-foreground italic px-2 py-2">
+                   Waiting for seller approval...
+                 </div>
+             )}
              
-             {plan.status === 'ACTIVE' && nextPayment && (
+             {plan.status === 'ACTIVE' && nextPayment && !isSeller && (
                  <Button onClick={onPay}>
                     Pay Monthly Installment
                  </Button>
+             )}
+             {plan.status === 'ACTIVE' && nextPayment && isSeller && (
+                 <div className="text-sm text-muted-foreground italic px-2 py-2">
+                   Waiting for buyer payment...
+                 </div>
              )}
           </div>
         </div>

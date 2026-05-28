@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 interface SubscriptionStatus {
   tier: string;
@@ -22,6 +23,7 @@ export default function SubscriptionManagementPage() {
   const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCanceling, setIsCanceling] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   useEffect(() => {
     fetchSubscriptionStatus();
@@ -41,10 +43,6 @@ export default function SubscriptionManagementPage() {
   };
 
   const handleCancel = async () => {
-    if (!confirm('Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.')) {
-      return;
-    }
-
     setIsCanceling(true);
     try {
       const res = await fetch('/api/subscriptions/cancel', {
@@ -54,13 +52,14 @@ export default function SubscriptionManagementPage() {
       const data = await res.json();
 
       if (res.ok) {
-        alert(data.message);
+        toast.success(data.message || 'Subscription canceled successfully');
+        setShowCancelConfirm(false);
         fetchSubscriptionStatus();
       } else {
-        alert(data.error || 'Failed to cancel subscription');
+        toast.error(data.error || 'Failed to cancel subscription');
       }
     } catch (error) {
-      alert('Failed to cancel subscription');
+      toast.error('Failed to cancel subscription');
     } finally {
       setIsCanceling(false);
     }
@@ -93,7 +92,14 @@ export default function SubscriptionManagementPage() {
   }
 
   const sub = subscriptionStatus.subscription!;
-  const percentageRemaining = (sub.daysRemaining / 30) * 100;
+  
+  const startTimestamp = new Date(sub.currentPeriodStart).getTime();
+  const endTimestamp = new Date(sub.currentPeriodEnd).getTime();
+  const nowTimestamp = Date.now();
+  
+  const totalDays = Math.max(1, (endTimestamp - startTimestamp) / (1000 * 60 * 60 * 24));
+  const daysPassed = Math.max(0, (nowTimestamp - startTimestamp) / (1000 * 60 * 60 * 24));
+  const percentageRemaining = Math.max(0, Math.min(100, 100 - (daysPassed / totalDays) * 100));
 
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl">
@@ -213,21 +219,69 @@ export default function SubscriptionManagementPage() {
                 </li>
               </>
             )}
+            {subscriptionStatus.tier === 'BUSINESS' && (
+              <>
+                <li className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Everything in PRO & EXPERT
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Team management capabilities
+                </li>
+                <li className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  Priority customer support
+                </li>
+              </>
+            )}
           </ul>
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/pricing" className="btn btn-secondary flex-1">
-            View Other Plans
-          </Link>
-          <button
-            onClick={handleCancel}
-            disabled={isCanceling || !sub.autoRenew}
-            className="btn btn-destructive flex-1"
-          >
-            {isCanceling ? 'Canceling...' : sub.autoRenew ? 'Cancel Subscription' : 'Already Canceled'}
-          </button>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/pricing" className="btn btn-secondary flex-1">
+              View Other Plans
+            </Link>
+            <button
+              onClick={() => setShowCancelConfirm(true)}
+              disabled={isCanceling || !sub.autoRenew}
+              className="btn btn-destructive flex-1"
+            >
+              {sub.autoRenew ? 'Cancel Subscription' : 'Already Canceled'}
+            </button>
+          </div>
+          
+          {showCancelConfirm && sub.autoRenew && (
+            <div className="p-4 border border-destructive/30 bg-destructive/10 rounded-lg mt-2">
+              <p className="text-sm font-medium text-destructive mb-3">
+                Are you sure you want to cancel your subscription? You will retain access until the end of your billing period.
+              </p>
+              <div className="flex gap-2">
+                <button 
+                  onClick={handleCancel} 
+                  disabled={isCanceling}
+                  className="px-4 py-2 bg-destructive text-destructive-foreground text-sm font-semibold rounded-md"
+                >
+                  {isCanceling ? 'Canceling...' : 'Yes, Cancel'}
+                </button>
+                <button 
+                  onClick={() => setShowCancelConfirm(false)}
+                  disabled={isCanceling}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground text-sm font-semibold rounded-md"
+                >
+                  Keep Subscription
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {!sub.autoRenew && (

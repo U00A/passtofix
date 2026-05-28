@@ -10,8 +10,10 @@ import { Suspense } from 'react';
 import { ProblemsSkeleton } from '@/components/ui/Skeletons';
 
 // --- async Feed Component ---
-async function ProblemsFeed({ searchParams }: { searchParams: { category?: string; q?: string; sort?: string } }) {
+async function ProblemsFeed({ searchParams }: { searchParams: { category?: string; q?: string; sort?: string; limit?: string } }) {
   const where: Prisma.ProblemWhereInput = {};
+  
+  const take = parseInt(searchParams.limit || '10', 10);
   
   if (searchParams.category) where.categoryId = searchParams.category;
   if (searchParams.q) {
@@ -32,7 +34,7 @@ async function ProblemsFeed({ searchParams }: { searchParams: { category?: strin
 
   const problems = await prisma.problem.findMany({
       where,
-      take: 10,
+      take,
       orderBy,
       include: {
         author: { select: { id: true, name: true, image: true } },
@@ -84,13 +86,24 @@ async function ProblemsFeed({ searchParams }: { searchParams: { category?: strin
       {transformedProblems.map((problem) => (
         <ProblemCard key={problem.id} problem={problem} />
       ))}
+      {transformedProblems.length === take && (
+        <div className="flex justify-center mt-6">
+          <Link 
+            href={`?${new URLSearchParams({ ...searchParams, limit: (take + 10).toString() } as Record<string, string>).toString()}`}
+            className="px-6 py-3 bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground rounded-xl font-semibold transition-all"
+            scroll={false}
+          >
+            Load More
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
 
 // --- Main Page Component ---
 interface ProblemsPageProps {
-  searchParams: Promise<{ category?: string; q?: string; sort?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; sort?: string; limit?: string }>;
 }
 
 export default async function ProblemsPage({ searchParams }: ProblemsPageProps) {

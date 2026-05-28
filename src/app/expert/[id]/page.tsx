@@ -91,6 +91,26 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
     take: 10,
   });
 
+  // Get similar experts
+  const similarExperts = await prisma.user.findMany({
+    where: {
+      isExpert: true,
+      expertVerified: true,
+      id: { not: id }
+    },
+    take: 3,
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      averageRating: true,
+      consultationRate: true,
+      expertCategories: {
+        select: { category: { select: { name: true } } }
+      }
+    }
+  });
+
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
@@ -301,6 +321,21 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           {/* Similar Experts */}
           <div className="bg-card border border-border rounded-xl p-6">
             <h3 className="font-semibold text-foreground mb-4">Similar Experts</h3>
+            {similarExperts.length > 0 ? (
+              <div className="space-y-4 mb-4">
+                {similarExperts.map(sim => (
+                  <Link key={sim.id} href={`/expert/${sim.id}`} className="flex items-center gap-3 p-2 hover:bg-secondary/50 rounded-lg transition-colors">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 overflow-hidden shrink-0 flex items-center justify-center font-bold text-primary">
+                      {sim.image ? <img src={sim.image} alt={sim.name || ''} className="w-full h-full object-cover" /> : getInitials(sim.name || 'E')}
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      <div className="font-medium text-sm truncate">{sim.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">{sim.expertCategories[0]?.category.name || 'Expert'}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
             <Link href="/experts" className="btn btn-secondary w-full">
               Browse All Experts
             </Link>

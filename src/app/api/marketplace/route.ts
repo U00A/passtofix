@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
+import { logActivity } from "@/lib/activity-logger";
 
 // GET /api/marketplace - List marketplace items
 export async function GET(request: NextRequest) {
@@ -206,6 +207,18 @@ export async function POST(request: NextRequest) {
         category: true,
         wilaya: true,
         images: true,
+      },
+    });
+
+    // Log the activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'CREATED_LISTING',
+      targetId: item.id,
+      metadata: {
+        title: item.title,
+        slug: item.slug,
+        price: item.price,
       },
     });
 

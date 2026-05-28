@@ -12,9 +12,19 @@ async function checkAdmin() {
   }
 }
 
-export async function getAllUsers() {
+export async function getAllUsers(query?: string) {
   await checkAdmin();
+  
+  const where = query ? {
+    OR: [
+      { email: { contains: query, mode: 'insensitive' as const } },
+      { username: { contains: query, mode: 'insensitive' as const } },
+      { name: { contains: query, mode: 'insensitive' as const } }
+    ]
+  } : {};
+
   return prisma.user.findMany({
+    where,
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,
@@ -278,7 +288,8 @@ export async function verifyExpert(userId: string, verified: boolean) {
     where: { id: userId },
     data: { 
       expertVerified: verified,
-      expertVerifiedAt: verified ? new Date() : null
+      expertVerifiedAt: verified ? new Date() : null,
+      isExpert: verified ? true : false
     }
   });
   revalidatePath('/admin/experts');
