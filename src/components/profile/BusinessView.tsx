@@ -32,10 +32,10 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
   const reviewCount = profile?.businessProfile?.reviewCount || 0;
   const isOpen = true;
   const address = profile?.businessProfile?.address || "Address not provided";
-  const phone = profile?.businessProfile?.phone || profile?.phone || "Phone not provided";
+  const phone = profile?.phone || profile?.businessProfile?.phone || "Phone not provided";
   const website = profile?.businessProfile?.website || "Website not provided";
   const email = profile?.email || "Email not provided";
-  const description = profile?.businessProfile?.description || profile?.bio || "No description provided.";
+  const description = profile?.bio || profile?.businessProfile?.description || "No description provided.";
   
   const services = profile?.businessProfile?.services || [];
   const gallery = profile?.businessProfile?.gallery || [];
@@ -48,7 +48,7 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
         {/* Banner Image */}
         <div className="h-48 md:h-64 w-full bg-gradient-to-r from-slate-800 to-slate-900 relative">
           <img 
-            src={profile?.bannerUrl || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"} 
+            src={profile?.banner || profile?.businessProfile?.banner || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"} 
             alt="Business Banner"
             className="w-full h-full object-cover opacity-60"
           />
