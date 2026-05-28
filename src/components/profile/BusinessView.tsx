@@ -53,9 +53,11 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
             className="w-full h-full object-cover opacity-60"
           />
           {isOwnProfile && (
-            <Button variant="secondary" size="sm" className="absolute top-4 right-4 bg-white/20 hover:bg-white/40 backdrop-blur-md text-white border-0">
-              Edit Cover
-            </Button>
+            <Link href="/settings" className="absolute top-4 right-4 z-20">
+              <Button variant="secondary" size="sm" className="bg-white/20 hover:bg-white/40 backdrop-blur-md text-white border-0">
+                Edit Cover
+              </Button>
+            </Link>
           )}
         </div>
         
@@ -83,7 +85,9 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
               
               <div className="flex flex-wrap gap-2 mt-4 md:mt-0">
                 {isOwnProfile ? (
-                  <Button>Edit Profile</Button>
+                  <Link href="/settings">
+                    <Button>Edit Profile</Button>
+                  </Link>
                 ) : (
                   <>
                     <Button variant="outline">Message</Button>

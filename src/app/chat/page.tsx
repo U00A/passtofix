@@ -7,7 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { CometChat } from '@cometchat/chat-sdk-javascript';
 
 export interface Thread {
   id: string;
@@ -24,6 +23,8 @@ export default function ChatLayoutPage() {
   useEffect(() => {
     async function fetchThreads() {
       try {
+        const { CometChat } = await import('@cometchat/chat-sdk-javascript');
+        
         const limit = 30;
         const conversationsRequest = new CometChat.ConversationsRequestBuilder()
           .setLimit(limit)

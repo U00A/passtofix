@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Thread } from '../page';
-import { CometChat } from '@cometchat/chat-sdk-javascript';
 
 interface ChatMessage {
   id: string;
@@ -26,6 +25,7 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
   useEffect(() => {
     async function fetchThreads() {
       try {
+        const { CometChat } = await import('@cometchat/chat-sdk-javascript');
         const conversationsRequest = new CometChat.ConversationsRequestBuilder()
           .setLimit(30)
           .build();
@@ -65,6 +65,7 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
 
     async function fetchMessages() {
       try {
+        const { CometChat } = await import('@cometchat/chat-sdk-javascript');
         const limit = 30;
         const messagesRequest = new CometChat.MessagesRequestBuilder()
           .setUID(resolvedParams.id)

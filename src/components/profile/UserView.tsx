@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
@@ -23,8 +25,17 @@ export function UserView({ profile, isOwnProfile }: { profile: any, isOwnProfile
         </Avatar>
         
         <div className="mt-16 sm:mt-0 flex-1 pt-4">
-          <h1 className="text-3xl font-bold text-gray-900">{profile?.name || 'User Profile'}</h1>
-          <p className="text-gray-500">{profile?.email || 'No email provided'}</p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">{profile?.name || 'User Profile'}</h1>
+              <p className="text-gray-500">{profile?.email || 'No email provided'}</p>
+            </div>
+            {isOwnProfile && (
+              <Link href="/settings">
+                <Button variant="outline">Edit Profile</Button>
+              </Link>
+            )}
+          </div>
           
           <div className="flex gap-6 mt-4">
             <div className="flex flex-col">

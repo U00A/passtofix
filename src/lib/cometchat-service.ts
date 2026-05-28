@@ -1,9 +1,11 @@
-import { CometChat } from '@cometchat/chat-sdk-javascript';
-
-
 let isInitialized = false;
 
 export const getIsCometChatInitialized = () => isInitialized;
+
+const getCometChat = async () => {
+  const { CometChat } = await import('@cometchat/chat-sdk-javascript');
+  return CometChat;
+};
 
 export const initCometChat = async (appID: string, region: string) => {
   if (isInitialized) return true;
@@ -13,13 +15,14 @@ export const initCometChat = async (appID: string, region: string) => {
     return false;
   }
 
-  const appSetting = new CometChat.AppSettingsBuilder()
-    .subscribePresenceForAllUsers()
-    .setRegion(region)
-    .autoEstablishSocketConnection(true)
-    .build();
-
   try {
+    const CometChat = await getCometChat();
+    const appSetting = new CometChat.AppSettingsBuilder()
+      .subscribePresenceForAllUsers()
+      .setRegion(region.toLowerCase()) // Region is case sensitive in CometChat
+      .autoEstablishSocketConnection(true)
+      .build();
+
     await CometChat.init(appID, appSetting);
     isInitialized = true;
     console.log('[CometChat] Initialized successfully');
@@ -35,6 +38,7 @@ export const syncCometChatUser = async (uid: string, name: string, appID: string
   if (!authKey) throw new Error('CometChat Auth Key is missing');
 
   try {
+    const CometChat = await getCometChat();
     // Try to login directly
     const user = await CometChat.login(uid, authKey);
     
@@ -54,10 +58,11 @@ export const syncCometChatUser = async (uid: string, name: string, appID: string
     }
 
     return user;
-  } catch (error: unknown) {
+  } catch (error: any) {
     // User doesn't exist, create them
-    const err = error as { code?: string };
+    const err = error as { code?: string; message?: string };
     if (err.code === 'ERR_UID_NOT_FOUND') {
+      const CometChat = await getCometChat();
       const newUser = new CometChat.User(uid);
       newUser.setName(name);
       if (avatarUrl) newUser.setAvatar(avatarUrl);
@@ -65,13 +70,14 @@ export const syncCometChatUser = async (uid: string, name: string, appID: string
       await CometChat.createUser(newUser, authKey);
       return await CometChat.login(uid, authKey);
     }
-    console.error('Failed to sync CometChat user', error);
+    console.error('Failed to sync CometChat user', error?.message || error);
     throw error;
   }
 };
 
 export const logoutCometChat = async () => {
   try {
+    const CometChat = await getCometChat();
     await CometChat.logout();
   } catch (error) {
     console.error('CometChat logout failed', error);
