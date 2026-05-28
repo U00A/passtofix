@@ -75,11 +75,12 @@ async function InfiniteFeedData({ userId }: { userId: string }) {
         initialCursor={nextCursor}
       />
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error("[InfiniteFeedData] Error:", error);
     return (
       <div className="p-8 text-center bg-white/5 rounded-2xl border border-red-500/20">
-        <p className="text-red-400 font-mono text-sm">Failed to load feed data. Please refresh or try again later.</p>
+        <p className="text-red-400 font-mono text-sm">Failed to load feed data: {error?.message || String(error)}</p>
+        {error?.stack && <pre className="text-left text-xs mt-4 text-red-300 overflow-auto whitespace-pre-wrap text-left p-4 bg-black/50 rounded">{error.stack}</pre>}
       </div>
     );
   }
