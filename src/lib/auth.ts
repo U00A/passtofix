@@ -17,6 +17,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
       allowDangerousEmailAccountLinking: true,
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name,
+          email: profile.email,
+          image: profile.picture,
+        };
+      }
     }),
     FacebookProvider({
       clientId: process.env.FACEBOOK_CLIENT_ID ?? "",
@@ -94,7 +102,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
 
     async jwt({ token, user, account, trigger, session }) {
-      // Initial sign in
+      // 1. If it's a new sign in, 'user' is provided. We extract ONLY what we need.
       if (user) {
         token.id = user.id;
         token.role = user.role;
@@ -102,15 +110,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.onboardingCompleted = user.onboardingCompleted;
         token.subscriptionTier = user.subscriptionTier;
         token.isActive = user.isActive;
-        // Strip base64 image on initial sign in as well
+        
+        // Ensure we never store base64 strings in the JWT cookie.
+        // If image is a base64 string, remove it entirely from the token.
         if (user.image && typeof user.image === 'string' && user.image.startsWith('data:image')) {
-          token.picture = "";
+          delete token.picture;
+          delete token.image;
+        } else if (user.image) {
+          token.picture = user.image;
         }
       }
       
-      // Handle token updates
+      // 2. Strip any massive NextAuth injected OAuth profiles/accounts to prevent cookie bloat (494 errors)
+      delete token.profile;
+      delete token.account;
+      
+      // 3. Handle session updates
       if (trigger === "update" || trigger === "signIn") {
         try {
+          if (!token.id) return token;
+          
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
             select: {
@@ -131,17 +150,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.subscriptionTier = dbUser.subscriptionTier;
             token.isActive = dbUser.isActive;
             if (dbUser.name) token.name = dbUser.name;
-            // Prevent storing massive base64 strings in the JWT cookie (causes 494 errors)
+            
+            // Only update picture if it's a URL, never a base64 string.
             if (dbUser.image && !dbUser.image.startsWith('data:image')) {
               token.picture = dbUser.image;
-            } else if (dbUser.image && dbUser.image.startsWith('data:image')) {
-              token.picture = ""; 
+            } else {
+              delete token.picture;
+              delete token.image;
             }
           }
         } catch (error) {
           console.error("Error updating token:", error);
         }
       }
+      
+      // Ensure the token stays incredibly lean.
+      // Remove any undefined values to save bytes.
+      Object.keys(token).forEach(key => {
+        if (token[key] === undefined) {
+          delete token[key];
+        }
+      });
       
       return token;
     },
