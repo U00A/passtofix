@@ -125,6 +125,7 @@ export async function POST(req: NextRequest) {
               update: {
                 subscriptionTier: subscription.tier,
                 subscriptionEndsAt: subscription.currentPeriodEnd,
+                ...(subscription.tier === 'EXPERT' ? { isExpert: true } : {})
               }
             }
           }

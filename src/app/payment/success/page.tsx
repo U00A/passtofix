@@ -58,10 +58,10 @@ function PaymentSuccessContent() {
 
         <div className="pt-4 space-y-3">
           <Link 
-            href={type === 'expert' ? "/expert/dashboard" : "/dashboard/purchases"}
+            href={type === 'expert' ? "/chat" : "/dashboard/purchases"}
             className="block w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-colors"
           >
-            Go to Dashboard
+            {type === 'expert' ? 'Go to Chat Inbox' : 'Go to Dashboard'}
           </Link>
           <Link 
             href={type === 'expert' ? "/experts" : "/marketplace"}
