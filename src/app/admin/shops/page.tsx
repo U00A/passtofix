@@ -12,9 +12,15 @@ import { format } from "date-fns";
 import ShopVerificationToggle from "@/components/admin/ShopVerificationToggle";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import PaginationControls from "@/components/admin/PaginationControls";
 
-export default async function ShopModerationPage() {
-  const shops = await getAllShops();
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function ShopModerationPage({ searchParams }: PageProps) {
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: shops, totalPages } = await getAllShops(page);
 
   return (
     <div className="space-y-6">
@@ -73,6 +79,12 @@ export default async function ShopModerationPage() {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/shops"
+      />
     </div>
   );
 }

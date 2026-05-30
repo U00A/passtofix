@@ -8,10 +8,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Send, CheckCircle2, RotateCcw, Loader2 } from "lucide-react";
-import { TicketStatus } from "@prisma/client";
+import { TicketStatus, SupportTicket, TicketMessage, User } from "@prisma/client";
+
+type TicketMessageWithSender = TicketMessage & {
+  sender: Partial<User>;
+};
+
+type SupportTicketWithMessages = SupportTicket & {
+  messages: TicketMessageWithSender[];
+};
 
 interface SupportTicketChatProps {
-  ticket: any;
+  ticket: SupportTicketWithMessages;
 }
 
 export default function SupportTicketChat({ ticket }: SupportTicketChatProps) {
@@ -50,7 +58,7 @@ export default function SupportTicketChat({ ticket }: SupportTicketChatProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        {ticket.messages.map((message: any) => (
+        {ticket.messages.map((message) => (
           <div 
             key={message.id}
             className={`flex gap-4 ${message.isAdmin ? 'flex-row-reverse' : 'flex-row'}`}

@@ -11,9 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import ExpertVerifyButton from "@/components/admin/ExpertVerifyButton";
 import { ShieldCheck, Calendar, Briefcase } from "lucide-react";
+import PaginationControls from "@/components/admin/PaginationControls";
 
-export default async function ExpertVerificationsPage() {
-  const applications = await getExpertApplications();
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function ExpertVerificationsPage({ searchParams }: PageProps) {
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: applications, totalPages } = await getExpertApplications(page);
 
   return (
     <div className="space-y-6">
@@ -82,6 +88,12 @@ export default async function ExpertVerificationsPage() {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/experts"
+      />
     </div>
   );
 }

@@ -12,9 +12,15 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, MessageSquare } from "lucide-react";
+import PaginationControls from "@/components/admin/PaginationControls";
 
-export default async function SupportTicketsPage() {
-  const tickets = await getAllSupportTickets();
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function SupportTicketsPage({ searchParams }: PageProps) {
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: tickets, totalPages } = await getAllSupportTickets(page);
 
   return (
     <div className="space-y-6">
@@ -97,6 +103,12 @@ export default async function SupportTicketsPage() {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/support"
+      />
     </div>
   );
 }

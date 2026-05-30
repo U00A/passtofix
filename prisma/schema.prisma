@@ -148,19 +148,20 @@ model User {
   // Support Tickets
   supportTickets SupportTicket[] @relation("UserTickets")
   ticketMessages TicketMessage[]
-  
+
   // Custom Profile Architecture
-  socialLinks        Json?    @db.JsonB // { youtube: "", github: "", website: "" }
+  socialLinks        Json?           @db.JsonB // { youtube: "", github: "", website: "" }
   profileAccentColor String?
   pinnedProblemId    String?
   pinnedItemId       String?
-  avgResponseTime    Int?     // in minutes
+  avgResponseTime    Int? // in minutes
   portfolioItems     PortfolioItem[]
   certifications     Certification[]
   activityLogs       ActivityLog[]
 
   // AI Active Interaction Vector Cache
-  searchVector     Unsupported("vector(384)")?
+  searchVector   Unsupported("vector(384)")?
+  adminAuditLogs AdminAuditLog[]
 
   @@index([email])
   @@index([username])
@@ -306,7 +307,7 @@ model Problem {
   feedInteractions FeedInteraction[] @relation("ProblemInteractions")
 
   // AI Vector Embedding
-  embedding        Unsupported("vector(384)")?
+  embedding Unsupported("vector(384)")?
 
   // Reports
   reports Report[] @relation("ReportedProblem")
@@ -519,7 +520,7 @@ model MarketplaceItem {
   feedInteractions FeedInteraction[]  @relation("ItemInteractions")
 
   // AI Vector Embedding
-  embedding        Unsupported("vector(384)")?
+  embedding Unsupported("vector(384)")?
 
   // Reports
   reports Report[] @relation("ReportedItem")
@@ -727,7 +728,7 @@ model BusinessProfile {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
+
   pinnedAnnouncement String? @db.Text
 
   // Relations
@@ -1596,18 +1597,18 @@ enum ReportStatus {
 // ==========================================
 
 model SupportTicket {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   subject     String
-  description String   @db.Text
-  status      TicketStatus @default(OPEN)
+  description String         @db.Text
+  status      TicketStatus   @default(OPEN)
   priority    TicketPriority @default(MEDIUM)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
-  userId      String
-  user        User     @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("UserTickets", fields: [userId], references: [id], onDelete: Cascade)
 
-  messages    TicketMessage[]
+  messages TicketMessage[]
 
   @@index([userId])
   @@index([status])
@@ -1619,11 +1620,11 @@ model TicketMessage {
   createdAt DateTime @default(now())
   isAdmin   Boolean  @default(false)
 
-  ticketId  String
-  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  ticketId String
+  ticket   SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
-  senderId  String
-  sender    User     @relation(fields: [senderId], references: [id])
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id])
 
   @@index([ticketId])
 }
@@ -1667,38 +1668,38 @@ model PortfolioItem {
   beforeImage String?
   projectUrl  String?
   createdAt   DateTime @default(now())
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 model Certification {
-  id          String   @id @default(cuid())
-  name        String
-  issuer      String
-  year        Int
-  imageUrl    String?
-  url         String?
-  createdAt   DateTime @default(now())
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id        String   @id @default(cuid())
+  name      String
+  issuer    String
+  year      Int
+  imageUrl  String?
+  url       String?
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 model ActivityLog {
-  id          String   @id @default(cuid())
-  type        ActivityType
-  targetId    String?  // ID of problem, comment, item, etc.
-  metadata    Json?    @db.JsonB
-  createdAt   DateTime @default(now())
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id        String       @id @default(cuid())
+  type      ActivityType
+  targetId  String? // ID of problem, comment, item, etc.
+  metadata  Json?        @db.JsonB
+  createdAt DateTime     @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
   @@index([createdAt])
 }
@@ -1712,15 +1713,38 @@ enum ActivityType {
 }
 
 model BusinessTeamMember {
-  id          String   @id @default(cuid())
-  name        String
-  role        String
-  imageUrl    String?
-  bio         String?  @db.Text
-  createdAt   DateTime @default(now())
-  
-  businessId  String
-  business    BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  imageUrl  String?
+  bio       String?  @db.Text
+  createdAt DateTime @default(now())
+
+  businessId String
+  business   BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
   @@index([businessId])
+}
+
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  targetId  String?
+  details   Json?
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+  @@index([createdAt])
+}
+
+model Announcement {
+  id        String    @id @default(cuid())
+  title     String
+  content   String    @db.Text
+  type      String    @default("info")
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
 }

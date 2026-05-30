@@ -13,14 +13,17 @@ import UserRoleSelect from "@/components/admin/UserRoleSelect";
 import UserStatusToggle from "@/components/admin/UserStatusToggle";
 import { UserRole } from "@prisma/client";
 import UserSearch from "@/components/admin/UserSearch";
+import PaginationControls from "@/components/admin/PaginationControls";
+import ExportCSVButton from "@/components/admin/ExportCSVButton";
 
 interface PageProps {
-  searchParams: { q?: string };
+  searchParams: { q?: string; page?: string };
 }
 
 export default async function UserManagementPage({ searchParams }: PageProps) {
   const q = searchParams?.q || "";
-  const users = await getAllUsers(q);
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: users, totalPages } = await getAllUsers(q, page);
 
   return (
     <div className="space-y-6">
@@ -31,7 +34,10 @@ export default async function UserManagementPage({ searchParams }: PageProps) {
             Manage platform users and their roles.
           </p>
         </div>
-        <UserSearch initialQuery={q} />
+        <div className="flex items-center gap-4">
+          <UserSearch initialQuery={q} />
+          <ExportCSVButton data={users} filename="users" />
+        </div>
       </div>
 
       <div className="border rounded-lg bg-background">
@@ -84,6 +90,12 @@ export default async function UserManagementPage({ searchParams }: PageProps) {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/users"
+      />
     </div>
   );
 }

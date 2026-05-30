@@ -4,8 +4,9 @@ import {
   AlertTriangle, 
   TrendingUp, 
   Activity,
-  ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  ShoppingBag,
+  ListTodo
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -38,6 +39,12 @@ export default async function AdminDashboardPage() {
       value: adminStats.reportCount.toLocaleString(),
       icon: Activity,
       color: "text-rose-600"
+    },
+    {
+      title: "Marketplace Items",
+      value: adminStats.itemCount?.toLocaleString() || "0",
+      icon: ShoppingBag,
+      color: "text-emerald-600"
     }
   ];
 
@@ -50,7 +57,7 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -66,29 +73,54 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-1">
+      <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {adminStats.recentActivity.length === 0 ? (
+              {!adminStats.activityLogs || adminStats.activityLogs.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">No recent activity found.</p>
               ) : (
-                adminStats.recentActivity.map((activity: any) => (
+                adminStats.activityLogs.map((activity: any) => (
                   <div key={activity.id} className="flex items-center gap-4">
                     <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                       <Activity className="h-4 w-4" />
                     </div>
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-medium leading-none">
-                        {activity.message}
+                        {activity.user?.name || 'Unknown User'} performed {activity.type}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(activity.time).toLocaleString()}
+                        {new Date(activity.createdAt).toLocaleString()}
                       </p>
                     </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ListTodo className="h-5 w-5" /> Pending Actions
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {!adminStats.pendingActions || adminStats.pendingActions.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">No pending actions.</p>
+              ) : (
+                adminStats.pendingActions.map((action: any, i: number) => (
+                  <div key={i} className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0">
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium leading-none">{action.title}</p>
+                      <p className="text-xs text-muted-foreground">{action.description}</p>
+                    </div>
+                    <div className="text-sm font-medium bg-muted px-2 py-1 rounded-full">{action.count}</div>
                   </div>
                 ))
               )}

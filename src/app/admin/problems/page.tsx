@@ -11,9 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import ReportStatusSelect from "@/components/admin/ReportStatusSelect";
 import { AlertTriangle, User, Package, MessageSquare } from "lucide-react";
+import PaginationControls from "@/components/admin/PaginationControls";
 
-export default async function ProblemReportsPage() {
-  const reports = await getAllReports();
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function ProblemReportsPage({ searchParams }: PageProps) {
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: reports, totalPages } = await getAllReports(page);
 
   return (
     <div className="space-y-6">
@@ -116,6 +122,12 @@ export default async function ProblemReportsPage() {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/problems"
+      />
     </div>
   );
 }

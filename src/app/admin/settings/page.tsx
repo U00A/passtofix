@@ -28,7 +28,7 @@ export default async function AdminSettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-red-100 bg-red-50/10">
+        <Card className="border-red-100 dark:border-red-900 bg-red-50/10 dark:bg-red-950/20">
           <CardHeader>
             <CardTitle className="text-red-600">Danger Zone</CardTitle>
             <CardDescription>

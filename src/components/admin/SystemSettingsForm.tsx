@@ -8,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Loader2, Save } from "lucide-react";
+import { SystemSettings } from "@prisma/client";
 
 interface SystemSettingsFormProps {
-  settings: any;
+  settings: SystemSettings;
 }
 
 export default function SystemSettingsForm({ settings }: SystemSettingsFormProps) {

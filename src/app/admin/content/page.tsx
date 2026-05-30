@@ -1,4 +1,4 @@
-import { getAllProblems, getAllMarketplaceItems } from "@/lib/actions/admin";
+import { getReportedContent } from "@/lib/actions/admin";
 import {
   Table,
   TableBody,
@@ -13,10 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DeleteContentButton from "@/components/admin/DeleteContentButton";
 
 export default async function ContentModerationPage() {
-  const [problems, items] = await Promise.all([
-    getAllProblems(),
-    getAllMarketplaceItems(),
-  ]);
+  const { problems, items } = await getReportedContent();
 
   return (
     <div className="space-y-6">
@@ -58,7 +55,7 @@ export default async function ContentModerationPage() {
                       <span className="text-sm">{problem.author.name}</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">{problem.status}</Badge>
+                      <Badge variant="destructive">{problem.reports.length} Reports</Badge>
                     </TableCell>
                     <TableCell>
                       {format(new Date(problem.createdAt), 'MMM d, yyyy')}
@@ -101,7 +98,7 @@ export default async function ContentModerationPage() {
                       <span className="font-mono">{item.price.toLocaleString()} DA</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">{item.status}</Badge>
+                      <Badge variant="destructive">{item.reports.length} Reports</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <DeleteContentButton type="item" id={item.id} />

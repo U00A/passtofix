@@ -12,9 +12,17 @@ import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Trash2, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import PaginationControls from "@/components/admin/PaginationControls";
+import DeleteContentButton from "@/components/admin/DeleteContentButton";
+import ExportCSVButton from "@/components/admin/ExportCSVButton";
 
-export default async function AdminMarketplaceItemsPage() {
-  const items = await getAllMarketplaceItems();
+interface PageProps {
+  searchParams: { page?: string };
+}
+
+export default async function AdminMarketplaceItemsPage({ searchParams }: PageProps) {
+  const page = parseInt(searchParams?.page || "1", 10);
+  const { data: items, totalPages } = await getAllMarketplaceItems(page);
 
   return (
     <div className="space-y-6">
@@ -25,6 +33,7 @@ export default async function AdminMarketplaceItemsPage() {
             Monitor and manage all marketplace listings.
           </p>
         </div>
+        <ExportCSVButton data={items} filename="marketplace_items" />
       </div>
 
       <div className="border rounded-lg bg-background">
@@ -79,14 +88,7 @@ export default async function AdminMarketplaceItemsPage() {
                           <ExternalLink className="h-4 w-4" />
                         </Link>
                       </Button>
-                      <form action={async () => {
-                        'use server';
-                        await deleteMarketplaceItem(item.id);
-                      }}>
-                        <Button variant="ghost" size="icon" className="text-red-500 hover:text-red-600" title="Delete Item">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </form>
+                      <DeleteContentButton type="item" id={item.id} />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -95,6 +97,12 @@ export default async function AdminMarketplaceItemsPage() {
           </TableBody>
         </Table>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalPages={totalPages}
+        baseUrl="/admin/items"
+      />
     </div>
   );
 }

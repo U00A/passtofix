@@ -1,4 +1,5 @@
-import { getDetailedStats } from "@/lib/actions/admin";
+import { getDetailedStats, getTimeSeriesStats } from "@/lib/actions/admin";
+import GrowthChart from "@/components/admin/GrowthChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Users, 
@@ -9,9 +10,11 @@ import {
   DollarSign,
   Activity
 } from "lucide-react";
+import ExportCSVButton from "@/components/admin/ExportCSVButton";
 
 export default async function PlatformStatsPage() {
   const stats = await getDetailedStats();
+  const timeSeriesStats = await getTimeSeriesStats();
 
   return (
     <div className="space-y-6">
@@ -21,6 +24,7 @@ export default async function PlatformStatsPage() {
           Real-time monitoring and historical growth data.
         </p>
       </div>
+      <ExportCSVButton data={timeSeriesStats} filename="platform_growth_stats" />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -78,14 +82,8 @@ export default async function PlatformStatsPage() {
           <CardHeader>
             <CardTitle>User Growth (Last 30 Days)</CardTitle>
           </CardHeader>
-          <CardContent className="pl-2">
-            <div className="h-[200px] flex items-center justify-center border-2 border-dashed rounded-lg bg-muted/50">
-              <div className="text-center">
-                <TrendingUp className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                <span className="text-2xl font-bold">{stats.engagement.growth}</span>
-                <p className="text-sm text-muted-foreground">New signups this month</p>
-              </div>
-            </div>
+          <CardContent className="pl-2 pt-4">
+            <GrowthChart data={timeSeriesStats} />
           </CardContent>
         </Card>
         <Card className="col-span-3">
@@ -107,7 +105,7 @@ export default async function PlatformStatsPage() {
               <div className="border-t pt-4">
                 <h4 className="text-sm font-semibold mb-3">Recent Problem Posts</h4>
                 <div className="space-y-3">
-                  {stats.recents.problems.map((p: any) => (
+                  {stats.recents.problems.map((p) => (
                     <div key={p.id} className="text-xs">
                       <p className="font-medium truncate">{p.title}</p>
                       <p className="text-muted-foreground">by {p.author.name || p.author.username}</p>
@@ -119,7 +117,7 @@ export default async function PlatformStatsPage() {
               <div className="border-t pt-4">
                 <h4 className="text-sm font-semibold mb-3">New Marketplace Items</h4>
                 <div className="space-y-3">
-                  {stats.recents.items.map((i: any) => (
+                  {stats.recents.items.map((i) => (
                     <div key={i.id} className="text-xs">
                       <p className="font-medium truncate">{i.title}</p>
                       <p className="text-muted-foreground">{i.price.toLocaleString()} DA</p>

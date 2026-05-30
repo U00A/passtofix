@@ -75,6 +75,7 @@
     "react-icons": "^5.5.0",
     "react-intersection-observer": "^10.0.2",
     "react-resizable-panels": "^2.0.19",
+    "recharts": "^3.8.1",
     "resend": "^6.9.1",
     "sonner": "^2.0.7",
     "split-type": "^0.3.4",
