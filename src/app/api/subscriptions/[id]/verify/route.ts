@@ -56,7 +56,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     // If the checkout is verified as paid but webhook hasn't fired yet
-    if (isPaid && subscription.status !== 'ACTIVE') {
+    if (isPaid) {
       // Manually process the upgrade
       const updatedSubscription = await prisma.subscription.update({
         where: { id },
