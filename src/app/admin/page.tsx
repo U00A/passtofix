@@ -80,20 +80,20 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {!adminStats.activityLogs || adminStats.activityLogs.length === 0 ? (
+              {!adminStats.recentActivity || adminStats.recentActivity.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">No recent activity found.</p>
               ) : (
-                adminStats.activityLogs.map((activity: any) => (
+                adminStats.recentActivity.map((activity: any) => (
                   <div key={activity.id} className="flex items-center gap-4">
                     <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                       <Activity className="h-4 w-4" />
                     </div>
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-medium leading-none">
-                        {activity.user?.name || 'Unknown User'} performed {activity.type}
+                        {activity.message}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(activity.createdAt).toLocaleString()}
+                        {new Date(activity.time).toLocaleString()}
                       </p>
                     </div>
                   </div>

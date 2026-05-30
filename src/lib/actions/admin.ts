@@ -218,7 +218,7 @@ export async function deleteMarketplaceItem(itemId: string) {
 
 export async function getAdminStats() {
   await checkAdmin();
-  const [userCount, shopCount, problemCount, itemCount, reportCount, recentActivity] = await Promise.all([
+  const [userCount, shopCount, problemCount, itemCount, reportCount, recentActivity, pendingExperts, openTickets] = await Promise.all([
     prisma.user.count(),
     prisma.businessProfile.count(),
     prisma.problem.count({ where: { deletedAt: null } }),
@@ -228,7 +228,9 @@ export async function getAdminStats() {
       orderBy: { createdAt: 'desc' },
       take: 5,
       include: { user: { select: { name: true, role: true } } }
-    })
+    }),
+    prisma.user.count({ where: { isExpert: true, expertVerified: false } }),
+    prisma.supportTicket.count({ where: { status: 'OPEN' } })
   ]);
 
   return {
@@ -242,7 +244,12 @@ export async function getAdminStats() {
       type: a.type,
       message: `${a.user?.name || 'User'} performed ${a.type}`,
       time: a.createdAt
-    }))
+    })),
+    pendingActions: [
+      { id: '1', title: 'Pending Reports', count: reportCount, href: '/admin/content' },
+      { id: '2', title: 'Unverified Experts', count: pendingExperts, href: '/admin/experts' },
+      { id: '3', title: 'Open Tickets', count: openTickets, href: '/admin/support' }
+    ]
   };
 }
 
