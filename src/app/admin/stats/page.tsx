@@ -14,7 +14,7 @@ import ExportCSVButton from "@/components/admin/ExportCSVButton";
 
 export default async function PlatformStatsPage() {
   const stats = await getDetailedStats();
-  const timeSeriesStats = await getTimeSeriesStats();
+  const timeSeriesStats = await getTimeSeriesStats(30);
 
   return (
     <div className="space-y-6">
