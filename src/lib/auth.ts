@@ -13,18 +13,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   debug: process.env.NODE_ENV === "development",
   trustHost: true,
   providers: [
-  GoogleProvider({
+    GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
       allowDangerousEmailAccountLinking: true,
-      profile(profile) {
-        return {
-          id: profile.sub,
-          name: profile.name,
-          email: profile.email,
-          image: profile.picture,
-        };
-      }
     }),
     FacebookProvider({
       clientId: process.env.FACEBOOK_CLIENT_ID ?? "",
@@ -86,8 +78,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
-      // For Credentials, authorize() already checks isActive.
-      // For OAuth (Google/Facebook), we need to check the DB.
       if (account?.provider !== "credentials") {
         const dbUser = await prisma.user.findUnique({
           where: { email: user.email as string },
@@ -101,18 +91,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return true;
     },
 
-    async jwt({ token, user, account, trigger, session }) {
-      // 1. If it's a new sign in, 'user' is provided. We extract ONLY what we need.
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
-        token.role = user.role;
-        token.isExpert = user.isExpert;
-        token.onboardingCompleted = user.onboardingCompleted;
-        token.subscriptionTier = user.subscriptionTier;
-        token.isActive = user.isActive;
+        token.role = user.role ?? "USER";
+        token.isExpert = user.isExpert ?? false;
+        token.onboardingCompleted = user.onboardingCompleted ?? false;
+        token.subscriptionTier = user.subscriptionTier ?? "FREE";
+        token.isActive = user.isActive ?? true;
         
-        // Ensure we never store base64 strings in the JWT cookie.
-        // If image is a base64 string, remove it entirely from the token.
         if (user.image && typeof user.image === 'string' && user.image.startsWith('data:image')) {
           delete token.picture;
           delete token.image;
@@ -121,11 +108,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
       }
       
-      // 2. Strip any massive NextAuth injected OAuth profiles/accounts to prevent cookie bloat (494 errors)
       delete token.profile;
       delete token.account;
       
-      // 3. Handle session updates
       if (trigger === "update" || trigger === "signIn") {
         try {
           if (!token.id) return token;
@@ -151,7 +136,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.isActive = dbUser.isActive;
             if (dbUser.name) token.name = dbUser.name;
             
-            // Only update picture if it's a URL, never a base64 string.
             if (dbUser.image && !dbUser.image.startsWith('data:image')) {
               token.picture = dbUser.image;
             } else {
@@ -164,33 +148,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
       }
       
-      // Ensure the token stays incredibly lean.
-      // Remove any undefined values to save bytes.
-      Object.keys(token).forEach(key => {
-        if (token[key] === undefined) {
-          delete token[key];
-        }
-      });
-      
+      // Do not strip undefined here, just let it be, but we made sure everything has a fallback above.
       return token;
     },
     async session({ session, token }) {
       if (session.user && token) {
         session.user.id = token.id as string;
-        session.user.role = token.role;
-        session.user.isExpert = token.isExpert;
-        session.user.onboardingCompleted = token.onboardingCompleted;
-        session.user.subscriptionTier = token.subscriptionTier;
-        session.user.isActive = token.isActive as boolean;
-        if (token.picture) session.user.image = token.picture;
-        if (token.name) session.user.name = token.name;
+        session.user.role = token.role ?? "USER";
+        session.user.isExpert = token.isExpert ?? false;
+        session.user.onboardingCompleted = token.onboardingCompleted ?? false;
+        session.user.subscriptionTier = token.subscriptionTier ?? "FREE";
+        session.user.isActive = token.isActive ?? true;
+        
+        if (token.picture) session.user.image = token.picture as string;
+        if (token.name) session.user.name = token.name as string;
       }
 
-      // If user was suspended since last login, they should be blocked even if session exists
-      if (session.user.isActive === false) {
+      if (session.user?.isActive === false) {
         return {
             ...session,
-            user: { ...session.user, role: "SUSPENDED" } // Signal to client/server components
+            user: { ...session.user, role: "SUSPENDED" }
         };
       }
 
