@@ -2,7 +2,7 @@
 
 import { useSidebarCollapse } from "@/components/layout/CollapsibleSidebar";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, User, LayoutDashboard, Store, Users, LogOut, ChevronRight, Zap, Settings, LucideIcon } from "lucide-react";
+import { X, User, LayoutDashboard, Store, Users, LogOut, ChevronRight, Zap, Settings, MessageSquare, Bell, LucideIcon } from "lucide-react";
 import { useSession, signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -129,6 +129,8 @@ export default function GlobalMobileDrawer() {
                     <div className="space-y-1">
                         <p className="px-3 text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">My Account</p>
                         <DrawerMenuItem href={`/profile/${session.user.id}`} icon={User} label="Profile" onClick={handleClose} />
+                        <DrawerMenuItem href="/chat" icon={MessageSquare} label="Messages" onClick={handleClose} />
+                        <DrawerMenuItem href="/notifications" icon={Bell} label="Notifications" onClick={handleClose} />
                         <DrawerMenuItem href="/settings" icon={Settings} label="Settings" onClick={handleClose} />
                         
                         {/* Expertise / Business */}

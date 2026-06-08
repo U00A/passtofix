@@ -41,9 +41,12 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const unreadCount = await getUnreadNotificationCount();
-  const settings = await prisma.systemSettings.findUnique({ where: { id: 'singleton' } });
-  const isMaintenance = settings?.maintenanceMode && !((await auth())?.user.role === 'ADMIN');
+  const [unreadCount, settings, session] = await Promise.all([
+    getUnreadNotificationCount().catch(() => 0),
+    prisma.systemSettings.findUnique({ where: { id: 'singleton' } }).catch(() => null),
+    auth().catch(() => null),
+  ]);
+  const isMaintenance = settings?.maintenanceMode && !(session?.user?.role === 'ADMIN');
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>

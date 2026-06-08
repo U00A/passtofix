@@ -20,7 +20,7 @@ export default function MobileNav() {
     { href: '/', icon: Home, label: 'Home' },
     { href: '/marketplace', icon: ShoppingBag, label: 'Market' },
     { isPost: true, icon: Plus, label: 'Post' },
-    { href: '/notifications', icon: Bell, label: 'Alerts' },
+    { href: '/chat', icon: MessageSquare, label: 'Messages' },
     { isMenu: true, icon: Menu, label: 'More' },
   ];
 

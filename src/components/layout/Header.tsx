@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { Search, X, User, LogOut, Settings, Package, Bell, MessageSquarePlus, Menu, ArrowRight, Store, Eye, CreditCard, Zap, BarChart3, ChevronDown, LucideIcon } from 'lucide-react';
+import { Search, X, User, LogOut, Settings, Package, Bell, MessageSquarePlus, MessageSquare, Menu, ArrowRight, Store, Eye, CreditCard, Zap, BarChart3, ChevronDown, LucideIcon } from 'lucide-react';
 import { getUserRole, UserRole } from '@/types/roles';
 import { cn, getInitials } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -194,6 +194,12 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
                      <>
                         <div className="hidden md:block h-6 w-px bg-zinc-200 dark:bg-white/10 mx-1" />
                         
+                        <Button variant="ghost" size="icon" className="relative h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors mr-1" asChild>
+                           <Link href="/chat">
+                             <MessageSquare className="h-4 w-4" />
+                           </Link>
+                        </Button>
+
                         <Button variant="ghost" size="icon" className="relative h-9 w-9 rounded-full text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/10 transition-colors" asChild>
                            <Link href="/notifications">
                              <Bell className="h-4 w-4" />
@@ -282,6 +288,7 @@ export default function Header({ unreadCount = 0 }: HeaderProps) {
                                     
                                     <div className="space-y-0.5">
                                         <MenuItem href={`/profile/${session.user.id}`} icon={User} label="My Profile" />
+                                        <MenuItem href="/chat" icon={MessageSquare} label="Messages" />
                                         <MenuItem href="/my-listings" icon={Package} label="My Listings" />
                                         <MenuItem href="/dashboard/installments" icon={CreditCard} label="My Payments" />
                                         <MenuItem href="/settings" icon={Settings} label="Settings" />

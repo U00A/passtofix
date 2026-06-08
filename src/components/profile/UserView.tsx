@@ -30,10 +30,14 @@ export function UserView({ profile, isOwnProfile }: { profile: any, isOwnProfile
               <h1 className="text-3xl font-bold text-gray-900">{profile?.name || 'User Profile'}</h1>
               <p className="text-gray-500">{profile?.email || 'No email provided'}</p>
             </div>
-            {isOwnProfile && (
+            {isOwnProfile ? (
               <Link href="/settings">
                 <Button variant="outline">Edit Profile</Button>
               </Link>
+            ) : (
+              <Button asChild>
+                <Link href={`/chat/${profile.id}`}>Message</Link>
+              </Button>
             )}
           </div>
           

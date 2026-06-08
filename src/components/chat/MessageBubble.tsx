@@ -93,6 +93,37 @@ export default function MessageBubble({ message, isMe, isContinuous, onEdit, onD
               }`}
             >
               {message.content}
+
+              {message.attachments && message.attachments.length > 0 && (
+                <div className="flex flex-col gap-2 mt-2">
+                  {message.attachments.map((url, idx) => {
+                    const isImage = url.match(/\.(jpeg|jpg|gif|png|webp)/i) || message.type === 'IMAGE';
+                    return (
+                      <div key={idx} className="rounded-lg overflow-hidden border border-border/30 max-w-xs bg-black/5 dark:bg-white/5">
+                        {isImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img 
+                            src={url} 
+                            alt="Attachment" 
+                            className="w-full h-auto max-h-48 object-cover hover:scale-[1.02] transition-transform cursor-pointer" 
+                            onClick={() => window.open(url, '_blank')} 
+                          />
+                        ) : (
+                          <a 
+                            href={url} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="flex items-center gap-2 p-3 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <span className="truncate max-w-[180px]">Attachment-{idx + 1}</span>
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
               <div className={`flex items-center justify-end gap-1 mt-1 empty:mt-0 ${isMe ? 'text-white/70' : 'text-muted-foreground/70'}`}>
                 {message.editedAt && (
                    <span className="text-[9px] uppercase tracking-wider opacity-80">(edited)</span>

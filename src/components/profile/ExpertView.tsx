@@ -177,9 +177,14 @@ export function ExpertView({ profile, isOwnProfile = false }: ExpertViewProps) {
               </ul>
               
               {!isOwnProfile ? (
-                <Button className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-md transition-all hover:shadow-lg font-semibold py-6 text-lg">
-                  Book Consultation
-                </Button>
+                <div className="flex flex-col gap-2 w-full">
+                  <Button className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-md transition-all hover:shadow-lg font-semibold py-6 text-lg">
+                    Book Consultation
+                  </Button>
+                  <Button variant="outline" className="w-full font-semibold" asChild>
+                    <Link href={`/chat/${profile.id}`}>Send Message</Link>
+                  </Button>
+                </div>
               ) : (
                 <Link href="/expert/setup" className="w-full">
                   <Button variant="outline" className="w-full font-semibold">

@@ -90,7 +90,9 @@ export function BusinessView({ profile, isOwnProfile }: BusinessViewProps) {
                   </Link>
                 ) : (
                   <>
-                    <Button variant="outline">Message</Button>
+                    <Button variant="outline" asChild>
+                      <Link href={`/chat/${profile.id}`}>Message</Link>
+                    </Button>
                     <Button>Book Now</Button>
                   </>
                 )}

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
-import { Search, Plus, MessageSquare } from 'lucide-react';
+import { Search, Plus, MessageSquare, ArrowLeft } from 'lucide-react';
 import OnlineStatus from './OnlineStatus';
 import { User } from '@/types/chat';
 import { CometChat } from '@cometchat/chat-sdk-javascript';
@@ -133,6 +133,13 @@ export default function ChatList({ threads: initialThreads }: ChatListProps) {
       <div className="p-6 border-b border-border/40 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
+            <Link 
+              href="/feed" 
+              className="p-1.5 hover:bg-secondary rounded-xl text-muted-foreground hover:text-foreground transition-all active:scale-95 border border-transparent hover:border-border/40 mr-1"
+              title="Back to Feed"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
             <MessageSquare className="w-5 h-5 text-primary" />
             <h2 className="text-xl font-bold tracking-tight">Messages</h2>
           </div>

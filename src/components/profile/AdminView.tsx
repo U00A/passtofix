@@ -4,6 +4,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export function AdminView({ profile, isOwnProfile }: { profile: any, isOwnProfile: boolean }) {
   return (
@@ -24,6 +26,13 @@ export function AdminView({ profile, isOwnProfile }: { profile: any, isOwnProfil
             </Badge>
           </div>
           <p className="text-gray-500 mt-2">{profile?.email || 'admin@example.com'}</p>
+          {!isOwnProfile && (
+            <div className="mt-4">
+              <Button asChild size="sm" className="bg-orange-500 hover:bg-orange-600 text-white border-0">
+                <Link href={`/chat/${profile.id}`}>Message</Link>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
