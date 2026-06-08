@@ -5,8 +5,18 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+let datasourceUrl = process.env.DATABASE_URL;
+if (datasourceUrl) {
+  if (datasourceUrl.includes('connection_limit=1')) {
+    datasourceUrl = datasourceUrl.replace('connection_limit=1', 'connection_limit=5');
+  } else if (!datasourceUrl.includes('connection_limit=')) {
+    const separator = datasourceUrl.includes('?') ? '&' : '?';
+    datasourceUrl = `${datasourceUrl}${separator}connection_limit=5`;
+  }
+}
+
 const basePrisma = new PrismaClient({
-  datasourceUrl: process.env.DATABASE_URL,
+  datasourceUrl,
 });
 
 // Apply trade counter extension
