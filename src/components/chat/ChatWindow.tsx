@@ -141,7 +141,7 @@ export default function ChatWindow({ threadId, recipient, initialMessages = [] }
                 <div className="h-px bg-border/50 my-1 mx-2" />
                 
                 <button 
-                  onClick={() => router.push(`/user/${recipient.id}`)}
+                  onClick={() => router.push(`/profile/${recipient.id}`)}
                   className="flex items-center gap-3 w-full p-2.5 rounded-lg hover:bg-secondary/60 text-sm font-medium text-foreground transition-colors text-left"
                 >
                   <User className="w-4 h-4 text-muted-foreground" />
