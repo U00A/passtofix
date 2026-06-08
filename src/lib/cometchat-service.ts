@@ -103,6 +103,31 @@ export const syncCometChatUser = async (uid: string, name: string, appID: string
   return activeLoginPromise;
 };
 
+export const ensureCometChatUser = async (uid: string, name: string, appID: string, region: string, authKey: string, avatarUrl?: string) => {
+  if (!isInitialized) await initCometChat(appID, region);
+  if (!authKey) throw new Error('CometChat Auth Key is missing');
+
+  const CometChat = await getCometChat();
+
+  try {
+    // Check if user exists
+    const user = await CometChat.getUser(uid);
+    return user;
+  } catch (error: any) {
+    const err = error as { code?: string; message?: string };
+    if (err.code === 'ERR_UID_NOT_FOUND') {
+      const newUser = new CometChat.User(uid);
+      newUser.setName(name);
+      if (avatarUrl) newUser.setAvatar(avatarUrl);
+      
+      console.log('[CometChat] User not found, creating:', uid);
+      return await CometChat.createUser(newUser, authKey);
+    }
+    console.error('[CometChat] Failed to ensure user exists:', error?.message || error);
+    throw error;
+  }
+};
+
 export const logoutCometChat = async () => {
   activeLoginPromise = null;
   try {

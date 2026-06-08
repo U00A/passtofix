@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { ensureCometChatUser } from '@/lib/cometchat-service';
 
 interface ContactSellerButtonProps {
   sellerId: string;
@@ -37,6 +38,16 @@ export default function ContactSellerButton({
     setIsLoading(true);
 
     try {
+      // 1. Ensure seller exists on CometChat to prevent 404 Thread Not Found errors
+      const appId = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID;
+      const region = process.env.NEXT_PUBLIC_COMETCHAT_REGION;
+      const authKey = process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY;
+      
+      if (appId && region && authKey) {
+        await ensureCometChatUser(sellerId, sellerName, appId, region, authKey);
+      }
+
+      // 2. Create the thread in our backend
       const res = await fetch('/api/chat/threads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -50,7 +61,8 @@ export default function ContactSellerButton({
       const data = await res.json();
 
       if (res.ok) {
-        router.push(`/chat/${data.thread.id}`);
+        // Redirect to the 1-on-1 chat using the seller's UID
+        router.push(`/chat/${sellerId}`);
       } else {
         alert(data.error || 'Failed to start chat');
       }
