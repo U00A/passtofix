@@ -21,6 +21,38 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
   const [threads, setThreads] = useState<Thread[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [newMessage, setNewMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSendMessage = async () => {
+    if (!newMessage.trim() || isSending) return;
+    
+    setIsSending(true);
+    try {
+      const { CometChat } = await import('@cometchat/chat-sdk-javascript');
+      const textMessage = new CometChat.TextMessage(
+        resolvedParams.id,
+        newMessage.trim(),
+        CometChat.RECEIVER_TYPE.USER
+      );
+      
+      const sentMessage = await CometChat.sendMessage(textMessage);
+      
+      const formattedMessage: ChatMessage = {
+        id: sentMessage.getId().toString(),
+        content: (sentMessage as any).getText(),
+        senderId: 'me',
+        createdAt: new Date((sentMessage.getSentAt() as number) * 1000).toISOString(),
+      };
+
+      setMessages(prev => [...prev, formattedMessage]);
+      setNewMessage('');
+    } catch (error) {
+      console.error('Failed to send message:', error);
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   useEffect(() => {
     async function fetchThreads() {
@@ -57,6 +89,35 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
           };
         });
         
+        // If the URL has an ID but it's not in the conversation list (because no messages sent yet),
+        // fetch the user details to allow starting a new conversation.
+        if (resolvedParams.id) {
+          const exists = formattedThreads.find(t => t.id === resolvedParams.id);
+          if (!exists) {
+            try {
+              const user = await CometChat.getUser(resolvedParams.id);
+              if (user) {
+                formattedThreads.unshift({
+                  id: user.getUid(),
+                  participant: {
+                    name: user.getName(),
+                    username: user.getUid(),
+                    image: user.getAvatar() || '',
+                  },
+                  lastMessage: {
+                    content: 'Start a conversation',
+                    createdAt: new Date().toISOString(),
+                  },
+                  unreadCount: 0,
+                  updatedAt: new Date().toISOString(),
+                });
+              }
+            } catch (err) {
+              console.warn('Could not fetch user for new thread:', err);
+            }
+          }
+        }
+
         setThreads(formattedThreads);
       } catch (error) {
         console.error('Failed to fetch threads:', error);
@@ -259,13 +320,27 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
                 placeholder="Type your message..." 
                 className="w-full max-h-32 min-h-[44px] bg-transparent border-none focus:ring-0 resize-none px-4 py-3 text-[15px] block rounded-2xl"
                 rows={1}
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
               />
             </div>
             <Button 
               size="icon" 
-              className="h-[44px] w-[44px] rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 shrink-0 transition-transform active:scale-95"
+              onClick={handleSendMessage}
+              disabled={isSending || !newMessage.trim()}
+              className="h-[44px] w-[44px] rounded-2xl bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 shrink-0 transition-transform active:scale-95 disabled:opacity-50"
             >
-              <Send className="w-5 h-5 ml-0.5" />
+              {isSending ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Send className="w-5 h-5 ml-0.5" />
+              )}
             </Button>
           </div>
         </div>
