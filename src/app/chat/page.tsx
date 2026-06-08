@@ -68,7 +68,7 @@ export default function ChatLayoutPage() {
               createdAt: lastMessage ? new Date(lastMessage.getSentAt() * 1000).toISOString() : new Date().toISOString(),
             },
             unreadCount: conversation.getUnreadMessageCount(),
-            updatedAt: conversation.getUpdatedAt() ? new Date(conversation.getUpdatedAt() * 1000).toISOString() : new Date().toISOString(),
+            updatedAt: lastMessage ? new Date(lastMessage.getSentAt() * 1000).toISOString() : new Date().toISOString(),
           };
         });
         
