@@ -23,7 +23,7 @@ const tiers = [
   },
   {
     name: 'Pro',
-    price: '2,500 DA',
+    price: '2,499 DA',
     frequency: '/month',
     description: 'For enthusiasts and frequent DIY repairers who need expert guidance.',
     featured: true,
@@ -41,7 +41,7 @@ const tiers = [
   },
   {
     name: 'Business',
-    price: '5,000 DA',
+    price: '4,999 DA',
     frequency: '/month',
     description: 'For repair shops and professionals managing multiple devices.',
     featured: false,
