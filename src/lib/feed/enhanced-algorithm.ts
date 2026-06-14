@@ -263,19 +263,19 @@ export async function getEnhancedFeed(
         : {}),
     };
 
-    // Price filter
-    if (filters?.minPrice !== undefined) {
+    // Price filter (guard against null — Prisma rejects null for gte/lte)
+    if (filters?.minPrice != null) {
       itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), gte: filters.minPrice };
     }
-    if (filters?.maxPrice !== undefined) {
+    if (filters?.maxPrice != null) {
       itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), lte: filters.maxPrice };
     }
 
     // Apply preferences
-    if (preferences?.minPrice !== undefined) {
+    if (preferences?.minPrice != null) {
       itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), gte: preferences.minPrice };
     }
-    if (preferences?.maxPrice !== undefined) {
+    if (preferences?.maxPrice != null) {
       itemWhere.price = { ...(itemWhere.price as Prisma.IntFilter || {}), lte: preferences.maxPrice };
     }
     if (preferences?.hiddenCategories?.length) {
