@@ -38,16 +38,7 @@ export default function ContactSellerButton({
     setIsLoading(true);
 
     try {
-      // 1. Ensure seller exists on CometChat to prevent 404 Thread Not Found errors
-      const appId = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID;
-      const region = process.env.NEXT_PUBLIC_COMETCHAT_REGION;
-      const authKey = process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY;
-      
-      if (appId && region && authKey) {
-        await ensureCometChatUser(sellerId, sellerName, appId, region, authKey);
-      }
-
-      // 2. Create the thread in our backend
+      // 1. Create the thread in our backend (this also ensures CometChat users exist server-side)
       const res = await fetch('/api/chat/threads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

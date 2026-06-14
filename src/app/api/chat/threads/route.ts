@@ -89,6 +89,41 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ thread: existingThread });
     }
 
+    // --- Ensure both users exist on CometChat via REST API ---
+    const COMETCHAT_APP_ID = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID;
+    const COMETCHAT_REGION = process.env.NEXT_PUBLIC_COMETCHAT_REGION;
+    const COMETCHAT_API_KEY = process.env.COMETCHAT_API_KEY || process.env.NEXT_PUBLIC_COMETCHAT_AUTH_KEY;
+
+    if (COMETCHAT_APP_ID && COMETCHAT_REGION && COMETCHAT_API_KEY) {
+      const baseUrl = `https://${COMETCHAT_APP_ID}.api-${COMETCHAT_REGION}.cometchat.io/v3`;
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': COMETCHAT_API_KEY,
+        'accept': 'application/json',
+      };
+
+      const ensureUser = async (uid: string) => {
+        try {
+          const userRecord = await prisma.user.findUnique({ where: { id: uid } });
+          if (!userRecord) return;
+          
+          // Check if exists
+          const getRes = await fetch(`${baseUrl}/users/${uid}`, { headers });
+          if (getRes.ok) return;
+
+          // Create if missing
+          const body: Record<string, string> = { uid, name: userRecord.name || 'User' };
+          if (userRecord.image) body.avatar = userRecord.image;
+          await fetch(`${baseUrl}/users`, { method: 'POST', headers, body: JSON.stringify(body) });
+        } catch (e) {
+          console.error(`Failed to ensure CometChat user ${uid}:`, e);
+        }
+      };
+
+      await Promise.all([ensureUser(userId), ensureUser(participantId)]);
+    }
+    // ---------------------------------------------------------
+
     // Create new thread
     const thread = await prisma.chatThread.create({
       data: {
