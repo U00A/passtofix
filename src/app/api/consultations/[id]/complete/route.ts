@@ -60,7 +60,7 @@ export async function PATCH(
       );
     }
 
-    if (consultation.status !== 'IN_PROGRESS') {
+    if (consultation.status !== 'IN_PROGRESS' && consultation.status !== 'ACCEPTED') {
       return NextResponse.json(
         { error: `Cannot complete consultation with status: ${consultation.status}` },
         { status: 400 }
