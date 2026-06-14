@@ -96,7 +96,37 @@ export default function ChatThreadPage({ params }: { params: Promise<{ id: strin
                 });
               }
             } catch (err) {
-              console.warn('Could not fetch user for new thread:', err);
+              console.warn('Could not fetch user for new thread, trying backend sync...', err);
+              // Fallback: Our backend /api/chat/threads now ensures both users exist on CometChat.
+              // We call it here to "heal" the state if the user booked before the fix.
+              try {
+                await fetch('/api/chat/threads', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    type: 'CONSULTATION', // Or MARKETPLACE, the backend just ensures users exist
+                    participantId: resolvedParams.id
+                  }),
+                });
+                // Try fetching again now that backend synced them
+                const user = await CometChat.getUser(resolvedParams.id);
+                if (user && isMounted) {
+                  formattedThreads.unshift({
+                    id: user.getUid(),
+                    participant: {
+                      id: user.getUid(),
+                      name: user.getName(),
+                      username: user.getUid(),
+                      image: user.getAvatar() || '',
+                    },
+                    lastMessage: null,
+                    unreadCount: 0,
+                    updatedAt: new Date().toISOString(),
+                  });
+                }
+              } catch (healErr) {
+                console.error('Failed to heal CometChat user state:', healErr);
+              }
             }
           }
         }
