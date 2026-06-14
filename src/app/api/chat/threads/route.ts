@@ -85,10 +85,6 @@ export async function POST(req: NextRequest) {
       }
     });
 
-    if (existingThread) {
-      return NextResponse.json({ thread: existingThread });
-    }
-
     // --- Ensure both users exist on CometChat via REST API ---
     const COMETCHAT_APP_ID = process.env.NEXT_PUBLIC_COMETCHAT_APP_ID;
     const COMETCHAT_REGION = process.env.NEXT_PUBLIC_COMETCHAT_REGION;
@@ -123,6 +119,10 @@ export async function POST(req: NextRequest) {
       await Promise.all([ensureUser(userId), ensureUser(participantId)]);
     }
     // ---------------------------------------------------------
+
+    if (existingThread) {
+      return NextResponse.json({ thread: existingThread });
+    }
 
     // Create new thread
     const thread = await prisma.chatThread.create({

@@ -355,7 +355,7 @@ export default function ExpertDashboard() {
                               variant="outline"
                               className="h-9 sm:h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold gap-2 flex-1 sm:flex-initial"
                             >
-                              <Link href={`/chat/${consultation.id}`}>
+                              <Link href={`/chat/${consultation.customerId}`}>
                                 <MessageSquare className="w-4 h-4" /> Chat
                               </Link>
                             </Button>
