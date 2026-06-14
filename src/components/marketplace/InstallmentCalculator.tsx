@@ -79,7 +79,9 @@ export function InstallmentCalculator({
               size="sm"
               onClick={() => setMonths(m)}
               className={cn(
-                months === m ? "bg-primary text-primary-foreground" : "border-input hover:bg-accent hover:text-accent-foreground",
+                months === m 
+                  ? "bg-primary text-primary-foreground" 
+                  : "bg-background text-foreground border-input hover:bg-accent hover:text-accent-foreground",
                  variant === 'default' && months !== m && "hover:bg-accent hover:text-accent-foreground border-border" 
               )}
             >
@@ -107,8 +109,8 @@ export function InstallmentCalculator({
             value={downPayment}
             onChange={(e) => setDownPayment(Number(e.target.value))}
             className={cn(
-              "w-24",
-              variant === 'default' ? "bg-background border-input text-foreground" : "bg-background border-input"
+              "w-24 text-foreground",
+              variant === 'default' ? "bg-background border-input" : "bg-background border-input"
             )}
           />
         </div>
