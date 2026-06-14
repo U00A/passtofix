@@ -58,7 +58,7 @@ export default function InstallmentRequestDialog({
           Request Payment Plan
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-md bg-background/95 backdrop-blur-xl border-white/10">
+      <DialogContent className="max-w-md bg-background border border-border shadow-2xl rounded-xl">
         <DialogHeader>
           <DialogTitle>Request Payment Plan</DialogTitle>
           <DialogDescription>
