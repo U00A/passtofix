@@ -71,20 +71,26 @@ export async function POST(req: NextRequest) {
       }
     });
 
+    // Derive base URL from request headers so redirects work on any environment
+    const origin = req.headers.get('origin');
+    const host = req.headers.get('host');
+    const proto = req.headers.get('x-forwarded-proto') || 'http';
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || origin || `${proto}://${host}`;
+
     // Call Chargily API
     // Docs: https://dev.chargily.com/pay-v2/api-reference/checkouts/create
     const chargilyPayload = {
       amount: amount,
        // Checking docs: "amount": 1000 (DZD).
       currency: 'dzd',
-      success_url: redirectUrl || `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/payment/success?id=${payment.id}`,
-      failure_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/payment/failed?id=${payment.id}`,
+      success_url: redirectUrl || `${baseUrl}/payment/success?id=${payment.id}`,
+      failure_url: `${baseUrl}/payment/failed?id=${payment.id}`,
       metadata: {
         payment_id: payment.id,
         user_id: userId,
         ...metadata
       },
-      webhook_endpoint: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/payments/webhook`,
+      webhook_endpoint: `${baseUrl}/api/payments/webhook`,
     };
 
     const response = await fetch('https://pay.chargily.net/test/api/v2/checkouts', {
