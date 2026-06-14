@@ -75,7 +75,7 @@ export default function MyConsultationsTab() {
 
             {(c.status === 'ACCEPTED' || c.status === 'IN_PROGRESS' || c.status === 'SCHEDULED') && (
                 <Link 
-                    href={`/chat/${c.expertId}`}
+                    href={`/chat/${c.expert.id}`}
                     className="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors"
                 >
                     Open Chat
