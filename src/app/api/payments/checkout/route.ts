@@ -22,7 +22,11 @@ export async function POST(req: NextRequest) {
     const validation = checkoutSchema.safeParse(body);
 
     if (!validation.success) {
-      return NextResponse.json({ error: validation.error.issues[0].message }, { status: 400 });
+      const issue = validation.error.issues[0];
+      const message = issue.path.includes('amount') 
+        ? 'Payment amount is too low. Minimum is 50 DZD.' 
+        : issue.message;
+      return NextResponse.json({ error: message }, { status: 400 });
     }
 
     const { consultationId, amount, metadata, redirectUrl } = validation.data;

@@ -72,9 +72,19 @@ export async function POST(req: NextRequest) {
     }
 
     // Calculate total cost (rate is per hour in cents)
-    const hourlyRate = expert.consultationRate || 0;
+    // Default to 50000 cents (500 DZD/hr) if expert hasn't set a rate
+    const hourlyRate = expert.consultationRate || 50000;
     const hours = duration / 60;
     const amount = Math.round(hourlyRate * hours);
+    
+    // Chargily requires minimum 50 DZD (5000 cents)
+    if (amount < 5000) {
+      return NextResponse.json(
+        { error: `Consultation cost (${(amount / 100).toFixed(0)} DZD) is below the minimum payment of 50 DZD. Please select a longer duration.` },
+        { status: 400 }
+      );
+    }
+    
     const platformFee = Math.round(amount * 0.20); // 20% platform fee
     const expertEarnings = amount - platformFee;
 
