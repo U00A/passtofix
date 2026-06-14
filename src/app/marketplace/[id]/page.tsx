@@ -293,6 +293,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                       price={item.price}
                       sellerId={item.sellerId}
                       currentUserId={session?.user?.id}
+                      buttonClassName="w-full py-4 text-base font-bold rounded-xl border-2 border-cyan-500/20 text-cyan-700 dark:text-cyan-400 bg-cyan-50/50 dark:bg-cyan-900/20 hover:bg-cyan-100 dark:hover:bg-cyan-900/40"
                     />
                   </>
                 )}
@@ -343,6 +344,7 @@ export default async function MarketplaceItemPage({ params }: PageProps) {
                     price={item.price}
                     sellerId={item.sellerId}
                     currentUserId={session?.user?.id}
+                    buttonClassName="w-full py-3.5 text-base font-bold rounded-xl bg-white/10 text-white hover:bg-white/20 border border-white/20 shadow-sm backdrop-blur-sm"
                   />
                 </div>
               )}

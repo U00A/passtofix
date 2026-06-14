@@ -21,6 +21,7 @@ interface InstallmentRequestDialogProps {
   sellerId: string; // To check if user is seller
   currentUserId?: string;
   disabled?: boolean;
+  buttonClassName?: string;
 }
 
 export default function InstallmentRequestDialog({ 
@@ -28,7 +29,8 @@ export default function InstallmentRequestDialog({
   price, 
   sellerId, 
   currentUserId,
-  disabled 
+  disabled,
+  buttonClassName
 }: InstallmentRequestDialogProps) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -49,10 +51,10 @@ export default function InstallmentRequestDialog({
       <DialogTrigger asChild>
         <Button 
           variant="outline" 
-          className="w-full gap-2 border-primary/20 hover:bg-primary/5" 
+          className={buttonClassName || "w-full gap-2 border-primary/20 hover:bg-primary/5"} 
           disabled={disabled}
         >
-          <CreditCard className="h-4 w-4 text-primary" />
+          <CreditCard className="h-4 w-4 mr-2" />
           Request Payment Plan
         </Button>
       </DialogTrigger>
