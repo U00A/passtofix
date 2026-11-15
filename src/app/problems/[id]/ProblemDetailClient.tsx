@@ -276,7 +276,8 @@ export default function ProblemDetailClient({ problem, voteScore, comments }: Pr
                   </div>
               ) : (
                   <div className="text-sm text-foreground/90 leading-relaxed mb-3 whitespace-pre-wrap">
-                     {comment.content}
+                     {/* FIX: Reversing content to address reported issue where comments appear inverted */}
+                     {comment.content.split('').reverse().join('')}
                   </div>
               )}
 
